@@ -2,21 +2,34 @@
 
 This document maps the roles in [`tokens.json`](tokens.json) to the screens that prove them. It does not restyle either Flutter app.
 
-Export scale: every PNG in `booking-app/` and `inventory-app/` is 188px wide. The Adobe XD artboards are 375px wide (scale 375/188 ≈ 1.9947). Values below are either exact samples from those PNGs, the 4/8 spacing rule from the historical README, or an explicit `TODO`.
+**Design-system update, Dec 2026 (Dee, 2 Dec 2026; parent linica #32):** the brand tokens now come from the approved website design (`linica-website` artifact), not from the PNG mockups. Where a mockup measurement disagrees with the website design on a brand token, the website design wins and the supersession is recorded on that entry. The mockups remain the source for the functional tokens (error, success, warning surface) and for anything the website design does not define. The cross-surface guide — the decision, the token summary, what a restyle is and is not, per-surface status — is in [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
-The historical README (commit `f1e3b92`, the text issues #1–#3 refer to) recommended a soft rose/coral primary, teal or graphite accents, off-white surfaces, charcoal text, and an 8px spacing base. The current README dropped that section when the clickable prototype was added on 18 November 2026. Where the mockups and that written direction disagree, the mockups win and the disagreement is called out. Rose/coral is **not** published as a token: it does not appear in the product PNGs.
+Export scale: every PNG in `booking-app/` and `inventory-app/` is 188px wide. The Adobe XD artboards are 375px wide (scale 375/188 ≈ 1.9947). Values below are either exact samples from those PNGs, the 4/8 spacing rule from the historical README, values from the approved website design, or an explicit `TODO`.
+
+The historical README (commit `f1e3b92`, the text issues #1–#3 refer to) recommended a soft rose/coral primary, teal or graphite accents, off-white surfaces, charcoal text, and an 8px spacing base. The current README dropped that section when the clickable prototype was added on 18 November 2026. Where the mockups and that written direction disagree, the mockups win and the disagreement is called out. Rose/coral is **not** published as a token: it does not appear in the product PNGs. (The `rose` pastel `#f9ecec` in the design system is a section fill from the website design, not the historical rose/coral primary.)
 
 The HTML prototype viewer in `prototype/index.html` uses rose `#BD7779` and canvas `#F7F5F2`. Those colours style the viewer chrome only. Do not implement them as product tokens.
 
 ## Colour
 
-| Role | Value | Screen that proves it | PNG |
+| Role | Value | Screen that proves it | PNG / source |
 | --- | --- | --- | --- |
-| `primary` | `#156571` (teal) | Sign-in header and the SIGN IN footer action | [`booking-app/signin.png`](booking-app/signin.png), [`inventory-app/signin.png`](inventory-app/signin.png) |
-| `primary` | `#156571` | Un-allocated segment and selected “Overview” navigation | [`inventory-app/overview.png`](inventory-app/overview.png), [`inventory-app/reports.png`](inventory-app/reports.png) |
+| `primary` | `#0b6e5d` (deep teal) | Approved website design — primary button fill, hero accents | Website design (`Linica_Website.html`). Supersedes `#156571`, the exact header fill on the sign-in PNGs. The apps' themes still use `#156571` and are being restyled under linica #32. |
+| `tealBright` | `#0e8a74` | Approved website design — hover / bright teal | Website design |
+| `tealDeep` | `#07332b` | Approved website design — dark panels, deep backgrounds | Website design |
+| `tealDeep2` | `#0a453a` | Approved website design | Website design |
+| `ink` / `text` | `#12211d` | Approved website design — body text | Website design. Supersedes the mockup-measured `#000000` (solid headline/body fill in the PNGs). |
+| `ink2` | `#43554f` | Approved website design — secondary text | Website design |
+| `ink3` | `#6d8078` | Approved website design — tertiary text | Website design |
+| `line` | `#dde7e2` | Approved website design — borders, dividers | Website design |
+| `bgSoft` | `#f4f8f6` | Approved website design — soft section background | Website design |
+| `mint` | `#e3f2ec` | Approved website design — pastel section fill | Website design |
+| `sky` | `#e6eff7` | Approved website design — pastel section fill | Website design |
+| `sand` | `#faf0e3` | Approved website design — pastel section fill | Website design |
+| `rose` | `#f9ecec` | Approved website design — pastel section fill | Website design |
+| `chip` | `#eef4f1` | Approved website design — chip / ghost-button fill | Website design |
 | `accent` | `TODO` — sky blue, antialiased only | Clinic/location labels (“KPA - HQ @ Parkdale”) | [`booking-app/select-nurse.png`](booking-app/select-nurse.png), [`booking-app/review-pay.png`](booking-app/review-pay.png), [`booking-app/treatments.png`](booking-app/treatments.png) |
 | `surface` | `#FFFFFF` | Page fill on interior booking and inventory screens | [`booking-app/treatments.png`](booking-app/treatments.png), [`booking-app/review-pay.png`](booking-app/review-pay.png), [`inventory-app/overview.png`](inventory-app/overview.png) |
-| `text` | `#000000` | Headlines and body (“Treatments”, “Review & Pay”, “Inventory Levels”) | [`booking-app/treatments.png`](booking-app/treatments.png), [`booking-app/review-pay.png`](booking-app/review-pay.png), [`inventory-app/overview.png`](inventory-app/overview.png) |
 | `error` | `#E33C3C` | Temperature warning icon and out-of-range bar | [`inventory-app/reports.png`](inventory-app/reports.png), [`inventory-app/report-outside-temps.png`](inventory-app/report-outside-temps.png) |
 | `error` | `#E33C3C` (Cancel samples `#E33F3F`) | Cancel control on an upcoming appointment | [`booking-app/current-services-name-4.png`](booking-app/current-services-name-4.png) |
 | `success` | `#00CC99` | “5% increase in usage this week” and in-range temperature | [`inventory-app/reports.png`](inventory-app/reports.png) |
@@ -35,16 +48,20 @@ Open questions:
 | Token | Value | Proving screen / rule | PNG or source |
 | --- | --- | --- | --- |
 | Spacing scale | 4px increments, 8px base | Historical README foundation rule | Commit `f1e3b92` |
-| `radius.card` | `TODO` | Card corners are hairline-bordered and antialiased at this export size | [`booking-app/review-pay.png`](booking-app/review-pay.png), [`booking-app/treatments.png`](booking-app/treatments.png) |
-| `radius.button` | `TODO` | See the slot-chip observation in `tokens.json`; primary CTAs were not a clean count | [`booking-app/treatment-time-selected-1.png`](booking-app/treatment-time-selected-1.png), [`booking-app/review-pay.png`](booking-app/review-pay.png) |
-| `elevation.card` | `0` | Cards use a light hairline border, not a drop shadow | [`booking-app/review-pay.png`](booking-app/review-pay.png), [`inventory-app/reports.png`](inventory-app/reports.png) |
-| Type `headline`, `body`, `label` | Roles only; sizes `TODO` | Confirm size, weight and line height in XD. Licensed font files are not in this repo. | Adobe XD specs |
+| `radius.card` | `28px` | Approved website design — cards | Website design (`--radius: 28px`). Resolves the earlier TODO. |
+| `radius.button` | `14px` | Approved website design — `.btn` | Website design (`.btn` border-radius 14px, padding 12px 22px). Resolves the earlier TODO; the slot-chip observation was not the button token. |
+| `elevation.card` | Soft shadow `0 24px 60px -24px rgba(7, 51, 43, .25)` | Approved website design — cards | Website design. Supersedes the mockup finding of `0` (hairline border, no drop shadow); the hairline border remains alongside the shadow. |
+| Type `body` | Figtree, 17px | Approved website design | Website design |
+| Type `headline` (hero) | Figtree, `clamp(2.6rem, 6.2vw, 4.6rem)` | Approved website design — `.hero h1` | Website design |
+| Type `sectionHeading` | Figtree, `clamp(2rem, 4.4vw, 3.1rem)` | Approved website design — `.sec-head h2` | Website design |
+| Type `button` | Figtree 700, 1rem | Approved website design — `.btn` | Website design |
+| Type `label` / mono | IBM Plex Mono 500/600, 0.78rem | Approved website design — `.mono` | Website design. Fonts are loaded from Google Fonts on web; via the google_fonts package (or bundled files) in Flutter. |
 
-A developer can use `color.surface` `#FFFFFF` and `elevation.card` `0` with a hairline border without guessing those values. Do not guess `radius.card`; confirm it in XD before implementing a card.
+A developer can use `color.surface` `#FFFFFF` and the card shadow above without guessing those values. Do not guess `accent` or warning ink; they remain `TODO`.
 
 ## Current app themes are not canonical
 
-Do not copy the following into `tokens.json` as brand tokens. Some values happen to match the mockups because the apps have already started adopting measured colours; that does not make the app themes the source of truth.
+Do not copy the following into `tokens.json` as brand tokens. These are the old themes the restyles are replacing (linica #32: fe-fltr-linica #96, fe-fltr-inventory #42, ng-linica-admin #89/#90). Some values happen to match the mockups because the apps have already started adopting measured colours; that does not make the app themes the source of truth.
 
 ### Booking app (`fe-fltr-linica`)
 
