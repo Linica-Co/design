@@ -22,7 +22,17 @@ env:
 jobs:
   secrets:
     name: Secrets (gitleaks, blocking)
-    runs-on: [self-hosted, linica-co, ubuntu-latest]
+    # Runs on both runners: the org self-hosted runner (wrkr-linica) and the
+    # GitHub-hosted runner, so a PR still gets a CI signal while wrkr is down.
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            label: github-hosted
+          - runner: [self-hosted, linica-co]
+            label: self-hosted
+      fail-fast: false
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,7 +60,17 @@ jobs:
           if-no-files-found: ignore
   sast:
     name: SAST (Semgrep, report-only)
-    runs-on: [self-hosted, linica-co, ubuntu-latest]
+    # Runs on both runners: the org self-hosted runner (wrkr-linica) and the
+    # GitHub-hosted runner, so a PR still gets a CI signal while wrkr is down.
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            label: github-hosted
+          - runner: [self-hosted, linica-co]
+            label: self-hosted
+      fail-fast: false
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     permissions:
       contents: read
