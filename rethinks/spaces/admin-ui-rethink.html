@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Admin UI Rethink — Linica Admin Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --teal:#0b6e5d; --teal-dark:#084f43; --teal-soft:#e7f2ee;
+        --ink:#12211d; --ink-soft:#42534d; --muted:#6b7d76;
+        --bg:#f4f8f6; --surface:#ffffff; --line:#e0eae5; --line-soft:#edf3f0;
+        --mint:#e2f3ea; --sky:#e3eefb; --sand:#f8edd3; --rose:#fbe7e4; --rose-deep:#8c2f23;
+        --sand-ink:#7a5b12; --grey-tag:#eceff0;
+        --shadow:0 12px 32px rgba(18,33,29,.07);
+        --shadow-sm:0 4px 14px rgba(18,33,29,.06);
+        --r-card:28px; --r-tile:18px; --r-btn:12px;
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0}
+      body{font-family:'Figtree',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+      button{font-family:inherit;cursor:pointer}
+      input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      a{color:var(--teal);text-decoration:none}
+      .mono{font-family:'IBM Plex Mono',monospace;font-size:.92em;letter-spacing:-.01em}
+      h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.01em}
+      p{margin:0}
+
+      /* ---------- Shell ---------- */
+      .app{display:flex;min-height:100vh}
+      .rail{width:254px;flex:0 0 254px;background:var(--surface);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px 16px;z-index:40;transition:width .18s ease,flex-basis .18s ease}
+      .rail-head{display:flex;align-items:center;gap:10px;padding:2px 8px 18px}
+      .wordmark{font-size:23px;font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+      .wordmark .dot{color:var(--teal)}
+      .rail-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+      .collapse-btn{margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink-soft);flex:0 0 auto}
+      .collapse-btn:hover{background:var(--bg)}
+      .nav{overflow-y:auto;flex:1;padding-bottom:8px}
+      .nav-group{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:16px 12px 6px;white-space:nowrap}
+      .nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:14px;background:transparent;color:var(--ink-soft);font-size:15px;font-weight:600;text-align:left;min-height:44px}
+      .nav-item svg{flex:0 0 auto}
+      .nav-item:hover{background:var(--bg);color:var(--ink)}
+      .nav-item.active{background:var(--mint);color:var(--teal-dark)}
+      .nav-item .lbl{white-space:nowrap;overflow:hidden}
+      .count-badge{margin-left:auto;background:var(--rose);color:var(--rose-deep);font-size:12px;font-weight:800;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;flex:0 0 auto}
+      .count-badge.teal{background:var(--mint);color:var(--teal-dark)}
+      .rail-foot{border-top:1px solid var(--line-soft);padding-top:12px}
+      .rail-user{display:flex;gap:10px;align-items:center;padding:4px 8px}
+      .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--teal-dark);flex:0 0 auto}
+      .avatar.mint{background:var(--mint)} .avatar.sky{background:var(--sky)} .avatar.sand{background:var(--sand)} .avatar.rose{background:var(--rose)}
+      .rail-user .who{min-width:0}
+      .rail-user .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .rail-user .who span{font-size:12px;color:var(--muted);white-space:nowrap}
+      .rail.collapsed{width:78px;flex-basis:78px;padding:20px 10px 16px}
+      .rail.collapsed .lbl,.rail.collapsed .nav-group,.rail.collapsed .rail-sub,.rail.collapsed .rail-user .who,.rail.collapsed .count-badge{display:none}
+      .rail.collapsed .nav-item{justify-content:center;padding:10px 0}
+      .rail.collapsed .wordmark{font-size:20px}
+      .rail.collapsed .collapse-btn svg{transform:rotate(180deg)}
+      .scrim{display:none}
+
+      .main{flex:1;min-width:0;display:flex;flex-direction:column}
+      .topbar{position:sticky;top:0;z-index:35;background:rgba(244,248,246,.92);backdrop-filter:blur(10px);display:flex;align-items:center;gap:14px;padding:12px 26px;border-bottom:1px solid var(--line)}
+      .burger{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;place-items:center;color:var(--ink)}
+      .topbar .section-name{font-size:19px;font-weight:800;white-space:nowrap}
+      .search-wrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+      .search-box{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 14px;height:44px;color:var(--muted)}
+      .search-box input{border:0;outline:0;flex:1;background:transparent;min-height:0;height:100%}
+      .search-results{position:absolute;top:52px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:8px;z-index:60}
+      .search-results .sr-group{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
+      .sr-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:12px;font-size:14.5px;font-weight:600;color:var(--ink)}
+      .sr-item:hover{background:var(--bg)}
+      .sr-item small{color:var(--muted);font-weight:500;margin-left:auto;text-align:right}
+      .sr-empty{padding:14px 10px;color:var(--muted);font-size:14px}
+      .top-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+      .proto-pill{display:inline-flex;align-items:center;gap:7px;background:var(--sand);color:var(--sand-ink);font-size:12.5px;font-weight:800;border-radius:999px;padding:7px 13px;white-space:nowrap}
+      .bell-wrap{position:relative}
+      .bell-btn{position:relative;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}
+      .bell-btn:hover{background:var(--bg)}
+      .bell-count{position:absolute;top:-6px;right:-6px;background:#d64541;color:#fff;font-size:11.5px;font-weight:800;min-width:21px;height:21px;border-radius:999px;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
+      .bell-panel{position:absolute;top:54px;right:0;width:min(360px,92vw);background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:10px;z-index:60}
+      .bell-panel h3{font-size:15px;padding:8px 10px 6px}
+      .bell-item{display:flex;gap:11px;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:14px;align-items:flex-start}
+      .bell-item:hover{background:var(--bg)}
+      .bell-item .bi-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+      .bell-item b{font-size:14.5px;display:block}
+      .bell-item span{font-size:13px;color:var(--muted)}
+      .user-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px 14px 5px 6px;min-height:44px}
+      .user-chip .avatar{width:34px;height:34px}
+      .user-chip b{font-size:14px;display:block;line-height:1.15}
+      .user-chip span{font-size:12px;color:var(--muted)}
+
+      .banner{margin:18px 26px 0;background:var(--sand);border-radius:16px;padding:11px 16px;display:flex;gap:10px;align-items:center;font-size:14px;color:#5f4a0d}
+      .banner b{font-weight:800}
+      .banner button{margin-left:auto;border:0;background:transparent;color:#5f4a0d;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;flex:0 0 auto}
+
+      .content{padding:22px 26px 60px;width:100%;max-width:1280px;margin:0 auto}
+      .page-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+      .page-head h1{font-size:27px}
+      .page-head .sub{color:var(--muted);margin-top:3px;max-width:640px}
+      .page-head .spacer{flex:1}
+
+      /* ---------- Components ---------- */
+      .card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r-card);box-shadow:var(--shadow);padding:24px}
+      .card.flat{box-shadow:var(--shadow-sm)}
+      .card h2{font-size:18px}
+      .card h3{font-size:15.5px}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);border:1px solid transparent;padding:10px 18px;font-size:14.5px;font-weight:700;min-height:42px;background:#fff;color:var(--ink);white-space:nowrap}
+      .btn-primary{background:var(--teal);color:#fff}
+      .btn-primary:hover{background:var(--teal-dark)}
+      .btn-ghost{border-color:var(--line);background:#fff}
+      .btn-ghost:hover{background:var(--bg)}
+      .btn-soft{background:var(--teal-soft);color:var(--teal-dark)}
+      .btn-decline{border-color:#f0cfc9;background:#fff;color:#b3372a}
+      .btn-decline:hover{background:var(--rose)}
+      .btn-sm{padding:7px 13px;min-height:36px;font-size:13.5px;border-radius:10px}
+      .btn[disabled]{opacity:.45;cursor:not-allowed}
+      .tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
+      .tag-confirmed{background:var(--mint);color:var(--teal-dark)}
+      .tag-waiting{background:var(--sand);color:var(--sand-ink)}
+      .tag-declined{background:var(--rose);color:var(--rose-deep)}
+      .tag-completed{background:var(--grey-tag);color:#5c6a66}
+      .tag-sky{background:var(--sky);color:#2c4a73}
+      .tag-plain{background:var(--bg);color:var(--ink-soft);border:1px solid var(--line)}
+      .tag-alert{background:#f6d9d4;color:var(--rose-deep)}
+      .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+      .tab{padding:9px 17px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:14.5px;color:var(--ink-soft);min-height:40px}
+      .tab:hover{border-color:var(--teal);color:var(--teal-dark)}
+      .tab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+      .tab .tab-n{background:rgba(0,0,0,.08);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px}
+      .tab.active .tab-n{background:rgba(255,255,255,.22)}
+      .chips{display:flex;gap:8px;flex-wrap:wrap}
+      .chip{padding:8px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:13.5px;color:var(--ink-soft);min-height:38px}
+      .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+      .field{display:flex;flex-direction:column;gap:6px}
+      .field label{font-size:13px;font-weight:700;color:var(--ink-soft)}
+      .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:#fff;outline:none;width:100%}
+      .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+      .table-wrap{overflow-x:auto;border-radius:var(--r-tile)}
+      table.tbl{width:100%;border-collapse:collapse;min-width:640px}
+      table.tbl th{text-align:left;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfdfc}
+      table.tbl td{padding:13px 14px;border-bottom:1px solid var(--line-soft);vertical-align:middle;font-size:14.5px}
+      table.tbl tbody tr{transition:background .1s}
+      table.tbl tbody tr.clickable{cursor:pointer}
+      table.tbl tbody tr.clickable:hover{background:var(--bg)}
+      table.tbl tbody tr:last-child td{border-bottom:0}
+      .empty-state{padding:38px 24px;text-align:center;color:var(--muted)}
+      .empty-state b{color:var(--ink);display:block;font-size:16px;margin-bottom:4px}
+      .divider{height:1px;background:var(--line-soft);margin:18px 0}
+      .kv{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;font-size:14.5px}
+      .kv dt{color:var(--muted);font-weight:600}
+      .kv dd{margin:0;font-weight:600}
+      .note-box{background:var(--bg);border-radius:var(--r-tile);padding:16px 18px;font-size:14px;color:var(--ink-soft)}
+      .note-box.sky{background:var(--sky);color:#2c4a73}
+      .note-box.rose{background:var(--rose);color:#6d2318}
+      .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+      .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+      .stack{display:flex;flex-direction:column;gap:20px}
+      .row-flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+      .muted{color:var(--muted)} .small{font-size:13px}
+      .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:13px 20px;border-radius:14px;font-weight:700;font-size:14.5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
+      .toast.show{opacity:1;transform:translate(-50%,0)}
+
+      /* ---------- Today ---------- */
+      .hero{display:grid;grid-template-columns:1.5fr 1fr;gap:0;padding:0;overflow:hidden}
+      .hero-main{padding:26px}
+      .hero-side{background:var(--mint);padding:26px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+      .hero .when{font-size:14px;font-weight:800;color:var(--teal);letter-spacing:.02em}
+      .hero h2{font-size:25px;margin:6px 0 4px}
+      .hero .meta{color:var(--ink-soft);display:flex;flex-direction:column;gap:5px;font-size:14.5px}
+      .attention{border-radius:var(--r-card);background:var(--rose);padding:8px 10px;box-shadow:var(--shadow-sm)}
+      .attention .att-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:18px;color:#5d1f14}
+      .attention .att-row:hover{background:rgba(255,255,255,.55)}
+      .attention .att-ic{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;color:#b3372a;flex:0 0 auto}
+      .attention .att-row b{font-size:15px}
+      .attention .att-row span{display:block;font-size:13px;color:#8a4638}
+      .attention .att-row .go{margin-left:auto;color:#b3372a;flex:0 0 auto}
+      .all-clear{display:flex;gap:11px;align-items:center;background:var(--mint);color:var(--teal-dark);border-radius:var(--r-card);padding:16px 20px;font-weight:700;box-shadow:var(--shadow-sm)}
+      .tl{display:flex;flex-direction:column}
+      .tl-row{display:grid;grid-template-columns:104px 22px 1fr;gap:0 10px;cursor:pointer;border-radius:16px;padding:2px 4px}
+      .tl-row:hover{background:var(--bg)}
+      .tl-time{font-family:'IBM Plex Mono',monospace;font-size:13.5px;color:var(--ink-soft);text-align:right;padding-top:15px;line-height:1.35}
+      .tl-time b{color:var(--ink);display:block;font-size:14px}
+      .tl-spine{position:relative;display:flex;justify-content:center}
+      .tl-spine::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+      .tl-row:first-child .tl-spine::before{top:20px}
+      .tl-row:last-child .tl-spine::before{bottom:auto;height:20px}
+      .tl-dot{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--teal);margin-top:17px;z-index:1;flex:0 0 auto}
+      .tl-dot.waiting{border-color:#d9a92c}.tl-dot.declined{border-color:#d64541}.tl-dot.done{border-color:#b9c6c0}
+      .tl-card{padding:11px 6px 15px;border-bottom:1px dashed var(--line)}
+      .tl-row:last-child .tl-card{border-bottom:0}
+      .tl-card .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .tl-card .top b{font-size:16px}
+      .tl-card .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+      .tl-gap{display:grid;grid-template-columns:104px 22px 1fr;gap:0 10px}
+      .tl-gap .gap-txt{color:var(--muted);font-size:13px;font-style:italic;padding:7px 6px}
+      .tl-row.past{opacity:.55}
+      .week-chips{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+      .day-chip{border:1px solid var(--line);background:#fff;border-radius:var(--r-tile);padding:12px 8px;text-align:center;min-height:76px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
+      .day-chip:hover{border-color:var(--teal)}
+      .day-chip .dow{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+      .day-chip .dnum{font-size:19px;font-weight:800}
+      .day-chip .cnt{font-size:12px;color:var(--muted);font-weight:600}
+      .day-chip.today{background:var(--teal);border-color:var(--teal);color:#fff}
+      .day-chip.today .dow,.day-chip.today .cnt{color:#cdeee4}
+      .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+      .quick{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--line-soft);border-radius:var(--r-tile);padding:18px;box-shadow:var(--shadow-sm);font-weight:800;font-size:15px;color:var(--ink);min-height:104px}
+      .quick:hover{border-color:var(--teal)}
+      .quick .q-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+      .quick span{font-size:13px;color:var(--muted);font-weight:600}
+
+      /* ---------- Diary ---------- */
+      .cal-head,.cal-body{display:grid;grid-template-columns:52px repeat(7,1fr)}
+      .cal-head .ch{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line)}
+      .cal-head .ch b{display:block;font-size:14px}
+      .cal-head .ch span{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+      .cal-head .ch.today b{color:var(--teal)}
+      .cal-head .ch.today .today-pill{background:var(--teal);color:#fff;border-radius:999px;padding:1px 9px;font-size:11px}
+      .cal-gutter{position:relative;border-right:1px solid var(--line)}
+      .cal-gutter span{position:absolute;right:8px;transform:translateY(-50%);font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted)}
+      .cal-col{position:relative;border-right:1px solid var(--line-soft);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,var(--line-soft) 55px,var(--line-soft) 56px);cursor:pointer}
+      .cal-col:last-child{border-right:0}
+      .cal-col.today-col{background-color:rgba(11,110,93,.035)}
+      .cal-block{position:absolute;left:4px;right:4px;border-radius:10px;padding:5px 8px;font-size:12px;line-height:1.3;overflow:hidden;text-align:left;border:1px solid transparent;width:calc(100% - 8px)}
+      .cal-block b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .cal-block span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;opacity:.85}
+      .cal-block.st-confirmed{background:var(--mint);color:var(--teal-dark);border-color:#bfe3d2}
+      .cal-block.st-waiting{background:var(--sand);color:#6d5205;border-color:#ecd9a0}
+      .cal-block.st-declined{background:var(--rose);color:var(--rose-deep);border-color:#f0cfc9}
+      .cal-block.st-completed{background:#fff;color:#5c6a66;border-color:#cfd8d3;border-style:dashed}
+      .cal-block:hover{filter:brightness(.97);box-shadow:var(--shadow-sm);z-index:3}
+
+      /* ---------- Cards grid (treatments / people) ---------- */
+      .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:18px}
+      .item-card{background:#fff;border:1px solid var(--line-soft);border-radius:var(--r-card);box-shadow:var(--shadow-sm);overflow:hidden;text-align:left;padding:0;width:100%;display:flex;flex-direction:column}
+      .item-card:hover{box-shadow:var(--shadow)}
+      .item-card .thumb{height:104px;display:flex;align-items:flex-end;padding:14px;position:relative}
+      .item-card .thumb .t-ic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.75);display:grid;place-items:center;color:var(--teal-dark)}
+      .item-card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
+      .item-card .body h3{font-size:16.5px}
+      .item-card .facts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600;margin-top:auto;padding-top:6px}
+      .person-row{display:flex;align-items:center;gap:15px;width:100%;text-align:left;background:#fff;border:1px solid var(--line-soft);border-radius:var(--r-tile);padding:15px 18px;box-shadow:var(--shadow-sm)}
+      .person-row:hover{border-color:var(--teal)}
+      .person-row .p-main{min-width:0;flex:1}
+      .person-row .p-main b{font-size:16px;display:block}
+      .person-row .p-main span{font-size:13.5px;color:var(--muted)}
+      .person-row .p-fact{text-align:right;font-size:13px;color:var(--muted);font-weight:600}
+      .person-row .p-fact b{display:block;color:var(--ink);font-size:14px}
+
+      /* ---------- Detail / workspace ---------- */
+      .back-btn{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--teal);font-weight:800;font-size:14.5px;padding:8px 4px;min-height:38px}
+      .check-list{display:flex;flex-direction:column;gap:4px}
+      .check-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;padding:10px 10px;border-radius:12px;font-size:15px;font-weight:600;color:var(--ink)}
+      .check-item:hover{background:var(--bg)}
+      .check-item .box{width:24px;height:24px;border-radius:8px;border:2px solid #c3d2cb;display:grid;place-items:center;color:#fff;flex:0 0 auto;margin-top:1px}
+      .check-item.done{color:var(--muted)}
+      .check-item.done .box{background:var(--teal);border-color:var(--teal)}
+      .check-item small{display:block;font-weight:500;color:var(--muted);font-size:13px;text-decoration:none}
+      .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .photo-tile{border:2px dashed #c9d8d1;border-radius:var(--r-tile);min-height:128px;display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center;color:var(--muted);font-size:13px;font-weight:700;background:#fbfdfc;padding:14px;text-align:center}
+      .link-row{display:flex;align-items:center;gap:11px;padding:10px 4px;border-bottom:1px solid var(--line-soft)}
+      .link-row:last-child{border-bottom:0}
+      .link-row .lr-main{flex:1;min-width:0}
+      .link-row .lr-main b{font-size:14.5px;display:block}
+      .link-row .lr-main span{font-size:13px;color:var(--muted)}
+      .diff{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .diff .d-box{border-radius:var(--r-tile);padding:14px 16px;font-size:14px}
+      .diff .d-box.live{background:var(--bg);border:1px solid var(--line)}
+      .diff .d-box.proposed{background:var(--mint);border:1px solid #bfe3d2}
+      .diff .d-box .d-lbl{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+      .stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+      .stat-card{background:#fff;border:1px solid var(--line-soft);border-radius:var(--r-card);box-shadow:var(--shadow-sm);padding:20px}
+      .stat-card .s-num{font-size:31px;font-weight:900;letter-spacing:-.02em}
+      .stat-card .s-lbl{color:var(--muted);font-weight:700;font-size:13.5px;margin-top:2px}
+      .fridge-readings{display:flex;flex-direction:column;gap:0}
+      .fridge-readings .fr-row{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+      .fridge-readings .fr-row:last-child{border-bottom:0}
+      .temp-big{font-size:34px;font-weight:900;letter-spacing:-.02em}
+      .modal-overlay{position:fixed;inset:0;background:rgba(18,33,29,.45);z-index:120;display:grid;place-items:center;padding:18px}
+      .modal{background:#fff;border-radius:var(--r-card);width:min(620px,100%);max-height:92vh;overflow-y:auto;padding:26px;box-shadow:var(--shadow)}
+      .steps{display:flex;gap:6px;margin:16px 0 20px}
+      .steps .step{flex:1;height:6px;border-radius:99px;background:var(--line)}
+      .steps .step.on{background:var(--teal)}
+      .pick-list{display:flex;flex-direction:column;gap:9px}
+      .pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 15px;font-weight:700;font-size:15px;color:var(--ink)}
+      .pick:hover{border-color:var(--teal)}
+      .pick.sel{border-color:var(--teal);background:var(--teal-soft)}
+      .pick small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+      .pick .pick-r{margin-left:auto;color:var(--teal)}
+
+      @media (max-width:1080px){
+        .stat-cards{grid-template-columns:repeat(2,1fr)}
+        .quick-grid{grid-template-columns:repeat(2,1fr)}
+        .hero{grid-template-columns:1fr}
+        .grid-2,.grid-3{grid-template-columns:1fr}
+        .proto-pill{display:none}
+      }
+      @media (max-width:860px){
+        .rail{display:none}
+        .rail.open{display:flex;position:fixed;left:0;top:0;width:264px;flex-basis:264px;box-shadow:var(--shadow)}
+        .section-name{display:none}
+        .search-wrap{margin:0;min-width:0}
+        .rail.collapsed{width:264px;flex-basis:264px}
+        .rail.collapsed .lbl,.rail.collapsed .nav-group,.rail.collapsed .rail-sub,.rail.collapsed .rail-user .who,.rail.collapsed .count-badge{display:block}
+        .rail.collapsed .count-badge{display:grid}
+        .rail.collapsed .nav-item{justify-content:flex-start;padding:10px 12px}
+        .scrim{display:block;position:fixed;inset:0;background:rgba(18,33,29,.4);z-index:39}
+        .burger{display:grid}
+        .topbar{padding:10px 14px}
+        .content{padding:18px 14px 50px}
+        .banner{margin:14px 14px 0}
+        .search-wrap{max-width:none}
+        .user-chip .uc-txt{display:none}
+        .user-chip{padding:5px 6px}
+        .week-chips{gap:6px}
+        .day-chip{min-height:66px;padding:9px 4px}
+        .day-chip .cnt{display:none}
+        .cal-head,.cal-body{grid-template-columns:44px 1fr}
+        .cal-col,.cal-head .ch{display:none}
+        .cal-col.sel,.cal-head .ch.sel{display:block}
+        .tl-row,.tl-gap{grid-template-columns:74px 18px 1fr}
+        .kv{grid-template-columns:1fr;gap:2px}
+        .kv dd{margin-bottom:8px}
+        .diff{grid-template-columns:1fr}
+        .photo-grid{grid-template-columns:1fr}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail" id="rail" aria-label="Main navigation"></aside>
+      <div class="main">
+        <header class="topbar" id="topbar"></header>
+        <div id="banner-slot"></div>
+        <main class="content" id="view"></main>
+      </div>
+    </div>
+    <div id="overlay-slot"></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      /* ============================================================
+         Linica admin UI rethink — clickable prototype.
+         ALL data below is invented EXAMPLE data for the prototype:
+         fictional people, clinics, appointments and stock records.
+         No real user data, no prices, no business figures.
+         ============================================================ */
+
+      /* ---------- Icons (inline SVG, stroke style) ---------- */
+      function ic(name, size){
+        size = size || 21;
+        var P = {
+          sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+          calendar:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+          user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',
+          users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a6.5 6.5 0 0 1 13 0v1"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M17.5 13.7a6.5 6.5 0 0 1 4 5.3v1"/>',
+          sparkles:'<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/>',
+          box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+          chart:'<path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/>',
+          clipboard:'<rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+          gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+          bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+          search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+          plus:'<path d="M12 5v14M5 12h14"/>',
+          check:'<path d="M20 6 9 17l-5-5"/>',
+          x:'<path d="M18 6 6 18M6 6l12 12"/>',
+          clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+          alert:'<path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+          thermo:'<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/>',
+          chevL:'<path d="m15 18-6-6 6-6"/>',
+          chevR:'<path d="m9 18 6-6-6-6"/>',
+          chevD:'<path d="m6 9 6 6 6-6"/>',
+          arrowL:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+          phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/>',
+          mail:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/>',
+          pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+          file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>',
+          camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+          layers:'<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+          menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+          logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+          fridge:'<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M5 10h14"/><path d="M9 5.5v2M9 13.5v3"/>',
+          snow:'<path d="M12 2v20M4 6l16 12M20 6 4 18M12 2l-2 3m2-3 2 3M12 22l-2-3m2 3 2-3M4 6l3.6.6M4 6l.6 3.6M20 18l-3.6-.6m3.6.6-.6-3.6M20 6l-3.6.6M20 6l-.6 3.6M4 18l3.6-.6M4 18l.6-3.6"/>'
+        };
+        return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[name]||'')+'</svg>';
+      }
+
+      /* ---------- Example data ---------- */
+      var WEEK = [
+        {dow:'Mon', dnum:30, mon:'Nov', label:'Mon 30 Nov'},
+        {dow:'Tue', dnum:1,  mon:'Dec', label:'Tue 1 Dec'},
+        {dow:'Wed', dnum:2,  mon:'Dec', label:'Wed 2 Dec'},
+        {dow:'Thu', dnum:3,  mon:'Dec', label:'Thu 3 Dec'},
+        {dow:'Fri', dnum:4,  mon:'Dec', label:'Fri 4 Dec'},
+        {dow:'Sat', dnum:5,  mon:'Dec', label:'Sat 5 Dec'},
+        {dow:'Sun', dnum:6,  mon:'Dec', label:'Sun 6 Dec'}
+      ];
+      var TODAY_IDX = 2; /* Wed 2 Dec */
+
+      var NURSES = [
+        {id:'n1', name:'Kate Lindqvist', initials:'KL', tone:'mint', role:'Registered Nurse', ahpra:'NMW0002417', phone:'0412 555 011', email:'kate.lindqvist@example.com', status:'Active', clinics:['c1','c2']},
+        {id:'n2', name:'Jess Moreau', initials:'JM', tone:'sky', role:'Registered Nurse', ahpra:'NMW0001983', phone:'0412 555 012', email:'jess.moreau@example.com', status:'Active', clinics:['c1']},
+        {id:'n3', name:'Hannah Cole', initials:'HC', tone:'sand', role:'Enrolled Nurse', ahpra:'NMW0003102', phone:'0412 555 013', email:'hannah.cole@example.com', status:'On leave', clinics:['c2']}
+      ];
+      var CLINICS = [
+        {id:'c1', name:'Glowhaus Northcote', initials:'GN', tone:'mint', abn:'51 123 456 789', suburb:'Northcote VIC (example address)', phone:'(03) 5550 0101', nurses:['n1','n2']},
+        {id:'c2', name:'Glowhaus Fitzroy', initials:'GF', tone:'sky', abn:'51 123 456 789', suburb:'Fitzroy VIC (example address)', phone:'(03) 5550 0102', nurses:['n1','n3']}
+      ];
+      var CLIENTS = [
+        {id:'cl1', name:'Amelia Hart', initials:'AH', tone:'mint', phone:'0412 555 014', email:'amelia.hart@example.com', lastVisit:'Wed 2 Dec', history:6, note:'Prefers morning appointments. Example note.'},
+        {id:'cl2', name:'Sofia Nguyen', initials:'SN', tone:'sky', phone:'0412 555 015', email:'sofia.nguyen@example.com', lastVisit:'Tue 18 Nov', history:3, note:'First filler appointment — allow extra time. Example note.'},
+        {id:'cl3', name:'Ruby Walker', initials:'RW', tone:'sand', phone:'0412 555 016', email:'ruby.walker@example.com', lastVisit:'Fri 28 Nov', history:9, note:'Regular client, rebooks at each visit. Example note.'},
+        {id:'cl4', name:'Isla Bennett', initials:'IB', tone:'rose', phone:'0412 555 017', email:'isla.bennett@example.com', lastVisit:'Mon 24 Nov', history:2, note:'Example note.'},
+        {id:'cl5', name:'Grace O\u2019Connell', initials:'GO', tone:'mint', phone:'0412 555 018', email:'grace.oconnell@example.com', lastVisit:'—', history:0, note:'New client — first visit is a consultation. Example note.'},
+        {id:'cl6', name:'Chloe Martin', initials:'CM', tone:'sky', phone:'0412 555 019', email:'chloe.martin@example.com', lastVisit:'Wed 26 Nov', history:5, note:'Example note.'},
+        {id:'cl7', name:'Evie Sanders', initials:'ES', tone:'sand', phone:'0412 555 020', email:'evie.sanders@example.com', lastVisit:'Thu 20 Nov', history:4, note:'Example note.'},
+        {id:'cl8', name:'Lily Zhang', initials:'LZ', tone:'rose', phone:'0412 555 021', email:'lily.zhang@example.com', lastVisit:'Sat 22 Nov', history:7, note:'Example note.'}
+      ];
+      var TREATMENTS = [
+        {id:'t1', name:'Anti-wrinkle treatment', mins:30, tone:'mint', products:[['Treatment vial A','1 vial']], blurb:'Example treatment description — assessment, treatment and aftercare advice.'},
+        {id:'t2', name:'Dermal filler — lips', mins:45, tone:'rose', products:[['Filler syringe 1 mL','1 syringe']], blurb:'Example treatment description — consultation, treatment and review booking.'},
+        {id:'t3', name:'Dermal filler — cheeks', mins:60, tone:'sky', products:[['Filler syringe 1 mL','2 syringes']], blurb:'Example treatment description — consultation, treatment and review booking.'},
+        {id:'t4', name:'Skin booster treatment', mins:45, tone:'sand', products:[['Skin booster vial','1 vial']], blurb:'Example treatment description — a course is usually booked as a series.'},
+        {id:'t5', name:'Consultation & assessment', mins:30, tone:'mint', products:[], blurb:'Example treatment description — no product used; assessment and plan only.'},
+        {id:'t6', name:'Follow-up review', mins:15, tone:'sky', products:[], blurb:'Example treatment description — review of a recent treatment, photos compared.'}
+      ];
+      var BUNDLES = [
+        {id:'b1', name:'Refresh package', tone:'mint', items:['t1','t4'], blurb:'Example bundle — two treatments booked together in one visit.'},
+        {id:'b2', name:'Full-face plan', tone:'rose', items:['t3','t2'], blurb:'Example bundle — staged across two visits, one plan.'}
+      ];
+      var APPTS = [
+        {id:'BK-1018', day:0, start:'09:00', mins:45, client:'cl3', treatment:'t1', nurse:'n1', clinic:'c1', room:'Room 1', status:'completed'},
+        {id:'BK-1019', day:0, start:'10:30', mins:30, client:'cl7', treatment:'t5', nurse:'n2', clinic:'c1', room:'Room 2', status:'completed'},
+        {id:'BK-1020', day:0, start:'13:00', mins:60, client:'cl8', treatment:'t3', nurse:'n1', clinic:'c1', room:'Room 1', status:'completed'},
+        {id:'BK-1024', day:1, start:'09:30', mins:45, client:'cl6', treatment:'t2', nurse:'n2', clinic:'c1', room:'Room 2', status:'completed'},
+        {id:'BK-1025', day:1, start:'11:00', mins:30, client:'cl1', treatment:'t6', nurse:'n1', clinic:'c1', room:'Room 1', status:'completed'},
+        {id:'BK-1026', day:1, start:'14:30', mins:45, client:'cl4', treatment:'t4', nurse:'n1', clinic:'c2', room:'Room 1', status:'completed'},
+        {id:'BK-1031', day:2, start:'09:00', mins:45, client:'cl1', treatment:'t1', nurse:'n1', clinic:'c1', room:'Room 1', status:'completed'},
+        {id:'BK-1032', day:2, start:'10:30', mins:60, client:'cl2', treatment:'t3', nurse:'n1', clinic:'c1', room:'Room 2', status:'waiting'},
+        {id:'BK-1033', day:2, start:'12:00', mins:15, client:'cl3', treatment:'t6', nurse:'n2', clinic:'c1', room:'Room 2', status:'confirmed'},
+        {id:'BK-1034', day:2, start:'13:30', mins:45, client:'cl4', treatment:'t4', nurse:'n1', clinic:'c1', room:'Room 1', status:'confirmed'},
+        {id:'BK-1035', day:2, start:'15:00', mins:30, client:'cl5', treatment:'t5', nurse:'n2', clinic:'c1', room:'Room 1', status:'waiting'},
+        {id:'BK-1036', day:2, start:'16:15', mins:45, client:'cl6', treatment:'t1', nurse:'n3', clinic:'c2', room:'Room 1', status:'confirmed'},
+        {id:'BK-1040', day:3, start:'09:30', mins:30, client:'cl7', treatment:'t1', nurse:'n1', clinic:'c1', room:'Room 1', status:'confirmed'},
+        {id:'BK-1041', day:3, start:'11:00', mins:45, client:'cl8', treatment:'t2', nurse:'n2', clinic:'c1', room:'Room 2', status:'waiting'},
+        {id:'BK-1042', day:3, start:'14:00', mins:45, client:'cl3', treatment:'t4', nurse:'n1', clinic:'c1', room:'Room 1', status:'confirmed', reconfirm:true},
+        {id:'BK-1043', day:3, start:'15:30', mins:30, client:'cl2', treatment:'t6', nurse:'n1', clinic:'c1', room:'Room 2', status:'confirmed'},
+        {id:'BK-1047', day:4, start:'10:00', mins:60, client:'cl1', treatment:'t3', nurse:'n1', clinic:'c1', room:'Room 1', status:'confirmed'},
+        {id:'BK-1048', day:4, start:'11:30', mins:30, client:'cl5', treatment:'t5', nurse:'n2', clinic:'c1', room:'Room 2', status:'declined'},
+        {id:'BK-1049', day:4, start:'13:00', mins:45, client:'cl6', treatment:'t4', nurse:'n3', clinic:'c2', room:'Room 1', status:'waiting'},
+        {id:'BK-1050', day:4, start:'16:00', mins:30, client:'cl7', treatment:'t1', nurse:'n1', clinic:'c1', room:'Room 1', status:'confirmed'},
+        {id:'BK-1054', day:5, start:'09:00', mins:45, client:'cl8', treatment:'t1', nurse:'n2', clinic:'c1', room:'Room 2', status:'confirmed'},
+        {id:'BK-1055', day:5, start:'10:30', mins:45, client:'cl4', treatment:'t2', nurse:'n1', clinic:'c1', room:'Room 1', status:'confirmed'},
+        {id:'BK-1056', day:5, start:'12:00', mins:30, client:'cl2', treatment:'t5', nurse:'n1', clinic:'c1', room:'Room 1', status:'waiting'}
+      ];
+      var LOTS = [
+        {id:'lot1', product:'Treatment vial A', batch:'LOT-2481', expiry:'5 Dec 2026', expDays:3, units:6, fridge:'Fridge 1', status:'In stock'},
+        {id:'lot2', product:'Filler syringe 1 mL', batch:'LOT-1930', expiry:'20 Jan 2027', expDays:49, units:12, fridge:'Fridge 1', status:'In stock'},
+        {id:'lot3', product:'Treatment vial B', batch:'LOT-2210', expiry:'28 Nov 2026', expDays:-4, units:3, fridge:'Fridge 1', status:'Expired'},
+        {id:'lot4', product:'Skin booster vial', batch:'LOT-2502', expiry:'14 Dec 2026', expDays:12, units:2, fridge:'Fridge 2', status:'Low stock'},
+        {id:'lot5', product:'Treatment vial A', batch:'LOT-2409', expiry:'9 Jan 2027', expDays:38, units:0, fridge:'Fridge 1', status:'Recalled'},
+        {id:'lot6', product:'Filler syringe 1 mL', batch:'LOT-1877', expiry:'30 Dec 2026', expDays:28, units:4, fridge:'Fridge 2', status:'Quarantined'}
+      ];
+      var USAGE = [
+        {date:'2 Dec', product:'Treatment vial A', batch:'LOT-2481', cat:'Patient use', who:'Amelia Hart', prescriber:'Dr R. Example — approved in video consult', by:'Kate Lindqvist', comment:''},
+        {date:'1 Dec', product:'Filler syringe 1 mL', batch:'LOT-1930', cat:'Patient use', who:'Sofia Nguyen', prescriber:'Dr R. Example — approved in video consult', by:'Jess Moreau', comment:''},
+        {date:'1 Dec', product:'Treatment vial B', batch:'LOT-2210', cat:'Breakage', who:'', prescriber:'', by:'Kate Lindqvist', comment:'Vial dropped during preparation (example comment).'},
+        {date:'30 Nov', product:'Skin booster vial', batch:'LOT-2502', cat:'Patient use', who:'Isla Bennett', prescriber:'Dr R. Example — approved in video consult', by:'Kate Lindqvist', comment:''},
+        {date:'29 Nov', product:'Treatment vial A', batch:'LOT-2409', cat:'Loss', who:'', prescriber:'', by:'Jess Moreau', comment:'Count mismatch found at stocktake (example comment).'},
+        {date:'28 Nov', product:'Anaesthetic cream 30 g', batch:'—', cat:'Self-use', who:'', prescriber:'', by:'Hannah Cole', comment:'Staff self-use, recorded per policy (example comment).'},
+        {date:'27 Nov', product:'Filler syringe 1 mL', batch:'LOT-1877', cat:'Wastage', who:'', prescriber:'', by:'Kate Lindqvist', comment:'Seal damaged on opening — lot quarantined (example comment).'}
+      ];
+      var FRIDGES = [
+        {id:'f1', name:'Fridge 1', place:'Treatment room · Glowhaus Northcote', latest:'4.2°C', state:'in', updated:'Today 08:05', readings:[
+          ['Today 08:05','4.2°C','in'],['Today 07:30','4.4°C','in'],['Yesterday 17:40','4.1°C','in'],['Yesterday 08:10','4.6°C','in'],['Tue 17:35','4.3°C','in'],['Tue 08:02','4.5°C','in']]},
+        {id:'f2', name:'Fridge 2', place:'Store room · Glowhaus Fitzroy', latest:'9.6°C', state:'out', updated:'Today 08:12', readings:[
+          ['Today 08:12','9.6°C','out'],['Today 07:45','9.1°C','out'],['Today 07:15','8.4°C','out'],['Yesterday 17:50','5.0°C','in'],['Yesterday 08:20','4.7°C','in'],['Tue 17:42','4.4°C','in']]}
+      ];
+      var CATALOGUE = [
+        {name:'Treatment vial A', desc:'Refrigerated injectable vial (example catalogue entry).', unit:'Vial', temp:'2–8°C', live:'Live'},
+        {name:'Treatment vial B', desc:'Refrigerated injectable vial (example catalogue entry).', unit:'Vial', temp:'2–8°C', live:'Live'},
+        {name:'Filler syringe 1 mL', desc:'Pre-filled syringe, refrigerated (example catalogue entry).', unit:'Syringe', temp:'2–8°C', live:'Live'},
+        {name:'Skin booster vial', desc:'Refrigerated vial (example catalogue entry).', unit:'Vial', temp:'2–8°C', live:'Live'},
+        {name:'Anaesthetic cream 30 g', desc:'Topical cream, room temperature (example catalogue entry).', unit:'Tube', temp:'Below 25°C', live:'Live'},
+        {name:'Consumables pack', desc:'Needles, gauze and gloves (example catalogue entry).', unit:'Pack', temp:'Room temp', live:'Not live'}
+      ];
+      var REQUESTS = [
+        {id:'r1', kind:'Catalogue', title:'Treatment vial A — description change', by:'Jess Moreau', when:'1 Dec',
+         live:'Refrigerated injectable vial (example catalogue entry).',
+         proposed:'Refrigerated injectable vial — store in Fridge 1 or 2, check expiry before every use (example proposed wording).', state:'pending'},
+        {id:'r2', kind:'Treatment', title:'Dermal filler — lips — duration 45 → 60 min', by:'Kate Lindqvist', when:'30 Nov',
+         live:'Duration: 45 minutes. Diary blocks book 45 minutes.',
+         proposed:'Duration: 60 minutes. Diary blocks book 60 minutes, matching the time nurses actually allow (example proposal).', state:'pending'}
+      ];
+      var TEMPLATES = ['Anti-wrinkle treatment note','Dermal filler treatment note','Consultation & plan note','Follow-up review note'];
+
+      /* ---------- State ---------- */
+      var state = {
+        view:'today', param:null,
+        railCollapsed:false, railOpen:false, banner:true,
+        bellOpen:false, searchOpen:false,
+        diaryMode:'calendar', diaryDay:TODAY_IDX, diaryFilter:'all', calDay:TODAY_IDX,
+        stockTab:'overview', usageBatch:null, fridgeOutsideOnly:{f1:false,f2:false},
+        treatTab:'treatments', treatQuery:'', treatSort:'name',
+        peopleTab:'nurses',
+        reportsPreset:'week',
+        checks:{}, notes:{},
+        nb:null
+      };
+
+      /* ---------- Helpers ---------- */
+      function byId(arr,id){ for(var i=0;i<arr.length;i++) if(arr[i].id===id) return arr[i]; return null; }
+      function clientOf(a){ return byId(CLIENTS,a.client); }
+      function nurseOf(a){ return byId(NURSES,a.nurse); }
+      function treatOf(a){ return byId(TREATMENTS,a.treatment); }
+      function clinicOf(a){ return byId(CLINICS,a.clinic); }
+      function endTime(start,mins){ var p=start.split(':'); var m=parseInt(p[0],10)*60+parseInt(p[1],10)+mins; var h=Math.floor(m/60), mm=m%60; return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm; }
+      function statusTag(s){ var lbl={confirmed:'Confirmed',waiting:'Waiting for confirmation',declined:'Declined',completed:'Completed'}[s]; return '<span class="tag tag-'+s+'">'+lbl+'</span>'; }
+      function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+      function apptsOn(day){ return APPTS.filter(function(a){return a.day===day;}).sort(function(x,y){return x.start<y.start?-1:1;}); }
+      function waitingCount(){ return APPTS.filter(function(a){return a.status==='waiting';}).length; }
+      function expiringLots(){ return LOTS.filter(function(l){return l.expDays<=7 && l.units>0;}); }
+      function fridgesOut(){ return FRIDGES.filter(function(f){return f.state==='out';}); }
+      function pendingRequests(){ return REQUESTS.filter(function(r){return r.state==='pending';}); }
+      function attentionCount(){ return waitingCount() + fridgesOut().length + expiringLots().length + pendingRequests().length; }
+      var toastTimer=null;
+      function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');},3200); }
+    </script>
+    <script>
+      /* ---------- Shell: rail + top bar ---------- */
+      var NAV = [
+        {group:'Today'},
+        {id:'today', label:'Today', icon:'sun'},
+        {id:'diary', label:'Diary', icon:'calendar', badge:function(){ return waitingCount()||null; }},
+        {group:'Clients'},
+        {id:'clients', label:'Clients', icon:'user'},
+        {group:'Offer'},
+        {id:'treatments', label:'Treatments', icon:'sparkles'},
+        {id:'stock', label:'Stock', icon:'box', badge:function(){ var n=fridgesOut().length+expiringLots().length; return n||null; }},
+        {group:'People'},
+        {id:'people', label:'People', icon:'users'},
+        {group:'Business'},
+        {id:'reports', label:'Reports', icon:'chart'},
+        {group:'Admin'},
+        {id:'review', label:'Review', icon:'clipboard', badge:function(){ return pendingRequests().length||null; }},
+        {id:'settings', label:'Settings', icon:'gear'}
+      ];
+      var SECTION_TITLES = {today:'Today', diary:'Diary', workspace:'Appointment workspace', clients:'Clients', client:'Client record', treatments:'Treatments', treatment:'Treatment', bundle:'Bundle', stock:'Stock', people:'People', nurse:'Nurse record', clinic:'Clinic record', reports:'Reports', review:'Review', settings:'Settings'};
+
+      function renderRail(){
+        var h = '<div class="rail-head"><div><div class="wordmark">Linica<span class="dot">.</span></div><div class="rail-sub">Admin · command centre</div></div>'
+          + '<button class="collapse-btn" data-action="collapse" aria-label="Collapse navigation">'+ic('chevL',18)+'</button></div><nav class="nav">';
+        NAV.forEach(function(n){
+          if(n.group){ h += '<div class="nav-group">'+n.group+'</div>'; return; }
+          var b = n.badge ? n.badge() : null;
+          var active = (state.view===n.id) || (n.id==='diary'&&state.view==='workspace') || (n.id==='clients'&&state.view==='client') || (n.id==='treatments'&&(state.view==='treatment'||state.view==='bundle')) || (n.id==='people'&&(state.view==='nurse'||state.view==='clinic'));
+          h += '<button class="nav-item'+(active?' active':'')+'" data-action="nav" data-view="'+n.id+'">'+ic(n.icon,21)+'<span class="lbl">'+n.label+'</span>'
+            + (b?'<span class="count-badge">'+b+'</span>':'') + '</button>';
+        });
+        h += '</nav><div class="rail-foot"><div class="rail-user"><span class="avatar mint">KL</span><div class="who"><b>Kate Lindqvist</b><span>Nurse · Glowhaus Northcote</span></div></div></div>';
+        var rail = document.getElementById('rail');
+        rail.innerHTML = h;
+        rail.classList.toggle('collapsed', state.railCollapsed);
+        rail.classList.toggle('open', state.railOpen);
+      }
+
+      function renderTopbar(){
+        var ac = attentionCount();
+        var h = '<button class="burger" data-action="burger" aria-label="Open navigation">'+ic('menu',20)+'</button>'
+          + '<div class="section-name">'+(SECTION_TITLES[state.view]||'Today')+'</div>'
+          + '<div class="search-wrap"><div class="search-box">'+ic('search',18)
+          + '<input id="global-search" type="search" placeholder="Search clients, bookings, treatments, stock by batch…" autocomplete="off" aria-label="Global search" /></div>'
+          + '<div id="search-slot"></div></div>'
+          + '<div class="top-actions">'
+          + '<span class="proto-pill">Prototype · example data</span>'
+          + '<div class="bell-wrap"><button class="bell-btn" data-action="bell" aria-label="Needs attention">'+ic('bell',21)
+          + (ac?'<span class="bell-count">'+ac+'</span>':'') + '</button><div id="bell-slot"></div></div>'
+          + '<div class="user-chip"><span class="avatar mint">KL</span><div class="uc-txt"><b>Kate Lindqvist</b><span>Nurse · Northcote</span></div></div>'
+          + '</div>';
+        document.getElementById('topbar').innerHTML = h;
+        var inp = document.getElementById('global-search');
+        inp.addEventListener('input', function(){ renderSearch(inp.value); });
+        inp.addEventListener('focus', function(){ if(inp.value) renderSearch(inp.value); });
+        renderBell();
+      }
+
+      function renderBanner(){
+        document.getElementById('banner-slot').innerHTML = state.banner
+          ? '<div class="banner">'+ic('alert',18)+'<div><b>Clickable prototype of the redesigned admin UI.</b> Every name, appointment, stock record and figure on these screens is an <b>example</b> — no real data, and no prices or business figures are shown.</div><button data-action="banner-x" aria-label="Dismiss">'+ic('x',16)+'</button></div>'
+          : '';
+      }
+
+      function attentionItems(){
+        var items = [];
+        var w = waitingCount();
+        if(w) items.push({icon:'calendar', tone:'var(--sand)', color:'#7a5b12', title:w+' booking'+(w>1?'s':'')+' waiting for confirmation', sub:'Confirm or decline from the Diary', action:'att-diary'});
+        fridgesOut().forEach(function(f){ items.push({icon:'thermo', tone:'var(--rose)', color:'#b3372a', title:f.name+' is out of range — '+f.latest, sub:f.place+' · latest reading '+f.updated.toLowerCase(), action:'att-fridges'}); });
+        var ex = expiringLots();
+        if(ex.length) items.push({icon:'box', tone:'var(--rose)', color:'#b3372a', title:ex.length+' lot'+(ex.length>1?'s':'')+' expiring within 7 days or expired', sub:ex.map(function(l){return l.batch+' · '+l.product;}).join(' · '), action:'att-lots'});
+        var pr = pendingRequests().length;
+        if(pr) items.push({icon:'clipboard', tone:'var(--sky)', color:'#2c4a73', title:pr+' change request'+(pr>1?'s':'')+' to review', sub:'Admin only · catalogue and treatment changes', action:'att-review'});
+        return items;
+      }
+
+      function renderBell(){
+        var slot = document.getElementById('bell-slot');
+        if(!slot) return;
+        if(!state.bellOpen){ slot.innerHTML=''; return; }
+        var items = attentionItems();
+        var h = '<div class="bell-panel"><h3>Needs attention</h3>';
+        if(!items.length) h += '<div class="sr-empty">Nothing needs you right now.</div>';
+        items.forEach(function(it){
+          h += '<button class="bell-item" data-action="'+it.action+'"><span class="bi-ic" style="background:'+it.tone+';color:'+it.color+'">'+ic(it.icon,18)+'</span><span><b>'+it.title+'</b><span>'+it.sub+'</span></span></button>';
+        });
+        h += '</div>';
+        slot.innerHTML = h;
+      }
+
+      function renderSearch(q){
+        var slot = document.getElementById('search-slot');
+        q = (q||'').trim().toLowerCase();
+        if(!q){ slot.innerHTML=''; state.searchOpen=false; return; }
+        state.searchOpen = true;
+        var h = '<div class="search-results">';
+        var cl = CLIENTS.filter(function(c){ return c.name.toLowerCase().indexOf(q)>-1; });
+        var tr = TREATMENTS.filter(function(t){ return t.name.toLowerCase().indexOf(q)>-1; });
+        var ap = APPTS.filter(function(a){ return a.id.toLowerCase().indexOf(q)>-1 || clientOf(a).name.toLowerCase().indexOf(q)>-1; });
+        var lo = LOTS.filter(function(l){ return l.batch.toLowerCase().indexOf(q)>-1 || l.product.toLowerCase().indexOf(q)>-1; });
+        if(cl.length){ h += '<div class="sr-group">Clients</div>' + cl.map(function(c){ return '<button class="sr-item" data-action="sr-client" data-id="'+c.id+'">'+ic('user',17)+esc(c.name)+'<small>'+c.phone+'</small></button>'; }).join(''); }
+        if(ap.length){ h += '<div class="sr-group">Bookings</div>' + ap.slice(0,4).map(function(a){ return '<button class="sr-item" data-action="sr-appt" data-id="'+a.id+'">'+ic('calendar',17)+clientOf(a).name+' — '+treatOf(a).name+'<small class="mono">'+a.id+' · '+WEEK[a.day].label+' '+a.start+'</small></button>'; }).join(''); }
+        if(tr.length){ h += '<div class="sr-group">Treatments</div>' + tr.map(function(t){ return '<button class="sr-item" data-action="sr-treatment" data-id="'+t.id+'">'+ic('sparkles',17)+t.name+'<small>'+t.mins+' min</small></button>'; }).join(''); }
+        if(lo.length){ h += '<div class="sr-group">Stock by batch</div>' + lo.map(function(l){ return '<button class="sr-item" data-action="sr-lot" data-id="'+l.id+'">'+ic('box',17)+l.product+'<small class="mono">'+l.batch+' · '+l.units+' units</small></button>'; }).join(''); }
+        if(!cl.length && !tr.length && !ap.length && !lo.length) h += '<div class="sr-empty">No matches for “'+esc(q)+'” in the example data.</div>';
+        h += '</div>';
+        slot.innerHTML = h;
+      }
+
+      /* ---------- Router ---------- */
+      function navigate(view, param){
+        state.view = view; state.param = param||null;
+        state.bellOpen = false; state.searchOpen = false; state.railOpen = false;
+        renderAll();
+        window.scrollTo(0,0);
+      }
+      function renderAll(){
+        renderRail(); renderTopbar(); renderBanner();
+        var v = state.view, el = document.getElementById('view');
+        if(v==='today') el.innerHTML = viewToday();
+        else if(v==='diary') el.innerHTML = viewDiary();
+        else if(v==='workspace') el.innerHTML = viewWorkspace(state.param);
+        else if(v==='clients') el.innerHTML = viewClients();
+        else if(v==='client') el.innerHTML = viewClient(state.param);
+        else if(v==='treatments') el.innerHTML = viewTreatments();
+        else if(v==='treatment') el.innerHTML = viewTreatment(state.param);
+        else if(v==='bundle') el.innerHTML = viewBundle(state.param);
+        else if(v==='stock') el.innerHTML = viewStock();
+        else if(v==='people') el.innerHTML = viewPeople();
+        else if(v==='nurse') el.innerHTML = viewNurse(state.param);
+        else if(v==='clinic') el.innerHTML = viewClinic(state.param);
+        else if(v==='reports') el.innerHTML = viewReports();
+        else if(v==='review') el.innerHTML = viewReview();
+        else if(v==='settings') el.innerHTML = viewSettings();
+        afterRender();
+      }
+      function afterRender(){
+        if(state.view==='stock' && state.stockTab==='usage'){
+          var f = document.getElementById('usage-product');
+          if(f && state.focusUsage){ f.focus(); state.focusUsage=false; }
+        }
+      }
+      function pageHead(title, sub, actions){
+        return '<div class="page-head"><div><h1>'+title+'</h1><p class="sub">'+sub+'</p></div><div class="spacer"></div>'+(actions||'')+'</div>';
+      }
+      /* ---------- TODAY ---------- */
+      function viewToday(){
+        var todays = apptsOn(TODAY_IDX);
+        var hero = null;
+        for(var i=0;i<todays.length;i++){ if(todays[i].status!=='completed'){ hero = todays[i]; break; } }
+        var h = pageHead('Today · Wed 2 Dec', 'What needs you this morning, in order — next appointment first, then anything waiting on you, then the day and the week.',
+          '<button class="btn btn-primary" data-action="new-booking">'+ic('plus',17)+' New booking</button>');
+
+        /* Hero: next appointment */
+        if(hero){
+          var c = clientOf(hero), t = treatOf(hero), n = nurseOf(hero), cl = clinicOf(hero);
+          h += '<section class="card hero" style="margin-bottom:20px"><div class="hero-main">'
+            + '<div class="row-flex"><span class="when">NEXT APPOINTMENT · TODAY '+hero.start+' – '+endTime(hero.start,hero.mins)+'</span>'+statusTag(hero.status)+'</div>'
+            + '<h2>'+esc(c.name)+'</h2>'
+            + '<div class="meta"><span>'+t.name+' · '+hero.mins+' min</span><span>'+cl.name+' · '+hero.room+' · with '+n.name+'</span><span class="mono">Booking '+hero.id+'</span></div>'
+            + '<div class="row-flex" style="margin-top:18px">'
+            + '<button class="btn btn-primary" data-action="open-workspace" data-id="'+hero.id+'">Open workspace</button>'
+            + (hero.status==='waiting'
+                ? '<button class="btn btn-soft" data-action="confirm" data-id="'+hero.id+'">'+ic('check',16)+' Confirm</button><button class="btn btn-decline" data-action="decline" data-id="'+hero.id+'">Decline</button>'
+                : '')
+            + '</div></div>'
+            + '<div class="hero-side"><h3>Before they arrive</h3>'
+            + '<p class="small" style="color:var(--ink-soft)">Consent and treatment plan sit in the appointment workspace, with the day-of checklist, notes and before/after photos.</p>'
+            + '<p class="small" style="color:var(--ink-soft)">Stock for this treatment is drawn from the lot shown in Stock → Usage when you log the use.</p></div></section>';
+        }
+
+        /* Needs attention */
+        var items = attentionItems();
+        if(items.length){
+          h += '<section style="margin-bottom:20px"><h2 style="font-size:17px;margin-bottom:10px">Needs attention</h2><div class="attention">';
+          items.forEach(function(it){
+            h += '<button class="att-row" data-action="'+it.action+'"><span class="att-ic">'+ic(it.icon,19)+'</span><span><b>'+it.title+'</b><span>'+it.sub+'</span></span><span class="go">'+ic('chevR',18)+'</span></button>';
+          });
+          h += '</div></section>';
+        } else {
+          h += '<div class="all-clear" style="margin-bottom:20px">'+ic('check',19)+' Nothing needs you — the diary, fridges and stock are all clear.</div>';
+        }
+
+        /* Today's diary timeline + week */
+        h += '<div class="grid-2" style="grid-template-columns:1.55fr 1fr;align-items:start">';
+        h += '<section class="card"><div class="row-flex" style="justify-content:space-between;margin-bottom:8px"><h2>Today\u2019s diary</h2><button class="btn btn-ghost btn-sm" data-action="nav" data-view="diary">Open diary '+ic('chevR',15)+'</button></div><div class="tl">';
+        var prevEnd = null;
+        todays.forEach(function(a, idx){
+          var startM = parseInt(a.start.split(':')[0],10)*60 + parseInt(a.start.split(':')[1],10);
+          if(prevEnd !== null && startM > prevEnd){
+            var gapH = Math.floor((startM-prevEnd)/60), gapM = (startM-prevEnd)%60;
+            h += '<div class="tl-gap"><div></div><div></div><div class="gap-txt">Gap · '+(gapH?gapH+' hr ':'')+(gapM?gapM+' min':'')+' free</div></div>';
+          }
+          var c2 = clientOf(a), t2 = treatOf(a);
+          h += '<div class="tl-row'+(a.status==='completed'?' past':'')+'" data-action="open-workspace" data-id="'+a.id+'" role="button" tabindex="0">'
+            + '<div class="tl-time"><b>'+a.start+'</b>'+endTime(a.start,a.mins)+'</div>'
+            + '<div class="tl-spine"><span class="tl-dot '+(a.status==='waiting'?'waiting':a.status==='declined'?'declined':a.status==='completed'?'done':'')+'"></span></div>'
+            + '<div class="tl-card"><div class="top"><b>'+esc(c2.name)+'</b>'+statusTag(a.status)+(a.reconfirm&&a.status==='confirmed'?'<span class="tag tag-sky">Reconfirm due</span>':'')+'</div>'
+            + '<div class="sub">'+t2.name+' · '+nurseOf(a).name+' · '+clinicOf(a).name+'</div></div></div>';
+          prevEnd = startM + a.mins;
+        });
+        if(!todays.length) h += '<div class="empty-state"><b>No appointments today</b>The diary is clear.</div>';
+        h += '</div></section>';
+
+        /* Week + quick actions */
+        h += '<div class="stack"><section class="card"><h2 style="margin-bottom:12px">This week</h2><div class="week-chips">';
+        WEEK.forEach(function(d, i){
+          var n2 = apptsOn(i).length;
+          h += '<button class="day-chip'+(i===TODAY_IDX?' today':'')+'" data-action="chip-day" data-day="'+i+'"><span class="dow">'+d.dow+'</span><span class="dnum">'+d.dnum+'</span><span class="cnt">'+(n2? n2+' appt'+(n2>1?'s':'') : 'Clear')+'</span></button>';
+        });
+        h += '</div><p class="small muted" style="margin-top:12px">Tap a day to open the Diary on it.</p></section>';
+
+        h += '<section class="card"><h2 style="margin-bottom:14px">Quick actions</h2><div class="quick-grid" style="grid-template-columns:1fr 1fr">'
+          + '<button class="quick" data-action="new-booking"><span class="q-ic" style="background:var(--mint);color:var(--teal-dark)">'+ic('plus',20)+'</span>New booking<span>Stepped flow: client, treatment, nurse, slot</span></button>'
+          + '<button class="quick" data-action="quick-add-client"><span class="q-ic" style="background:var(--sky);color:#2c4a73">'+ic('user',20)+'</span>Add client<span>Straight onto the client directory</span></button>'
+          + '<button class="quick" data-action="quick-log-use"><span class="q-ic" style="background:var(--sand);color:var(--sand-ink)">'+ic('box',20)+'</span>Log stock use<span>Into the usage ledger, by batch</span></button>'
+          + '<button class="quick" data-action="quick-reports"><span class="q-ic" style="background:var(--rose);color:var(--rose-deep)">'+ic('chart',20)+'</span>View reports<span>Bookings and business, in one place</span></button>'
+          + '</div></section></div></div>';
+        return h;
+      }
+
+      /* ---------- DIARY ---------- */
+      function diaryFiltered(){
+        return APPTS.filter(function(a){
+          if(state.diaryFilter==='all') return true;
+          if(state.diaryFilter==='reconfirm') return a.reconfirm && a.status==='confirmed';
+          return a.status===state.diaryFilter;
+        }).sort(function(x,y){ return x.day-y.day || (x.start<y.start?-1:1); });
+      }
+      function viewDiary(){
+        var h = pageHead('Diary', 'The week as a calendar first — blocks are coloured by status. The list view keeps search and filters for when you need a name, not a day.',
+          '<button class="btn btn-primary" data-action="new-booking">'+ic('plus',17)+' New booking</button>');
+        h += '<div class="row-flex" style="justify-content:space-between;margin-bottom:16px"><div class="tabs" style="margin:0">'
+          + '<button class="tab'+(state.diaryMode==='calendar'?' active':'')+'" data-action="diary-mode" data-mode="calendar">Calendar</button>'
+          + '<button class="tab'+(state.diaryMode==='list'?' active':'')+'" data-action="diary-mode" data-mode="list">List</button></div>'
+          + '<div class="chips">'
+          + [['all','All'],['waiting','Waiting'],['confirmed','Confirmed'],['declined','Declined'],['completed','Completed'],['reconfirm','Due a reconfirm']].map(function(f){
+              return '<button class="chip'+(state.diaryFilter===f[0]?' active':'')+'" data-action="diary-filter" data-f="'+f[0]+'">'+f[1]+'</button>';
+            }).join('')
+          + '</div></div>';
+
+        if(state.diaryMode==='calendar'){
+          var show = diaryFiltered();
+          var H0=8, H1=18, HOUR=56, HEIGHT=(H1-H0)*HOUR;
+          h += '<section class="card" style="padding:10px 14px 16px"><div class="cal-head"><div></div>';
+          WEEK.forEach(function(d,i){
+            h += '<div class="ch'+(i===TODAY_IDX?' today':'')+(i===state.calDay?' sel':'')+'"><span>'+d.dow+'</span><b>'+d.dnum+' '+d.mon+(i===TODAY_IDX?' <span class="today-pill">Today</span>':'')+'</b></div>';
+          });
+          h += '</div><div class="cal-body"><div class="cal-gutter" style="height:'+HEIGHT+'px">';
+          for(var hr=H0; hr<=H1; hr++){ h += '<span style="top:'+((hr-H0)*HOUR)+'px">'+(hr<10?'0':'')+hr+':00</span>'; }
+          h += '</div>';
+          WEEK.forEach(function(d,i){
+            h += '<div class="cal-col'+(i===TODAY_IDX?' today-col':'')+(i===state.calDay?' sel':'')+'" style="height:'+HEIGHT+'px" data-action="cal-slot" data-day="'+i+'">';
+            show.filter(function(a){return a.day===i;}).forEach(function(a){
+              var sm = parseInt(a.start.split(':')[0],10)*60+parseInt(a.start.split(':')[1],10);
+              var top = (sm - H0*60)/60*HOUR, ht = Math.max(30, a.mins/60*HOUR - 3);
+              h += '<button class="cal-block st-'+a.status+'" style="top:'+top+'px;height:'+ht+'px" data-action="open-workspace" data-id="'+a.id+'" title="'+esc(clientOf(a).name)+' — '+esc(treatOf(a).name)+'"><b>'+a.start+' '+esc(clientOf(a).name)+'</b><span>'+esc(treatOf(a).name)+'</span></button>';
+            });
+            h += '</div>';
+          });
+          h += '</div><p class="small muted" style="padding:12px 6px 2px">Click a block to open the appointment workspace. Click empty space to start a new booking on that day. On a small screen the calendar shows one day — use the week chips on Today to jump.</p></section>';
+        } else {
+          var rows = diaryFiltered();
+          h += '<section class="card" style="padding:8px 10px"><div class="table-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Client</th><th>Treatment</th><th>Nurse</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>';
+          if(!rows.length) h += '<tr><td colspan="6"><div class="empty-state"><b>No bookings match</b>Try a different filter — the list defaults to the whole week, no date or treatment required.</div></td></tr>';
+          rows.forEach(function(a){
+            h += '<tr class="clickable" data-action="open-workspace" data-id="'+a.id+'">'
+              + '<td><b>'+WEEK[a.day].label+'</b><br><span class="mono small">'+a.start+' – '+endTime(a.start,a.mins)+'</span></td>'
+              + '<td><b>'+esc(clientOf(a).name)+'</b><br><span class="small muted mono">'+a.id+'</span></td>'
+              + '<td>'+treatOf(a).name+'</td><td>'+nurseOf(a).name+'</td>'
+              + '<td>'+statusTag(a.status)+(a.reconfirm&&a.status==='confirmed'?' <span class="tag tag-sky">Reconfirm due</span>':'')+'</td>'
+              + '<td style="text-align:right;white-space:nowrap">'
+              + (a.status==='waiting'
+                  ? '<button class="btn btn-soft btn-sm" data-action="confirm" data-id="'+a.id+'">Confirm</button> <button class="btn btn-decline btn-sm" data-action="decline" data-id="'+a.id+'">Decline</button>'
+                  : '<button class="btn btn-ghost btn-sm" data-action="open-workspace" data-id="'+a.id+'">Open</button>')
+              + '</td></tr>';
+          });
+          h += '</tbody></table></div></section>';
+        }
+        return h;
+      }
+
+      /* ---------- APPOINTMENT WORKSPACE ---------- */
+      function viewWorkspace(id){
+        var a = byId(APPTS, id);
+        if(!a) return pageHead('Appointment not found','') + '<div class="card"><div class="empty-state"><b>That booking is not in the example data.</b></div></div>';
+        var c = clientOf(a), t = treatOf(a), n = nurseOf(a), cl = clinicOf(a);
+        if(!state.checks[id]) state.checks[id] = [true,true,false,false,false];
+        var checks = [
+          ['Consent confirmed','Consent for personal/medical information and for the treatment itself.'],
+          ['Photos — before','Treatment area photographed before treatment. Stored privately; download only.'],
+          ['Prescription approved','Script sent for doctor approval in the video consult; prescriber flows from the approval.'],
+          ['Treatment completed','Products and amounts marked; stock use logged against the batch.'],
+          ['Photos — after','Treatment area photographed after treatment. Stored privately; download only.']
+        ];
+        var h = '<button class="back-btn" data-action="nav" data-view="diary">'+ic('arrowL',17)+' Back to Diary</button>'
+          + '<section class="card" style="margin-bottom:20px"><div class="row-flex" style="justify-content:space-between;align-items:flex-start">'
+          + '<div><div class="row-flex"><h2 style="font-size:23px">'+esc(c.name)+'</h2>'+statusTag(a.status)+(a.reconfirm&&a.status==='confirmed'?'<span class="tag tag-sky">Reconfirm due</span>':'')+'</div>'
+          + '<p class="muted" style="margin-top:5px">'+t.name+' · '+WEEK[a.day].label+' · <span class="mono">'+a.start+' – '+endTime(a.start,a.mins)+'</span> · '+cl.name+' · '+a.room+'</p>'
+          + '<p class="small muted" style="margin-top:3px">With '+n.name+' · Booking <span class="mono">'+a.id+'</span></p></div>'
+          + '<div class="row-flex">'
+          + (a.status==='waiting' ? '<button class="btn btn-primary" data-action="confirm" data-id="'+a.id+'">'+ic('check',16)+' Confirm</button><button class="btn btn-decline" data-action="decline" data-id="'+a.id+'">Decline</button>' : '')
+          + (a.status==='confirmed' ? '<button class="btn btn-ghost" data-action="rebook" data-id="'+a.id+'">Rebook</button>' : '')
+          + '</div></div></section>';
+
+        h += '<div class="grid-2" style="align-items:start"><section class="card"><h2 style="margin-bottom:6px">Day-of checklist</h2><p class="small muted" style="margin-bottom:10px">Derived from the appointment, as the workspace does today. Tap an item to mark it done in this prototype.</p><div class="check-list">';
+        checks.forEach(function(ch, i){
+          var done = state.checks[id][i];
+          h += '<button class="check-item'+(done?' done':'')+'" data-action="check-toggle" data-appt="'+id+'" data-i="'+i+'"><span class="box">'+(done?ic('check',15):'')+'</span><span><span class="ci-txt">'+ch[0]+'</span><small>'+ch[1]+'</small></span></button>';
+        });
+        h += '</div><div class="divider"></div><h3 style="margin-bottom:8px">Before / after photos</h3><div class="photo-grid">'
+          + '<div class="photo-tile">'+ic('camera',22)+'Before photo<br><span style="font-weight:500">Example placeholder — photos are private and download-only</span></div>'
+          + '<div class="photo-tile">'+ic('camera',22)+'After photo<br><span style="font-weight:500">Example placeholder — taken once treatment is complete</span></div></div></section>';
+
+        var note = state.notes[id] || '';
+        h += '<section class="card"><h2 style="margin-bottom:6px">Clinical notes & recommendations</h2><p class="small muted" style="margin-bottom:12px">Staff-only. Templates live in Settings and are offered here, as the workspace does today.</p>'
+          + '<div class="field" style="margin-bottom:12px"><label for="tpl">Start from a template</label><div class="row-flex"><select id="tpl" style="flex:1;min-width:200px"><option value="">Choose a template…</option>'
+          + TEMPLATES.map(function(x){ return '<option>'+x+'</option>'; }).join('') + '</select>'
+          + '<button class="btn btn-ghost" data-action="apply-template" data-id="'+id+'">Use template</button></div></div>'
+          + '<div class="field"><label for="note">Note for this appointment (example)</label><textarea id="note" rows="6" placeholder="Type the note here in the prototype — nothing is saved or sent.">'+esc(note)+'</textarea></div>'
+          + '<div class="row-flex" style="margin-top:14px"><button class="btn btn-primary" data-action="save-note" data-id="'+id+'">Save note (prototype)</button><button class="btn btn-ghost" data-action="open-client" data-id="'+c.id+'">Open client record</button></div></section></div>';
+        return h;
+      }
+      /* ---------- STOCK ---------- */
+      function lotStatusTag(l){
+        if(l.status==='Expired') return '<span class="tag tag-alert">Expired</span>';
+        if(l.status==='Recalled') return '<span class="tag tag-declined">Recalled</span>';
+        if(l.status==='Quarantined') return '<span class="tag tag-waiting">Quarantined</span>';
+        if(l.status==='Low stock') return '<span class="tag tag-waiting">Low stock</span>';
+        if(l.expDays<=7) return '<span class="tag tag-waiting">Expiring soon</span>';
+        return '<span class="tag tag-confirmed">In stock</span>';
+      }
+      function viewStock(){
+        var h = pageHead('Stock', 'Stock as its own section: what you hold, what has been used, and the fridges it lives in. The catalogue of products sits here too — it is the list of things you hold stock of.');
+        var tabs = [['overview','Overview'],['lots','Lots'],['usage','Usage'],['fridges','Fridges'],['catalogue','Catalogue']];
+        h += '<div class="tabs">' + tabs.map(function(tb){
+          var badge = '';
+          if(tb[0]==='overview'){ var n0 = fridgesOut().length + expiringLots().length; if(n0) badge = '<span class="tab-n">'+n0+'</span>'; }
+          if(tb[0]==='fridges' && fridgesOut().length) badge = '<span class="tab-n">'+fridgesOut().length+'</span>';
+          return '<button class="tab'+(state.stockTab===tb[0]?' active':'')+'" data-action="stock-tab" data-tab="'+tb[0]+'">'+tb[1]+badge+'</button>';
+        }).join('') + '</div>';
+
+        if(state.stockTab==='overview'){
+          var out = fridgesOut(), ex = expiringLots();
+          var expired = LOTS.filter(function(l){return l.status==='Expired' && l.units>0;});
+          var low = LOTS.filter(function(l){return l.status==='Low stock';});
+          h += '<div class="grid-2">';
+          h += '<section class="card"><div class="row-flex" style="justify-content:space-between"><h2>Fridges out of range</h2><span class="tag '+(out.length?'tag-alert':'tag-confirmed')+'">'+out.length+' now</span></div>'
+            + (out.length ? out.map(function(f){ return '<div class="link-row"><span class="avatar rose">'+ic('thermo',18)+'</span><div class="lr-main"><b>'+f.name+' — '+f.latest+'</b><span>'+f.place+'</span></div><button class="btn btn-ghost btn-sm" data-action="stock-tab" data-tab="fridges">Open fridges</button></div>'; }).join('')
+                          : '<p class="muted" style="margin-top:10px">All fridges are inside 2–8°C.</p>')
+            + '</section>';
+          h += '<section class="card"><div class="row-flex" style="justify-content:space-between"><h2>Expiring within 7 days</h2><span class="tag '+(ex.length?'tag-waiting':'tag-confirmed')+'">'+ex.length+' lots</span></div>'
+            + (ex.length ? ex.map(function(l){ return '<div class="link-row"><span class="avatar sand">'+ic('box',18)+'</span><div class="lr-main"><b>'+l.product+' · <span class="mono">'+l.batch+'</span></b><span>Expires '+l.expiry+' · '+l.units+' units left · '+l.fridge+'</span></div><button class="btn btn-ghost btn-sm" data-action="stock-tab" data-tab="lots">Open lots</button></div>'; }).join('')
+                          : '<p class="muted" style="margin-top:10px">Nothing expires in the next 7 days.</p>')
+            + '</section>';
+          h += '<section class="card"><h2 style="margin-bottom:6px">Expired, with units left</h2>'
+            + (expired.length ? expired.map(function(l){ return '<div class="link-row"><span class="avatar rose">'+ic('alert',18)+'</span><div class="lr-main"><b>'+l.product+' · <span class="mono">'+l.batch+'</span></b><span>Expired '+l.expiry+' · '+l.units+' units — cannot be used; record disposal in Usage</span></div></div>'; }).join('')
+                          : '<p class="muted">No expired stock on hand.</p>') + '</section>';
+          h += '<section class="card"><h2 style="margin-bottom:6px">Low un-allocated stock</h2>'
+            + (low.length ? low.map(function(l){ return '<div class="link-row"><span class="avatar sand">'+ic('box',18)+'</span><div class="lr-main"><b>'+l.product+' · <span class="mono">'+l.batch+'</span></b><span>Only '+l.units+' units left · '+l.fridge+'</span></div></div>'; }).join('')
+                          : '<p class="muted">No low lots.</p>')
+            + '<div class="divider"></div><p class="small muted">This Overview is the tab the Stock badge in the navigation counts from: fridge alerts plus lots expiring within 7 days.</p></section>';
+          h += '</div>';
+        }
+
+        if(state.stockTab==='lots'){
+          h += '<section class="card" style="padding:8px 10px"><div class="table-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Batch / lot</th><th>Expiry</th><th>Units left</th><th>Fridge</th><th>Status</th></tr></thead><tbody>';
+          LOTS.forEach(function(l){
+            h += '<tr class="clickable" data-action="lot-open" data-batch="'+l.batch+'" title="See this lot in the usage ledger"><td><b>'+l.product+'</b></td><td class="mono">'+l.batch+'</td><td>'+l.expiry+(l.expDays<=7&&l.units>0?' <span class="small" style="color:#b3372a;font-weight:700">('+(l.expDays<0?'expired':'in '+l.expDays+' days')+')</span>':'')+'</td><td><b>'+l.units+'</b></td><td>'+l.fridge+'</td><td>'+lotStatusTag(l)+'</td></tr>';
+          });
+          h += '</tbody></table></div><p class="small muted" style="padding:12px 8px 6px">Click a lot to see its usage history. Expired lots cannot be used. Recalled and quarantined states come from the stock API, as recorded.</p></section>';
+        }
+
+        if(state.stockTab==='usage'){
+          h += '<section class="card" style="margin-bottom:20px"><h2 style="margin-bottom:4px">Log stock use</h2><p class="small muted" style="margin-bottom:14px">Every bottle and vial accounted for — patient use, self-use, breakage, loss, wastage, disposal. For patient use, the customer and prescriber come from the booking and the video-consult approval, never typed in by hand.</p>'
+            + '<div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'
+            + '<div class="field"><label for="usage-product">Product</label><select id="usage-product"><option>Treatment vial A</option><option>Treatment vial B</option><option>Filler syringe 1 mL</option><option>Skin booster vial</option><option>Anaesthetic cream 30 g</option></select></div>'
+            + '<div class="field"><label for="usage-batch">Batch</label><select id="usage-batch"><option>LOT-2481</option><option>LOT-1930</option><option>LOT-2210</option><option>LOT-2502</option><option>—</option></select></div>'
+            + '<div class="field"><label for="usage-cat">Category</label><select id="usage-cat"><option>Patient use</option><option>Self-use</option><option>Breakage</option><option>Loss</option><option>Wastage</option><option>Disposal</option></select></div>'
+            + '<div class="field"><label for="usage-comment">Comment (breakage / self-use)</label><input id="usage-comment" placeholder="Short comment" /></div>'
+            + '</div><div class="row-flex" style="margin-top:14px"><button class="btn btn-primary" data-action="usage-add">Add to ledger (prototype)</button>'
+            + (state.usageBatch ? '<span class="tag tag-sky">Filtered to batch <span class="mono">'+state.usageBatch+'</span></span><button class="btn btn-ghost btn-sm" data-action="usage-clear">Clear filter</button>' : '')
+            + '</div></section>';
+          var rows = state.usageBatch ? USAGE.filter(function(u){return u.batch===state.usageBatch;}) : USAGE;
+          h += '<section class="card" style="padding:8px 10px"><div class="row-flex" style="padding:12px 8px 4px;justify-content:space-between"><h2>The ledger</h2><span class="small muted">Default range: last 30 days (example rows)</span></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Product · batch</th><th>Category</th><th>Used on / where</th><th>Prescriber</th><th>Recorded by</th></tr></thead><tbody>';
+          if(!rows.length) h += '<tr><td colspan="6"><div class="empty-state"><b>No usage recorded for this batch</b>Nothing in the example ledger matches.</div></td></tr>';
+          rows.forEach(function(u){
+            h += '<tr><td style="white-space:nowrap">'+u.date+'</td><td><b>'+u.product+'</b><br><span class="mono small muted">'+u.batch+'</span></td>'
+              + '<td><span class="tag '+(u.cat==='Patient use'?'tag-confirmed':u.cat==='Breakage'||u.cat==='Loss'?'tag-declined':'tag-plain')+'">'+u.cat+'</span></td>'
+              + '<td>'+(u.who? esc(u.who) : '<span class="muted">'+esc(u.comment||'—')+'</span>')+'</td>'
+              + '<td>'+(u.prescriber? esc(u.prescriber) : '<span class="muted">—</span>')+'</td><td>'+u.by+'</td></tr>';
+          });
+          h += '</tbody></table></div><p class="small muted" style="padding:12px 8px 6px">This ledger is the bookkeeping an auditor asks for. Export buttons (PDF / CSV / Excel) appear here when the export endpoints land — the prototype does not fake them.</p></section>';
+        }
+
+        if(state.stockTab==='fridges'){
+          h += '<div class="grid-2" style="align-items:start">';
+          FRIDGES.forEach(function(f){
+            var outOnly = state.fridgeOutsideOnly[f.id];
+            var readings = outOnly ? f.readings.filter(function(r){return r[2]==='out';}) : f.readings;
+            h += '<section class="card"><div class="row-flex" style="justify-content:space-between;align-items:flex-start"><div><h2>'+f.name+'</h2><p class="small muted">'+f.place+'</p></div><span class="tag '+(f.state==='out'?'tag-alert':'tag-confirmed')+'">'+(f.state==='out'?'Out of range':'In range')+'</span></div>'
+              + '<div class="row-flex" style="gap:16px;margin:14px 0 4px"><span class="temp-big" style="color:'+(f.state==='out'?'#b3372a':'var(--teal-dark)')+'">'+f.latest+'</span><span class="small muted">Latest reading · '+f.updated+'<br>Target range 2–8°C</span></div>'
+              + (f.state==='out' ? '<div class="note-box rose" style="margin:10px 0">This fridge has been out of range since the 07:15 reading. Stock inside should be checked before use, and the excursion recorded — the breach workflow lives with the lot record.</div>' : '')
+              + '<div class="row-flex" style="justify-content:space-between;margin-top:8px"><h3>Recent readings</h3><button class="chip'+(outOnly?' active':'')+'" data-action="fridge-toggle" data-id="'+f.id+'">Outside range only</button></div>'
+              + '<div class="fridge-readings">'
+              + (readings.length ? readings.map(function(r){ return '<div class="fr-row"><span class="muted">'+r[0]+'</span><b class="mono" style="color:'+(r[2]==='out'?'#b3372a':'var(--ink)')+'">'+r[1]+'</b><span class="tag '+(r[2]==='out'?'tag-alert':'tag-confirmed')+'">'+(r[2]==='out'?'Out':'In')+'</span></div>'; }).join('') : '<p class="muted small" style="padding:8px 0">No out-of-range readings for this fridge.</p>')
+              + '</div></section>';
+          });
+          h += '</div><div class="note-box" style="margin-top:20px">Twice-daily checks and continuous logging follow Strive for 5 (vaccine guideline) as good practice for refrigerated injectables — not a legal requirement for these medicines.</div>'
+            + '<section class="card" style="margin-top:20px"><h2 style="margin-bottom:12px">Add a fridge</h2><div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div class="field"><label>Fridge name</label><input placeholder="e.g. Fridge 3" /></div><div class="field"><label>Location</label><input placeholder="Room · clinic" /></div><div class="field"><label>&nbsp;</label><button class="btn btn-primary" data-action="fridge-add">Add fridge (prototype)</button></div></div></section>';
+        }
+
+        if(state.stockTab==='catalogue'){
+          h += '<section class="card" style="padding:8px 10px"><div class="table-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Description</th><th>Unit</th><th>Store at</th><th>Status</th></tr></thead><tbody>';
+          CATALOGUE.forEach(function(p){
+            h += '<tr><td><b>'+p.name+'</b></td><td class="muted">'+p.desc+'</td><td>'+p.unit+'</td><td>'+p.temp+'</td><td>'+(p.live==='Live'?'<span class="tag tag-confirmed">Live</span>':'<span class="tag tag-plain">Not live</span>')+'</td></tr>';
+          });
+          h += '</tbody></table></div><p class="small muted" style="padding:12px 8px 6px">The catalogue is the list of things you hold stock of — catalogue quantities are not stock balances; balances live in Lots. Change requests against the catalogue are reviewed under Review.</p></section>';
+        }
+        return h;
+      }
+
+      /* ---------- TREATMENTS ---------- */
+      function treatCard(t){
+        var clinics = CLINICS.length, nurses = NURSES.filter(function(n){return n.status==='Active';}).length;
+        return '<button class="item-card" data-action="open-treatment" data-id="'+t.id+'"><div class="thumb" style="background:var(--'+t.tone+')"><span class="t-ic">'+ic('sparkles',22)+'</span></div><div class="body"><h3>'+t.name+'</h3><p class="small muted">'+t.blurb+'</p><div class="facts"><span>'+ic('clock',14)+' '+t.mins+' min</span><span>'+(t.products.length? t.products.map(function(p){return p[0];}).join(', ') : 'No product used')+'</span><span>'+clinics+' clinics · '+nurses+' nurses</span></div></div></button>';
+      }
+      function viewTreatments(){
+        var h = pageHead('Treatments', 'What the business sells, browsed as cards — treatments change weekly, so this is a catalogue you scan, not a table you audit. Bundles are packages of treatments, so they live here as a tab.');
+        h += '<div class="tabs"><button class="tab'+(state.treatTab==='treatments'?' active':'')+'" data-action="treat-tab" data-tab="treatments">Treatments</button><button class="tab'+(state.treatTab==='bundles'?' active':'')+'" data-action="treat-tab" data-tab="bundles">Bundles</button></div>';
+        if(state.treatTab==='treatments'){
+          var list = TREATMENTS.filter(function(t){ return t.name.toLowerCase().indexOf(state.treatQuery.toLowerCase())>-1; });
+          if(state.treatSort==='mins') list = list.slice().sort(function(a,b){return a.mins-b.mins;});
+          else list = list.slice().sort(function(a,b){return a.name<b.name?-1:1;});
+          h += '<div class="row-flex" style="margin-bottom:16px"><div class="search-box" style="flex:1;max-width:380px">'+ic('search',17)+'<input id="treat-search" placeholder="Search treatments…" value="'+esc(state.treatQuery)+'" aria-label="Search treatments" /></div>'
+            + '<div class="field" style="flex-direction:row;align-items:center;gap:8px"><label for="treat-sort">Sort</label><select id="treat-sort"><option value="name"'+(state.treatSort==='name'?' selected':'')+'>Name</option><option value="mins"'+(state.treatSort==='mins'?' selected':'')+'>Duration</option></select></div></div>';
+          h += list.length ? '<div class="card-grid">'+list.map(treatCard).join('')+'</div>' : '<section class="card"><div class="empty-state"><b>No treatments match</b>Try a different search.</div></section>';
+        } else {
+          h += '<div class="card-grid">' + BUNDLES.map(function(b){
+            var names = b.items.map(function(id){ return byId(TREATMENTS,id).name; }).join(' + ');
+            var mins = b.items.reduce(function(s,id){ return s+byId(TREATMENTS,id).mins; },0);
+            return '<button class="item-card" data-action="open-bundle" data-id="'+b.id+'"><div class="thumb" style="background:var(--'+b.tone+')"><span class="t-ic">'+ic('layers',22)+'</span></div><div class="body"><h3>'+b.name+'</h3><p class="small muted">'+b.blurb+'</p><p class="small"><b>Includes:</b> '+names+'</p><div class="facts"><span>'+ic('clock',14)+' '+mins+' min total</span><span>'+b.items.length+' treatments</span></div></div></button>';
+          }).join('') + '</div>';
+        }
+        return h;
+      }
+      function linkPanels(kind, currentIds, allItems, apptId){
+        return allItems.map(function(it){
+          var linked = currentIds.indexOf(it.id)>-1;
+          return '<div class="link-row"><span class="avatar '+(it.tone||'mint')+'">'+(it.initials||ic('check',16))+'</span><div class="lr-main"><b>'+it.name+'</b><span>'+(it.sub||'')+'</span></div>'
+            + '<button class="btn '+(linked?'btn-ghost':'btn-soft')+' btn-sm" data-action="link-toggle" data-kind="'+kind+'" data-owner="'+apptId+'" data-id="'+it.id+'">'+(linked?'Unlink':'Link')+'</button></div>';
+        }).join('');
+      }
+      var TREAT_LINKS = { t1:{clinics:['c1','c2'], nurses:['n1','n2','n3']}, t2:{clinics:['c1'], nurses:['n1','n2']}, t3:{clinics:['c1','c2'], nurses:['n1']}, t4:{clinics:['c1','c2'], nurses:['n1','n3']}, t5:{clinics:['c1','c2'], nurses:['n1','n2']}, t6:{clinics:['c1'], nurses:['n1','n2']} };
+      function viewTreatment(id){
+        var t = byId(TREATMENTS,id); if(!t) return viewTreatments();
+        var links = TREAT_LINKS[id];
+        var h = '<button class="back-btn" data-action="nav" data-view="treatments">'+ic('arrowL',17)+' Back to Treatments</button>'
+          + '<section class="card" style="margin-bottom:20px"><div class="row-flex" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:23px">'+t.name+'</h2><p class="muted" style="margin-top:4px">'+t.blurb+'</p></div><button class="btn btn-primary" data-action="edit-note">Edit treatment</button></div>'
+          + '<div class="divider"></div><dl class="kv"><dt>Duration</dt><dd>'+t.mins+' minutes</dd><dt>Products used</dt><dd>'+(t.products.length? t.products.map(function(p){return p[0]+' — '+p[1];}).join('<br>') : 'None')+'</dd><dt>Offered at</dt><dd>'+links.clinics.length+' clinic(s) · '+links.nurses.length+' nurse(s)</dd></dl>'
+          + '<p class="small muted" style="margin-top:12px">Read-only first, Edit as an action — and the edit form is grouped (Basics / Duration / Products / Clinics &amp; nurses) instead of one long form. This catalogue is staff-only; nothing here is shown to customers in the booking app.</p></section>'
+          + '<div class="grid-2" style="align-items:start"><section class="card"><h2 style="margin-bottom:8px">Clinics offering it</h2>'
+          + linkPanels('t-clinic', links.clinics, CLINICS.map(function(c){return {id:c.id,name:c.name,initials:c.initials,tone:c.tone,sub:c.suburb};}), id)
+          + '</section><section class="card"><h2 style="margin-bottom:8px">Nurses offering it</h2>'
+          + linkPanels('t-nurse', links.nurses, NURSES.map(function(n){return {id:n.id,name:n.name,initials:n.initials,tone:n.tone,sub:n.role+' · '+n.status};}), id)
+          + '</section></div><p class="small muted" style="margin-top:14px">Link / unlink here replaces the old separate “modify” screens — one treatment, one record, everything about it on this page.</p>';
+        return h;
+      }
+      function viewBundle(id){
+        var b = byId(BUNDLES,id); if(!b) return viewTreatments();
+        var h = '<button class="back-btn" data-action="nav" data-view="treatments">'+ic('arrowL',17)+' Back to Treatments</button>'
+          + '<section class="card"><h2 style="font-size:23px">'+b.name+'</h2><p class="muted" style="margin-top:4px">'+b.blurb+'</p><div class="divider"></div><h3 style="margin-bottom:8px">Treatments inside this bundle</h3>'
+          + b.items.map(function(tid){ var t=byId(TREATMENTS,tid); return '<div class="link-row"><span class="avatar '+t.tone+'">'+ic('sparkles',17)+'</span><div class="lr-main"><b>'+t.name+'</b><span>'+t.mins+' min</span></div><button class="btn btn-ghost btn-sm" data-action="open-treatment" data-id="'+t.id+'">Open</button></div>'; }).join('')
+          + '<p class="small muted" style="margin-top:12px">Creating a bundle is “pick treatments, name the package” — the treatments stay visible on the card, not hidden inside an editor.</p></section>';
+        return h;
+      }
+
+      /* ---------- CLIENTS ---------- */
+      function clientStats(c){
+        var mine = APPTS.filter(function(a){return a.client===c.id;});
+        var next = mine.filter(function(a){return a.status==='confirmed'||a.status==='waiting';}).sort(function(x,y){return x.day-y.day||(x.start<y.start?-1:1);})[0];
+        return { total: c.history + mine.filter(function(a){return a.status==='completed';}).length, next: next };
+      }
+      function viewClients(){
+        var h = pageHead('Clients', 'The client directory: who they are, when you last saw them, and what is booked next. One row opens the one client record — bookings, notes and photos in a single place.',
+          '<button class="btn btn-primary" data-action="add-client-open">'+ic('plus',17)+' Add client</button>');
+        h += '<div id="add-client-slot"></div>';
+        h += '<div class="stack" style="gap:12px">';
+        CLIENTS.forEach(function(c){
+          var s = clientStats(c);
+          h += '<button class="person-row" data-action="open-client" data-id="'+c.id+'"><span class="avatar '+c.tone+'">'+c.initials+'</span><span class="p-main"><b>'+esc(c.name)+'</b><span>'+c.phone+' · '+c.email+'</span></span>'
+            + '<span class="p-fact">Last visit<b>'+c.lastVisit+'</b></span>'
+            + '<span class="p-fact">Next<b>'+(s.next? WEEK[s.next.day].label+' '+s.next.start : 'Nothing booked')+'</b></span>'
+            + '<span class="p-fact">Bookings<b>'+s.total+'</b></span>'
+            + '<span class="p-fact">Rebooks<b>'+(c.history>=4?'Regular':'Occasional')+'</b></span>'
+            + ic('chevR',18)+'</button>';
+        });
+        h += '</div>';
+        return h;
+      }
+      function viewClient(id){
+        var c = byId(CLIENTS,id); if(!c) return viewClients();
+        var mine = APPTS.filter(function(a){return a.client===id;}).sort(function(x,y){return x.day-y.day||(x.start<y.start?-1:1);});
+        var s = clientStats(c);
+        var h = '<button class="back-btn" data-action="nav" data-view="clients">'+ic('arrowL',17)+' Back to Clients</button>'
+          + '<section class="card" style="margin-bottom:20px"><div class="row-flex" style="align-items:flex-start"><span class="avatar '+c.tone+'" style="width:52px;height:52px;font-size:16px">'+c.initials+'</span><div style="flex:1;min-width:220px"><h2 style="font-size:23px">'+esc(c.name)+'</h2><p class="muted">Client since 2024 (example) · '+s.total+' bookings · last visit '+c.lastVisit+'</p></div><button class="btn btn-primary" data-action="new-booking-for" data-id="'+c.id+'">Book appointment</button></div>'
+          + '<div class="divider"></div><dl class="kv"><dt>Phone</dt><dd>'+c.phone+'</dd><dt>Email</dt><dd>'+c.email+'</dd><dt>Note</dt><dd>'+esc(c.note)+'</dd></dl></section>'
+          + '<div class="grid-2" style="align-items:start"><section class="card"><h2 style="margin-bottom:10px">Timeline — bookings</h2><div class="tl">';
+        if(!mine.length) h += '<div class="empty-state"><b>No bookings in the example week</b>Earlier bookings appear here as a timeline in the real record.</div>';
+        mine.forEach(function(a){
+          h += '<div class="tl-row" data-action="open-workspace" data-id="'+a.id+'" role="button"><div class="tl-time"><b>'+a.start+'</b>'+WEEK[a.day].dow+' '+WEEK[a.day].dnum+'</div><div class="tl-spine"><span class="tl-dot '+(a.status==='waiting'?'waiting':a.status==='completed'?'done':'')+'"></span></div><div class="tl-card"><div class="top"><b>'+treatOf(a).name+'</b>'+statusTag(a.status)+'</div><div class="sub">'+WEEK[a.day].label+' · '+nurseOf(a).name+' · '+clinicOf(a).name+' · <span class="mono">'+a.id+'</span></div></div></div>';
+        });
+        h += '</div></section><section class="card"><h2 style="margin-bottom:8px">Notes, photos & plans</h2><p class="small muted" style="margin-bottom:12px">Everything about this client in one record: clinical notes and recommendations from the workspace, before/after photos, and — when the cosmetic workflow exists — consents and treatment plans.</p><div class="photo-grid"><div class="photo-tile">'+ic('camera',22)+'Before / after photos<br><span style="font-weight:500">Example placeholder — private, download-only</span></div><div class="photo-tile">'+ic('file',22)+'Notes & recommendations<br><span style="font-weight:500">Written in the appointment workspace</span></div></div><div class="note-box" style="margin-top:14px">This record is staff-only admin. The booking app still holds no health information — that rule is untouched; this is where the clinical record belongs.</div></section></div>';
+        return h;
+      }
+
+      /* ---------- PEOPLE ---------- */
+      var NURSE_LINKS = { n1:{clinics:['c1','c2'], treatments:['t1','t2','t3','t4','t5','t6']}, n2:{clinics:['c1'], treatments:['t1','t2','t5','t6']}, n3:{clinics:['c2'], treatments:['t1','t4']} };
+      function viewPeople(){
+        var h = pageHead('People', 'Nurses and clinics on one screen, as two tabs — a person is one record here, not four separate edit screens.');
+        h += '<div class="tabs"><button class="tab'+(state.peopleTab==='nurses'?' active':'')+'" data-action="people-tab" data-tab="nurses">Nurses</button><button class="tab'+(state.peopleTab==='clinics'?' active':'')+'" data-action="people-tab" data-tab="clinics">Clinics</button></div>';
+        h += '<div class="stack" style="gap:12px">';
+        if(state.peopleTab==='nurses'){
+          NURSES.forEach(function(n){
+            h += '<button class="person-row" data-action="open-nurse" data-id="'+n.id+'"><span class="avatar '+n.tone+'">'+n.initials+'</span><span class="p-main"><b>'+n.name+'</b><span>'+n.role+' · AHPRA <span class="mono">'+n.ahpra+'</span> (example)</span></span>'
+              + '<span class="p-fact">Clinics<b>'+n.clinics.map(function(cid){return byId(CLINICS,cid).name.replace('Glowhaus ','');}).join(', ')+'</b></span>'
+              + '<span class="p-fact">Treatments<b>'+NURSE_LINKS[n.id].treatments.length+' offered</b></span>'
+              + '<span class="p-fact">Status<b>'+n.status+'</b></span>'+ic('chevR',18)+'</button>';
+          });
+        } else {
+          CLINICS.forEach(function(c){
+            h += '<button class="person-row" data-action="open-clinic" data-id="'+c.id+'"><span class="avatar '+c.tone+'">'+c.initials+'</span><span class="p-main"><b>'+c.name+'</b><span>'+c.suburb+' · ABN <span class="mono">'+c.abn+'</span> (example)</span></span>'
+              + '<span class="p-fact">Nurses<b>'+c.nurses.length+'</b></span>'
+              + '<span class="p-fact">Treatments<b>'+TREATMENTS.length+' offered</b></span>'+ic('chevR',18)+'</button>';
+          });
+        }
+        h += '</div>';
+        return h;
+      }
+      function viewNurse(id){
+        var n = byId(NURSES,id); if(!n) return viewPeople();
+        var links = NURSE_LINKS[id];
+        var h = '<button class="back-btn" data-action="nav" data-view="people">'+ic('arrowL',17)+' Back to People</button>'
+          + '<section class="card" style="margin-bottom:20px"><div class="row-flex" style="align-items:flex-start"><span class="avatar '+n.tone+'" style="width:52px;height:52px;font-size:16px">'+n.initials+'</span><div style="flex:1;min-width:220px"><h2 style="font-size:23px">'+n.name+'</h2><p class="muted">'+n.role+' · AHPRA <span class="mono">'+n.ahpra+'</span> (example number) · '+n.status+'</p></div><span class="tag tag-confirmed">Access approved</span></div>'
+          + '<div class="divider"></div><dl class="kv"><dt>Phone</dt><dd>'+n.phone+'</dd><dt>Email</dt><dd>'+n.email+'</dd><dt>Sign-up</dt><dd>Asked and approved before sign-up, per the decided model — no open self-registration</dd><dt>Can do in admin</dt><dd>Own diary, own clients, own stock — the detail shows the role and what it can reach; the full permissions matrix is still an open decision</dd></dl></section>'
+          + '<div class="grid-2" style="align-items:start"><section class="card"><h2 style="margin-bottom:8px">Clinics</h2>'
+          + linkPanels('n-clinic', links.clinics, CLINICS.map(function(c){return {id:c.id,name:c.name,initials:c.initials,tone:c.tone,sub:c.suburb};}), id)
+          + '</section><section class="card"><h2 style="margin-bottom:8px">Treatments offered</h2>'
+          + linkPanels('n-treat', links.treatments, TREATMENTS.map(function(t){return {id:t.id,name:t.name,initials:null,tone:t.tone,sub:t.mins+' min'};}), id)
+          + '</section></div><p class="small muted" style="margin-top:14px">Inline link / unlink on this one record replaces the old nurse/edit/:id/clinic, /treatment and /product screens. Identity is explicit — name and AHPRA on the record, and the top bar always shows who is signed in.</p>';
+        return h;
+      }
+      function viewClinic(id){
+        var c = byId(CLINICS,id); if(!c) return viewPeople();
+        var h = '<button class="back-btn" data-action="nav" data-view="people">'+ic('arrowL',17)+' Back to People</button>'
+          + '<section class="card" style="margin-bottom:20px"><div class="row-flex" style="align-items:flex-start"><span class="avatar '+c.tone+'" style="width:52px;height:52px;font-size:16px">'+c.initials+'</span><div><h2 style="font-size:23px">'+c.name+'</h2><p class="muted">'+c.suburb+' · ABN <span class="mono">'+c.abn+'</span> (example number)</p></div></div>'
+          + '<div class="divider"></div><dl class="kv"><dt>Phone</dt><dd>'+c.phone+'</dd><dt>Branches</dt><dd>1 branch (example)</dd><dt>Stock scope</dt><dd>Clinics see their own fridges and temperature here; lot-level stock stays with the owning nurse or an admin, as the API enforces it</dd></dl></section>'
+          + '<section class="card"><h2 style="margin-bottom:8px">Nurses at this clinic</h2>'
+          + c.nurses.map(function(nid){ var n=byId(NURSES,nid); return '<div class="link-row"><span class="avatar '+n.tone+'">'+n.initials+'</span><div class="lr-main"><b>'+n.name+'</b><span>'+n.role+' · '+n.status+'</span></div><button class="btn btn-ghost btn-sm" data-action="open-nurse" data-id="'+n.id+'">Open record</button></div>'; }).join('')
+          + '</section>';
+        return h;
+      }
+      /* ---------- REPORTS ---------- */
+      function viewReports(){
+        var h = pageHead('Reports', 'The business view, in its own section at /reports — no longer a sub-page of booking search. Inventory reports do not live here; they live in Stock.');
+        var presets = [['week','This week'],['month','This month'],['last','Last month'],['custom','Custom range']];
+        h += '<div class="chips" style="margin-bottom:20px">' + presets.map(function(p){ return '<button class="chip'+(state.reportsPreset===p[0]?' active':'')+'" data-action="reports-preset" data-p="'+p[0]+'">'+p[1]+'</button>'; }).join('') + '</div>';
+
+        if(state.reportsPreset!=='week'){
+          h += '<section class="card"><div class="empty-state"><b>The prototype\u2019s example data covers one sample week</b>Switch back to “This week” to see the Bookings report filled in. In the real app this preset queries the same report over its own range — the From/To pickers remain as the Custom option.</div></section>';
+          return h;
+        }
+        var total = APPTS.length;
+        var hours = Math.round(APPTS.reduce(function(s,a){return s+a.mins;},0)/60*10)/10;
+        var custs = {}; APPTS.forEach(function(a){ custs[a.client]=1; });
+        h += '<h2 style="font-size:18px;margin-bottom:12px">Bookings</h2><div class="stat-cards" style="margin-bottom:20px">'
+          + '<div class="stat-card"><div class="s-num">'+total+'</div><div class="s-lbl">Bookings this week (example diary)</div></div>'
+          + '<div class="stat-card"><div class="s-num">'+hours+'</div><div class="s-lbl">Booked hours — booked time only, no capacity data</div></div>'
+          + '<div class="stat-card"><div class="s-num">'+Object.keys(custs).length+'</div><div class="s-lbl">Customers seen this week</div></div>'
+          + '<div class="stat-card"><div class="s-num">—</div><div class="s-lbl">Rebooking rate — needs booking history beyond this sample week</div></div></div>';
+
+        var byT = {}, byN = {};
+        APPTS.forEach(function(a){ byT[a.treatment]=(byT[a.treatment]||0)+1; byN[a.nurse]=(byN[a.nurse]||0)+1; });
+        h += '<div class="grid-2" style="align-items:start;margin-bottom:20px"><section class="card" style="padding:8px 10px"><h3 style="padding:14px 10px 6px">Bookings by treatment</h3><div class="table-wrap"><table class="tbl" style="min-width:0"><tbody>'
+          + Object.keys(byT).map(function(k){ return '<tr><td>'+byId(TREATMENTS,k).name+'</td><td style="text-align:right"><b>'+byT[k]+'</b></td></tr>'; }).join('')
+          + '</tbody></table></div></section><section class="card" style="padding:8px 10px"><h3 style="padding:14px 10px 6px">Bookings by provider</h3><div class="table-wrap"><table class="tbl" style="min-width:0"><tbody>'
+          + Object.keys(byN).map(function(k){ return '<tr><td>'+byId(NURSES,k).name+'</td><td style="text-align:right"><b>'+byN[k]+'</b></td></tr>'; }).join('')
+          + '</tbody></table></div></section></div>';
+
+        h += '<h2 style="font-size:18px;margin-bottom:12px">Business</h2><div class="grid-2" style="align-items:start">'
+          + '<section class="card"><h3 style="margin-bottom:6px">No-show rate</h3><p class="muted">No-show tracking needs a no-show status in the API. Until that status exists, this section says so — it does not show a fake zero.</p></section>'
+          + '<section class="card"><h3 style="margin-bottom:6px">Revenue</h3><p class="muted">No revenue figure is shown because Linica does not record payments yet. When payments exist, revenue joins this group — and a “today\u2019s takings” figure can join the Today hero card.</p></section>'
+          + '<section class="card"><h3 style="margin-bottom:6px">Product cost per treatment</h3><p class="muted">Arrives with the business-report endpoints: cost comes from the usage ledger in Stock, priced per treatment. Not shown until the data exists.</p></section>'
+          + '<section class="card"><h3 style="margin-bottom:6px">Performance by nurse / clinic</h3><p class="muted">Arrives with the same endpoints. The Bookings group above already breaks the week down by provider.</p></section>'
+          + '</div><p class="small muted" style="margin-top:16px">Export per report (CSV / Excel / PDF) appears when the export endpoints land — absent until then, never a dead button. Calculations in the Bookings group are the existing report\u2019s, unchanged.</p>';
+        return h;
+      }
+
+      /* ---------- REVIEW ---------- */
+      function viewReview(){
+        var h = pageHead('Review', 'Change requests against the catalogue and treatments — admin only. The same queue sits next to the catalogue in Stock → Catalogue, where the person reviewing is already looking.');
+        var pend = pendingRequests();
+        if(!pend.length && !REQUESTS.some(function(r){return r.state!=='pending';})){
+          h += '<section class="card"><div class="empty-state"><b>Nothing to review</b>The queue is clear.</div></section>';
+          return h;
+        }
+        h += '<div class="stack">';
+        REQUESTS.forEach(function(r){
+          h += '<section class="card"><div class="row-flex" style="justify-content:space-between;align-items:flex-start"><div><span class="tag tag-sky">'+r.kind+'</span><h2 style="margin-top:8px">'+r.title+'</h2><p class="small muted">Requested by '+r.by+' · '+r.when+' (example)</p></div>'
+            + (r.state==='pending'
+                ? '<div class="row-flex"><button class="btn btn-primary" data-action="review-approve" data-id="'+r.id+'">'+ic('check',16)+' Approve</button><button class="btn btn-decline" data-action="review-reject" data-id="'+r.id+'">Reject</button></div>'
+                : '<span class="tag '+(r.state==='approved'?'tag-confirmed':'tag-declined')+'">'+(r.state==='approved'?'Approved':'Rejected')+'</span>')
+            + '</div><div class="diff" style="margin-top:16px"><div class="d-box live"><div class="d-lbl">Live now</div>'+esc(r.live)+'</div><div class="d-box proposed"><div class="d-lbl">Proposed</div>'+esc(r.proposed)+'</div></div></section>';
+        });
+        h += '</div>';
+        return h;
+      }
+
+      /* ---------- SETTINGS ---------- */
+      function viewSettings(){
+        var h = pageHead('Settings', 'Your profile and the shared bits of the workspace — including the note templates the appointment workspace offers.');
+        h += '<div class="grid-2" style="align-items:start"><section class="card"><h2 style="margin-bottom:12px">Signed in as</h2><div class="row-flex" style="margin-bottom:14px"><span class="avatar mint" style="width:48px;height:48px;font-size:15px">KL</span><div><b style="font-size:16px">Kate Lindqvist</b><p class="small muted">Nurse · Glowhaus Northcote · AHPRA <span class="mono">NMW0002417</span> (example)</p></div></div><dl class="kv"><dt>Email</dt><dd>kate.lindqvist@example.com</dd><dt>Role</dt><dd>Nurse</dd><dt>Home clinic</dt><dd>Glowhaus Northcote</dd></dl><div class="divider"></div><div class="row-flex"><button class="btn btn-ghost" data-action="edit-note">Edit profile</button><button class="btn btn-decline" data-action="sign-out">'+ic('logout',16)+' Sign out</button></div>'
+          + '<div class="note-box" style="margin-top:16px">The login screen no longer offers open self-registration. In its place: “Ask about access” — nurses and clinics sign up only after being asked and approved, and customers sign up in the booking app.</div></section>'
+          + '<section class="card"><h2 style="margin-bottom:4px">Note templates</h2><p class="small muted" style="margin-bottom:10px">Moved here from the operations module; still offered inside the appointment workspace.</p>'
+          + TEMPLATES.map(function(t){ return '<div class="link-row"><span class="avatar sky">'+ic('file',17)+'</span><div class="lr-main"><b>'+t+'</b><span>Template · example</span></div><button class="btn btn-ghost btn-sm" data-action="edit-note">Edit</button></div>'; }).join('')
+          + '<div class="divider"></div><h2 style="margin-bottom:4px">Cosmetic workflow</h2><p class="small muted">In development — not built yet. When it exists, it launches from the appointment workspace (“Start consult”), not from its own section.</p><span class="tag tag-plain" style="margin-top:8px">Cosmetic workflow — in development</span></section></div>';
+        return h;
+      }
+
+      /* ---------- NEW BOOKING FLOW ---------- */
+      function openBooking(prefill){
+        state.nb = { step:0, client:(prefill&&prefill.client)||null, treatment:null, nurse:'n1', clinic:'c1', day:(prefill&&prefill.day!=null?prefill.day:TODAY_IDX), slot:null };
+        renderBookingModal();
+      }
+      function renderBookingModal(){
+        var nb = state.nb; if(!nb) return;
+        var titles = ['Who is the booking for?','Which treatment?','Nurse & clinic','Date & time'];
+        var body = '';
+        if(nb.step===0){
+          body = '<div class="pick-list">' + CLIENTS.map(function(c){ return '<button class="pick'+(nb.client===c.id?' sel':'')+'" data-action="nb-pick" data-k="client" data-v="'+c.id+'"><span class="avatar '+c.tone+'">'+c.initials+'</span><span>'+esc(c.name)+'<small>'+c.phone+'</small></span>'+(nb.client===c.id?'<span class="pick-r">'+ic('check',18)+'</span>':'')+'</button>'; }).join('') + '</div>';
+        } else if(nb.step===1){
+          body = '<div class="pick-list">' + TREATMENTS.map(function(t){ return '<button class="pick'+(nb.treatment===t.id?' sel':'')+'" data-action="nb-pick" data-k="treatment" data-v="'+t.id+'"><span class="avatar '+t.tone+'">'+ic('sparkles',18)+'</span><span>'+t.name+'<small>'+t.mins+' min</small></span>'+(nb.treatment===t.id?'<span class="pick-r">'+ic('check',18)+'</span>':'')+'</button>'; }).join('') + '</div>';
+        } else if(nb.step===2){
+          body = '<div class="pick-list">' + NURSES.filter(function(n){return n.status==='Active';}).map(function(n){ return '<button class="pick'+(nb.nurse===n.id?' sel':'')+'" data-action="nb-pick" data-k="nurse" data-v="'+n.id+'"><span class="avatar '+n.tone+'">'+n.initials+'</span><span>'+n.name+'<small>'+n.role+'</small></span>'+(nb.nurse===n.id?'<span class="pick-r">'+ic('check',18)+'</span>':'')+'</button>'; }).join('') + '</div>'
+            + '<p class="small muted" style="margin:12px 0 6px">Clinic</p><div class="pick-list">' + CLINICS.map(function(c){ return '<button class="pick'+(nb.clinic===c.id?' sel':'')+'" data-action="nb-pick" data-k="clinic" data-v="'+c.id+'"><span class="avatar '+c.tone+'">'+c.initials+'</span><span>'+c.name+'<small>'+c.suburb+'</small></span>'+(nb.clinic===c.id?'<span class="pick-r">'+ic('check',18)+'</span>':'')+'</button>'; }).join('') + '</div>';
+        } else if(nb.step===3){
+          body = '<div class="week-chips" style="margin-bottom:16px">' + WEEK.map(function(d,i){ return '<button class="day-chip'+(nb.day===i?' today':'')+'" data-action="nb-day" data-day="'+i+'"><span class="dow">'+d.dow+'</span><span class="dnum">'+d.dnum+'</span></button>'; }).join('') + '</div>'
+            + '<p class="small muted" style="margin-bottom:8px">Available slots on '+WEEK[nb.day].label+' (example availability):</p><div class="chips">'
+            + ['09:00','09:45','11:00','12:30','14:00','15:15','16:30'].map(function(s){ return '<button class="chip mono'+(nb.slot===s?' active':'')+'" data-action="nb-slot" data-v="'+s+'">'+s+'</button>'; }).join('') + '</div>';
+        } else {
+          var c = byId(CLIENTS,nb.client), t = byId(TREATMENTS,nb.treatment), n = byId(NURSES,nb.nurse), cl = byId(CLINICS,nb.clinic);
+          body = '<div class="note-box" style="background:var(--mint)"><b>Check before saving</b><dl class="kv" style="margin-top:10px"><dt>Client</dt><dd>'+esc(c.name)+'</dd><dt>Treatment</dt><dd>'+t.name+' · '+t.mins+' min</dd><dt>Nurse</dt><dd>'+n.name+'</dd><dt>Clinic</dt><dd>'+cl.name+'</dd><dt>When</dt><dd>'+WEEK[nb.day].label+' · <span class="mono">'+nb.slot+' – '+endTime(nb.slot,t.mins)+'</span></dd></dl></div><p class="small muted" style="margin-top:10px">The summary is shown before saving — the same fields and payload as the old form, asked one question at a time. The new booking lands in the diary as “Waiting for confirmation”.</p>';
+        }
+        var canNext = (nb.step===0&&nb.client) || (nb.step===1&&nb.treatment) || nb.step===2 || (nb.step===3&&nb.slot);
+        document.getElementById('overlay-slot').innerHTML =
+          '<div class="modal-overlay" data-action="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="New booking">'
+          + '<div class="row-flex" style="justify-content:space-between"><h2 style="font-size:21px">New booking</h2><button class="collapse-btn" data-action="modal-close" aria-label="Close">'+ic('x',17)+'</button></div>'
+          + '<div class="steps">' + [0,1,2,3].map(function(i){ return '<span class="step'+(nb.step>=i?' on':'')+'"></span>'; }).join('') + '</div>'
+          + '<h3 style="margin-bottom:14px">'+(nb.step<4? titles[nb.step] : 'Summary')+'</h3>' + body
+          + '<div class="row-flex" style="justify-content:space-between;margin-top:22px">'
+          + (nb.step>0 ? '<button class="btn btn-ghost" data-action="nb-back">'+ic('chevL',16)+' Back</button>' : '<span></span>')
+          + (nb.step<4 ? '<button class="btn btn-primary" data-action="nb-next" '+(canNext?'':'disabled')+'>Continue '+ic('chevR',16)+'</button>'
+                       : '<button class="btn btn-primary" data-action="nb-save">'+ic('check',16)+' Save booking</button>')
+          + '</div></div></div>';
+      }
+      function closeModal(){ state.nb=null; document.getElementById('overlay-slot').innerHTML=''; }
+
+      function addClientForm(){
+        var slot = document.getElementById('add-client-slot');
+        if(!slot) return;
+        slot.innerHTML = '<section class="card" style="margin-bottom:20px"><h2 style="margin-bottom:12px">Add a client (example)</h2><div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">'
+          + '<div class="field"><label for="nc-name">Full name</label><input id="nc-name" placeholder="e.g. Example Person" /></div>'
+          + '<div class="field"><label for="nc-phone">Phone</label><input id="nc-phone" placeholder="04xx xxx xxx" /></div>'
+          + '<div class="field"><label for="nc-email">Email</label><input id="nc-email" placeholder="name@example.com" /></div></div>'
+          + '<div class="row-flex" style="margin-top:14px"><button class="btn btn-primary" data-action="add-client-save">Add client (prototype)</button><button class="btn btn-ghost" data-action="add-client-cancel">Cancel</button></div></section>';
+        var inp = document.getElementById('nc-name'); if(inp) inp.focus();
+      }
+
+      /* ---------- Actions ---------- */
+      function setStatus(id, status, msg){
+        var a = byId(APPTS,id); if(!a) return;
+        a.status = status; if(status!=='confirmed') a.reconfirm = false;
+        renderAll(); toast(msg);
+      }
+      document.addEventListener('click', function(e){
+        var t = e.target.closest('[data-action]');
+        /* close bell/search when clicking elsewhere */
+        if(!e.target.closest('.bell-wrap') && state.bellOpen){ state.bellOpen=false; renderBell(); }
+        if(!e.target.closest('.search-wrap') && state.searchOpen){ state.searchOpen=false; var ss=document.getElementById('search-slot'); if(ss) ss.innerHTML=''; }
+        if(!t) return;
+        var act = t.getAttribute('data-action');
+        if(act==='nav'){ navigate(t.getAttribute('data-view')); }
+        else if(act==='collapse'){ state.railCollapsed=!state.railCollapsed; renderRail(); }
+        else if(act==='burger'){
+          if(!document.getElementById('scrim-el')){
+            var s=document.createElement('div'); s.className='scrim'; s.id='scrim-el';
+            s.addEventListener('click', function(){ state.railOpen=false; renderRail(); s.remove(); });
+            document.body.appendChild(s);
+          }
+          state.railOpen=true; renderRail();
+        }
+        else if(act==='banner-x'){ state.banner=false; renderBanner(); }
+        else if(act==='bell'){ state.bellOpen=!state.bellOpen; renderBell(); }
+        else if(act==='att-diary'){ state.diaryFilter='waiting'; navigate('diary'); }
+        else if(act==='att-fridges'){ state.stockTab='fridges'; navigate('stock'); }
+        else if(act==='att-lots'){ state.stockTab='lots'; navigate('stock'); }
+        else if(act==='att-review'){ navigate('review'); }
+        else if(act==='sr-client'){ navigate('client', t.getAttribute('data-id')); }
+        else if(act==='sr-treatment'){ navigate('treatment', t.getAttribute('data-id')); }
+        else if(act==='sr-appt'){ navigate('workspace', t.getAttribute('data-id')); }
+        else if(act==='sr-lot'){ state.stockTab='lots'; navigate('stock'); }
+        else if(act==='confirm'){ e.stopPropagation(); setStatus(t.getAttribute('data-id'),'confirmed','Booking confirmed — the client sees it as confirmed in the booking app (prototype).'); }
+        else if(act==='decline'){ e.stopPropagation(); setStatus(t.getAttribute('data-id'),'declined','Booking declined in this prototype. In the real flow the client is offered other times.'); }
+        else if(act==='rebook'){ toast('Rebooking starts the new-booking flow for this client (prototype).'); openBooking({client: byId(APPTS,t.getAttribute('data-id')).client}); }
+        else if(act==='open-workspace'){ navigate('workspace', t.getAttribute('data-id')); }
+        else if(act==='chip-day'){ state.diaryDay=parseInt(t.getAttribute('data-day'),10); state.calDay=state.diaryDay; state.diaryMode='calendar'; state.diaryFilter='all'; navigate('diary'); }
+        else if(act==='diary-mode'){ state.diaryMode=t.getAttribute('data-mode'); renderAll(); }
+        else if(act==='diary-filter'){ state.diaryFilter=t.getAttribute('data-f'); renderAll(); }
+        else if(act==='cal-slot'){ state.calDay=parseInt(t.getAttribute('data-day'),10); if(window.innerWidth<=860){ renderAll(); } else { openBooking({day: state.calDay}); } }
+        else if(act==='check-toggle'){
+          var aid=t.getAttribute('data-appt'), i=parseInt(t.getAttribute('data-i'),10);
+          state.checks[aid][i]=!state.checks[aid][i]; renderAll();
+        }
+        else if(act==='apply-template'){
+          var sel=document.getElementById('tpl'), aid2=t.getAttribute('data-id');
+          if(sel && sel.value){ state.notes[aid2]='['+sel.value+']\n\nExample note text would be drafted here from the template — assessment, treatment given, products and amounts, aftercare advised.'; renderAll(); toast('Template inserted into the note (prototype).'); }
+          else toast('Choose a template first.');
+        }
+        else if(act==='save-note'){
+          var ta=document.getElementById('note'), aid3=t.getAttribute('data-id');
+          if(ta) state.notes[aid3]=ta.value;
+          toast('Note kept in this prototype only — nothing is saved or sent.');
+        }
+        else if(act==='stock-tab'){ state.stockTab=t.getAttribute('data-tab'); if(state.view!=='stock') navigate('stock'); else renderAll(); }
+        else if(act==='lot-open'){ state.usageBatch=t.getAttribute('data-batch'); state.stockTab='usage'; renderAll(); window.scrollTo(0,0); }
+        else if(act==='usage-clear'){ state.usageBatch=null; renderAll(); }
+        else if(act==='usage-add'){
+          var p=document.getElementById('usage-product').value, b=document.getElementById('usage-batch').value, cat=document.getElementById('usage-cat').value, cm=document.getElementById('usage-comment').value;
+          USAGE.unshift({date:'2 Dec', product:p, batch:b, cat:cat, who: cat==='Patient use'?'Amelia Hart':'', prescriber: cat==='Patient use'?'Dr R. Example — approved in video consult':'', by:'Kate Lindqvist', comment: cm|| (cat==='Patient use'?'':'(example entry)')});
+          state.usageBatch=null; renderAll(); toast('Usage added to the example ledger.');
+        }
+        else if(act==='fridge-toggle'){ var fid=t.getAttribute('data-id'); state.fridgeOutsideOnly[fid]=!state.fridgeOutsideOnly[fid]; renderAll(); }
+        else if(act==='fridge-add'){ toast('Fridge added in this prototype only.'); }
+        else if(act==='treat-tab'){ state.treatTab=t.getAttribute('data-tab'); renderAll(); }
+        else if(act==='open-treatment'){ navigate('treatment', t.getAttribute('data-id')); }
+        else if(act==='open-bundle'){ navigate('bundle', t.getAttribute('data-id')); }
+        else if(act==='link-toggle'){
+          var kind=t.getAttribute('data-kind'), owner=t.getAttribute('data-owner'), lid=t.getAttribute('data-id');
+          var store = kind.indexOf('t-')===0 ? TREAT_LINKS[owner] : NURSE_LINKS[owner];
+          var key = kind==='t-clinic'||kind==='n-clinic' ? 'clinics' : kind==='t-nurse' ? 'nurses' : 'treatments';
+          var arr = store[key], ix = arr.indexOf(lid);
+          if(ix>-1) arr.splice(ix,1); else arr.push(lid);
+          renderAll(); toast(ix>-1?'Unlinked in this prototype.':'Linked in this prototype.');
+        }
+        else if(act==='open-client'){ navigate('client', t.getAttribute('data-id')); }
+        else if(act==='people-tab'){ state.peopleTab=t.getAttribute('data-tab'); renderAll(); }
+        else if(act==='open-nurse'){ navigate('nurse', t.getAttribute('data-id')); }
+        else if(act==='open-clinic'){ navigate('clinic', t.getAttribute('data-id')); }
+        else if(act==='reports-preset'){ state.reportsPreset=t.getAttribute('data-p'); renderAll(); }
+        else if(act==='review-approve'){ byId(REQUESTS,t.getAttribute('data-id')).state='approved'; renderAll(); toast('Change request approved (prototype).'); }
+        else if(act==='review-reject'){ byId(REQUESTS,t.getAttribute('data-id')).state='rejected'; renderAll(); toast('Change request rejected (prototype).'); }
+        else if(act==='quick-add-client'){ navigate('clients'); setTimeout(addClientForm, 30); }
+        else if(act==='add-client-open'){ addClientForm(); }
+        else if(act==='add-client-cancel'){ var s2=document.getElementById('add-client-slot'); if(s2) s2.innerHTML=''; }
+        else if(act==='add-client-save'){
+          var nm=document.getElementById('nc-name').value.trim();
+          if(!nm){ toast('Give the example client a name first.'); return; }
+          var nid='cl'+(CLIENTS.length+1)+'-'+Date.now();
+          CLIENTS.push({id:nid, name:nm, initials:nm.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase(), tone:'mint', phone:document.getElementById('nc-phone').value||'—', email:document.getElementById('nc-email').value||'—', lastVisit:'—', history:0, note:'Added in this prototype session (example).'});
+          renderAll(); toast('Client added to the example directory.');
+        }
+        else if(act==='quick-log-use'){ state.stockTab='usage'; state.focusUsage=true; navigate('stock'); }
+        else if(act==='quick-reports'){ navigate('reports'); }
+        else if(act==='new-booking'){ openBooking(null); }
+        else if(act==='new-booking-for'){ openBooking({client:t.getAttribute('data-id')}); }
+        else if(act==='modal-close'){ closeModal(); }
+        else if(act==='modal-bg'){ if(e.target===t) closeModal(); }
+        else if(act==='nb-pick'){ state.nb[t.getAttribute('data-k')]=t.getAttribute('data-v'); renderBookingModal(); }
+        else if(act==='nb-day'){ state.nb.day=parseInt(t.getAttribute('data-day'),10); renderBookingModal(); }
+        else if(act==='nb-slot'){ state.nb.slot=t.getAttribute('data-v'); renderBookingModal(); }
+        else if(act==='nb-back'){ state.nb.step--; renderBookingModal(); }
+        else if(act==='nb-next'){ state.nb.step++; renderBookingModal(); }
+        else if(act==='nb-save'){
+          var nb=state.nb;
+          var nid='BK-'+(1060+APPTS.length);
+          APPTS.push({id:nid, day:nb.day, start:nb.slot, mins:byId(TREATMENTS,nb.treatment).mins, client:nb.client, treatment:nb.treatment, nurse:nb.nurse, clinic:nb.clinic, room:'Room 1', status:'waiting'});
+          closeModal(); state.diaryMode='calendar'; state.calDay=nb.day; navigate('diary');
+          toast('Example booking '+nid+' added to the diary as “Waiting for confirmation”.');
+        }
+        else if(act==='edit-note'){ toast('Editing opens the grouped edit form in the real build — this prototype keeps records read-only.'); }
+        else if(act==='sign-out'){ toast('Sign out is decorative in the prototype — you are viewing as an example nurse.'); }
+      });
+      document.addEventListener('change', function(e){
+        if(e.target.id==='treat-sort'){ state.treatSort=e.target.value; renderAll(); }
+      });
+      document.addEventListener('input', function(e){
+        if(e.target.id==='treat-search'){ state.treatQuery=e.target.value; var pos=e.target.selectionStart; renderAll(); var inp=document.getElementById('treat-search'); if(inp){ inp.focus(); inp.setSelectionRange(pos,pos); } }
+      });
+      document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ closeModal(); state.bellOpen=false; renderBell(); }
+        if(e.key==='Enter' && e.target.classList && e.target.classList.contains('tl-row')){ navigate('workspace', e.target.getAttribute('data-id')); }
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>

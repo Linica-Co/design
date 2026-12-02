@@ -30,3 +30,19 @@ Foundation tokens for colour, spacing, radius, elevation and type live in [`toke
 
 - [Linica Booking App](https://xd.adobe.com/view/4e6c66a5-7d83-449f-84a2-e2997acd2607-1b3f/)
 - [Linica Inventory App](https://xd.adobe.com/view/f8860247-986a-4ade-b765-bd8913df201d-add5/)
+
+## Website design and UI rethinks (backed up 2 December 2026)
+
+- [`website/`](website/) — the approved main-website design
+  (`Linica_Website.html`, uploaded by Dee 2 December 2026) and its five
+  photographs. This is the design the live site was rebuilt to match
+  (ng-linica-admin #89).
+- [`rethinks/`](rethinks/) — the three UI rethink specs from 2 December 2026
+  (`admin-ui-rethink.md`, `booking-ui-rethink.md`,
+  `inventory-ui-rethink.md`), plus static HTML exports of the three
+  clickable Muse Spaces built from them (`rethinks/spaces/`, slugs
+  `admin-ui-rethink`, `booking-ui-rethink`, `inventory-ui-rethink`). The
+  Spaces are the interactive presentations; the `.md` files are the specs.
+  The Spaces live in Muse and are not publicly shared.
+- The design system reference — [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md),
+  [`tokens.json`](tokens.json), [`TOKENS.md`](TOKENS.md) — is unchanged.

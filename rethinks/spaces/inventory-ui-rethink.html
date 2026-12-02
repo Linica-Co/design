@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Inventory UI Rethink — Linica prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root {
+        --teal: #0b6e5d;
+        --teal-deep: #084c40;
+        --teal-ink: #ffffff;
+        --ink: #12211d;
+        --ink-2: #43554f;
+        --ink-3: #71837d;
+        --bg: #f2f6f3;
+        --card: #ffffff;
+        --line: #dde7e1;
+        --mint: #dcf2e7;
+        --mint-ink: #0b5c4c;
+        --sky: #dfeefb;
+        --sky-ink: #1d5c8a;
+        --sand: #f8ecd2;
+        --sand-ink: #7a5510;
+        --rose: #fbe4e0;
+        --rose-ink: #9c2b1e;
+        --danger: #b3261e;
+        --danger-bright: #e33c3c;
+        --warn-bg: #fdf3d7;
+        --warn-ink: #7a5510;
+        --shadow: 0 10px 30px rgba(18, 33, 29, .08), 0 2px 6px rgba(18, 33, 29, .05);
+        --shadow-sm: 0 4px 14px rgba(18, 33, 29, .07);
+        --radius-card: 28px;
+        --radius-btn: 12px;
+        --phone-border: #cfdcd4;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #e8f1ec;
+          --ink-2: #b3c4bc;
+          --ink-3: #84998f;
+          --bg: #0d1512;
+          --card: #182420;
+          --line: #2a3a33;
+          --mint: #173d31;
+          --mint-ink: #7fd8b8;
+          --sky: #173144;
+          --sky-ink: #8ec3ec;
+          --sand: #3d3220;
+          --sand-ink: #eec987;
+          --rose: #40231f;
+          --rose-ink: #f2a49c;
+          --danger: #f2a49c;
+          --warn-bg: #3d3220;
+          --warn-ink: #eec987;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .3);
+          --shadow-sm: 0 4px 14px rgba(0, 0, 0, .3);
+          --phone-border: #2a3a33;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Figtree", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+      /* ---------- phone frame ---------- */
+      .stage { min-height: 100dvh; display: flex; align-items: stretch; justify-content: center; }
+      .phone {
+        position: relative;
+        width: min(440px, 100%);
+        height: 100dvh;
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      @media (min-width: 560px) {
+        .stage { align-items: center; padding: 22px 12px; background: radial-gradient(1200px 600px at 50% -10%, var(--mint), var(--bg) 60%); }
+        .phone { height: min(920px, calc(100dvh - 44px)); border: 1px solid var(--phone-border); border-radius: 40px; box-shadow: 0 30px 80px rgba(11, 60, 48, .22); }
+      }
+      .scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+      .screen { display: none; padding: 0 18px 28px; animation: fadein .18s ease; }
+      .screen.active { display: block; }
+      @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .screen { animation: none; } }
+
+      /* ---------- shared bits ---------- */
+      .proto-banner {
+        margin: 14px 18px 0;
+        background: var(--sand);
+        color: var(--sand-ink);
+        border-radius: 14px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: flex; gap: 8px; align-items: center;
+      }
+      .proto-banner .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+      h1.screen-title { font-size: 27px; font-weight: 800; letter-spacing: -.02em; margin: 16px 0 2px; }
+      .screen-sub { color: var(--ink-2); font-size: 14.5px; margin: 0 0 4px; }
+      h2.sec { font-size: 17px; font-weight: 700; letter-spacing: -.01em; margin: 26px 0 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      h2.sec .sec-link { font-size: 13.5px; font-weight: 600; color: var(--teal); background: none; border: 0; cursor: pointer; padding: 6px 2px; min-height: 32px; }
+      .card { background: var(--card); border-radius: var(--radius-card); box-shadow: var(--shadow); padding: 18px; }
+      .card + .card { margin-top: 12px; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer;
+        font-family: inherit; font-weight: 700; font-size: 15.5px;
+        border-radius: var(--radius-btn); padding: 12px 18px; min-height: 48px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        background: var(--teal); color: var(--teal-ink);
+      }
+      .btn:active { transform: scale(.985); }
+      .btn.block { width: 100%; }
+      .btn.ghost { background: var(--card); color: var(--teal); box-shadow: inset 0 0 0 1.5px var(--teal); }
+      .btn.plain { background: transparent; color: var(--teal); box-shadow: none; }
+      .btn.small { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+      .btn[disabled] { background: var(--line); color: var(--ink-3); cursor: not-allowed; box-shadow: none; }
+      .btn.danger-ghost { background: var(--card); color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger); }
+      .tag {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+        padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+      }
+      .tag.mint { background: var(--mint); color: var(--mint-ink); }
+      .tag.sky { background: var(--sky); color: var(--sky-ink); }
+      .tag.sand { background: var(--sand); color: var(--sand-ink); }
+      .tag.rose { background: var(--rose); color: var(--rose-ink); }
+      .tag.line { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); }
+      .backbar { display: flex; align-items: center; gap: 6px; padding-top: 14px; }
+      .backbtn {
+        appearance: none; border: 0; background: var(--card); box-shadow: var(--shadow-sm);
+        width: 42px; height: 42px; border-radius: 14px; cursor: pointer; color: var(--ink);
+        display: inline-flex; align-items: center; justify-content: center; flex: none;
+      }
+      .backbar .bt-title { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+      .field label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 0 0 7px; letter-spacing: .01em; }
+      .field input[type="text"], .field input[type="number"], .field input[type="date"], .field textarea, .field select {
+        width: 100%; font-family: inherit; font-size: 16px; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+        padding: 12px 14px; min-height: 50px;
+      }
+      .field textarea { min-height: 74px; resize: vertical; }
+      .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal); }
+      .field .req-note { font-size: 12.5px; color: var(--danger); font-weight: 600; margin-top: 6px; display: none; }
+      .field.invalid .req-note { display: block; }
+      .field.invalid textarea, .field.invalid input { border-color: var(--danger-bright); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        appearance: none; cursor: pointer; font-family: inherit;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+        border-radius: 999px; padding: 9px 15px; font-size: 14.5px; font-weight: 600; min-height: 44px;
+      }
+      .chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .chip.rose-on[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); }
+      .muted { color: var(--ink-2); }
+      .small { font-size: 13px; }
+      .tiny { font-size: 12px; }
+      .divider { height: 1px; background: var(--line); margin: 14px 0; }
+      .kv { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; font-size: 15px; }
+      .kv .k { color: var(--ink-2); }
+      .kv .v { font-weight: 600; text-align: right; }
+      .empty-note { text-align: center; color: var(--ink-2); padding: 18px 8px; font-size: 14.5px; }
+
+      /* ---------- tab bar ---------- */
+      .tabbar {
+        flex: none; display: grid; grid-template-columns: repeat(4, 1fr);
+        background: var(--card); border-top: 1px solid var(--line);
+        padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+      }
+      .tabbar button {
+        appearance: none; border: 0; background: none; cursor: pointer; font-family: inherit;
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        padding: 7px 2px 3px; border-radius: 16px; color: var(--ink-3);
+        font-size: 12px; font-weight: 600; min-height: 56px; position: relative;
+      }
+      .tabbar button svg { width: 24px; height: 24px; }
+      .tabbar button[aria-selected="true"] { color: var(--teal); }
+      .tabbar button[aria-selected="true"]::before {
+        content: ""; position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+        width: 34px; height: 3.5px; border-radius: 3px; background: var(--teal);
+      }
+      .tabbar .tbadge {
+        position: absolute; top: 2px; right: calc(50% - 24px);
+        background: var(--danger-bright); color: #fff; font-size: 10.5px; font-weight: 800;
+        min-width: 19px; height: 19px; border-radius: 999px; padding: 0 5px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+
+      /* ---------- Today ---------- */
+      .today-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+      .avatar {
+        width: 46px; height: 46px; border-radius: 16px; flex: none;
+        background: var(--teal); color: #fff; font-weight: 800; font-size: 17px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .status-strip { display: grid; gap: 10px; }
+      .status-row {
+        width: 100%; text-align: left; appearance: none; cursor: pointer; font-family: inherit;
+        background: var(--card); border: 0; border-radius: 20px; box-shadow: var(--shadow-sm);
+        padding: 13px 16px; display: flex; align-items: center; gap: 12px; color: var(--ink);
+      }
+      .status-row .ic { width: 38px; height: 38px; border-radius: 13px; flex: none; display: flex; align-items: center; justify-content: center; }
+      .status-row .ic svg { width: 20px; height: 20px; }
+      .status-row .txt { flex: 1; font-size: 15px; font-weight: 600; line-height: 1.3; }
+      .status-row .txt b { font-weight: 800; }
+      .status-row .chev { color: var(--ink-3); flex: none; }
+      .task {
+        background: var(--card); border-radius: 22px; box-shadow: var(--shadow-sm);
+        padding: 15px 16px; display: flex; gap: 12px; align-items: flex-start;
+      }
+      .task + .task { margin-top: 10px; }
+      .task .tic { width: 40px; height: 40px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center; }
+      .task .tic svg { width: 21px; height: 21px; }
+      .task .ttxt { flex: 1; font-size: 14.5px; line-height: 1.4; }
+      .task .ttxt b { font-weight: 700; }
+      .task .tact { flex: none; align-self: center; }
+      .checklist-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+      .checklist-row + .checklist-row { border-top: 1px solid var(--line); }
+      .check-ic { width: 34px; height: 34px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; }
+      .check-ic.done { background: var(--mint); color: var(--mint-ink); }
+      .check-ic.todo { background: transparent; box-shadow: inset 0 0 0 2px var(--line); color: var(--ink-3); }
+      .check-ic.bad { background: var(--rose); color: var(--rose-ink); }
+      .appt-row { display: flex; gap: 12px; align-items: center; padding: 10px 0; }
+      .appt-row + .appt-row { border-top: 1px solid var(--line); }
+      .appt-time { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; font-weight: 600; background: var(--sky); color: var(--sky-ink); border-radius: 10px; padding: 6px 9px; flex: none; }
+      .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .quick {
+        appearance: none; border: 0; cursor: pointer; font-family: inherit; text-align: left;
+        border-radius: var(--radius-card); padding: 18px; min-height: 118px;
+        display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+        box-shadow: var(--shadow-sm); color: var(--ink);
+      }
+      .quick .qic { width: 44px; height: 44px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.55); }
+      @media (prefers-color-scheme: dark) { .quick .qic { background: rgba(0,0,0,.25); } }
+      .quick .qic svg { width: 24px; height: 24px; }
+      .quick .qlab { font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+      .quick .qsub { font-size: 12.5px; font-weight: 600; opacity: .75; }
+      .quick.teal { background: var(--teal); color: #fff; }
+      .quick.mint { background: var(--mint); color: var(--mint-ink); }
+      .quick.sky { background: var(--sky); color: var(--sky-ink); }
+      .quick.sand { background: var(--sand); color: var(--sand-ink); }
+      .quick.rose { background: var(--rose); color: var(--rose-ink); }
+
+      /* ---------- lists / lots ---------- */
+      .searchbar { position: relative; margin-bottom: 12px; }
+      .searchbar input {
+        width: 100%; font-family: inherit; font-size: 16px; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+        padding: 12px 14px 12px 44px; min-height: 50px;
+      }
+      .searchbar svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--ink-3); }
+      .lotrow {
+        width: 100%; text-align: left; appearance: none; cursor: pointer; font-family: inherit;
+        background: var(--card); border: 0; border-radius: 20px; box-shadow: var(--shadow-sm);
+        padding: 14px 16px; display: flex; align-items: center; gap: 12px; color: var(--ink);
+      }
+      .lotrow + .lotrow { margin-top: 9px; }
+      .lotrow .main { flex: 1; min-width: 0; }
+      .lotrow .code { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 15.5px; }
+      .lotrow .sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+      .units-big { font-size: 21px; font-weight: 800; letter-spacing: -.02em; text-align: right; }
+      .units-big .u { display: block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+      .group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 20px 2px 9px; }
+      .group-head .gname { font-size: 16px; font-weight: 800; }
+      .group-head .gsub { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+      .alert-group { background: var(--rose); border-radius: var(--radius-card); padding: 16px; }
+      .alert-group h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; color: var(--rose-ink); }
+      .alert-group p { margin: 0 0 12px; font-size: 13.5px; color: var(--rose-ink); }
+      .alert-group .lotrow { box-shadow: none; }
+
+      /* ---------- fridges ---------- */
+      .fridge-card { cursor: pointer; }
+      .fridge-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+      .temp-big { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+      .temp-big .deg { font-size: 22px; font-weight: 700; color: var(--ink-2); }
+      .temp-big.bad { color: var(--danger-bright); }
+      .rangebar { position: relative; height: 10px; border-radius: 6px; background: var(--line); margin: 16px 0 6px; }
+      .rangebar .band { position: absolute; top: 0; bottom: 0; background: var(--teal); border-radius: 6px; opacity: .85; }
+      .rangebar .marker { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 3.5px solid var(--teal); transform: translate(-50%, -50%); box-shadow: var(--shadow-sm); }
+      .rangebar .marker.bad { border-color: var(--danger-bright); }
+      .range-labels { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+      .timeline { position: relative; margin-left: 8px; padding-left: 22px; }
+      .timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); border-radius: 2px; }
+      .tl-row { position: relative; padding: 9px 0; display: flex; gap: 10px; align-items: baseline; }
+      .tl-row::before { content: ""; position: absolute; left: -22px; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); border: 2.5px solid var(--card); }
+      .tl-row.bad::before { background: var(--danger-bright); }
+      .tl-time { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600; flex: none; width: 74px; }
+      .tl-val { font-weight: 800; font-size: 16px; }
+      .tl-val.bad { color: var(--danger-bright); }
+      .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--line); border-radius: 14px; padding: 3px; gap: 3px; }
+      .seg button { appearance: none; border: 0; background: transparent; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 13.5px; padding: 9px 4px; border-radius: 11px; color: var(--ink-2); min-height: 42px; }
+      .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow-sm); }
+      .hist-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; font-size: 14.5px; }
+      .hist-row + .hist-row { border-top: 1px solid var(--line); }
+
+      /* ---------- ledger / record ---------- */
+      .move-row { display: flex; gap: 12px; padding: 13px 0; align-items: flex-start; }
+      .move-row + .move-row { border-top: 1px solid var(--line); }
+      .move-ic { width: 38px; height: 38px; border-radius: 13px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; }
+      .move-row .mmain { flex: 1; min-width: 0; }
+      .move-row .mtitle { font-weight: 700; font-size: 15px; }
+      .move-row .msub { font-size: 13px; color: var(--ink-2); margin-top: 1px; line-height: 1.45; }
+      .move-delta { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 15px; text-align: right; flex: none; }
+      .move-delta .after { display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 500; margin-top: 2px; }
+      .export-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .export-btn {
+        appearance: none; font-family: inherit; border-radius: 16px; padding: 14px 6px;
+        background: var(--card); border: 1.5px dashed var(--line); color: var(--ink-3);
+        font-weight: 800; font-size: 15px; cursor: not-allowed; min-height: 54px;
+      }
+      .account-row { display: flex; align-items: center; gap: 12px; }
+
+      /* ---------- flows ---------- */
+      .steps { display: flex; gap: 6px; margin: 14px 0 4px; }
+      .steps span { height: 5px; border-radius: 3px; background: var(--line); flex: 1; }
+      .steps span.on { background: var(--teal); }
+      .pickrow {
+        width: 100%; text-align: left; appearance: none; cursor: pointer; font-family: inherit;
+        background: var(--card); border: 2px solid transparent; border-radius: 20px; box-shadow: var(--shadow-sm);
+        padding: 15px 16px; display: flex; align-items: center; gap: 12px; color: var(--ink);
+      }
+      .pickrow + .pickrow { margin-top: 9px; }
+      .pickrow[aria-checked="true"] { border-color: var(--teal); }
+      .pickrow .radio { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: flex; align-items: center; justify-content: center; }
+      .pickrow[aria-checked="true"] .radio { border-color: var(--teal); }
+      .pickrow[aria-checked="true"] .radio::after { content: ""; width: 13px; height: 13px; border-radius: 50%; background: var(--teal); }
+      .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border-radius: 20px; box-shadow: var(--shadow-sm); padding: 10px; }
+      .stepper button {
+        appearance: none; border: 0; cursor: pointer; width: 62px; height: 62px; border-radius: 16px;
+        background: var(--mint); color: var(--mint-ink); font-size: 30px; font-weight: 700; line-height: 1;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .stepper button:active { transform: scale(.96); }
+      .stepper .sval { text-align: center; }
+      .stepper .sval .n { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+      .stepper .sval .l { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-top: 3px; }
+      .confirm-card .kv .v.mono { font-family: "IBM Plex Mono", monospace; font-size: 14.5px; }
+      .success-hero { text-align: center; padding: 34px 10px 8px; }
+      .success-hero .sic { width: 84px; height: 84px; border-radius: 50%; background: var(--mint); color: var(--mint-ink); display: inline-flex; align-items: center; justify-content: center; }
+      .success-hero .sic svg { width: 42px; height: 42px; }
+      .success-hero h2 { font-size: 24px; font-weight: 800; margin: 16px 0 6px; letter-spacing: -.02em; }
+      .flow-foot { padding: 14px 0 4px; display: grid; gap: 10px; }
+
+      /* ---------- sheet ---------- */
+      .sheet-wrap { position: absolute; inset: 0; display: none; z-index: 40; }
+      .sheet-wrap.open { display: block; }
+      .sheet-scrim { position: absolute; inset: 0; background: rgba(10, 25, 20, .48); }
+      .sheet {
+        position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%;
+        overflow-y: auto; background: var(--bg); border-radius: 30px 30px 0 0;
+        padding: 12px 18px calc(20px + env(safe-area-inset-bottom));
+        animation: sheetup .22s ease;
+      }
+      @keyframes sheetup { from { transform: translateY(26px); opacity: .4; } to { transform: none; opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+      .sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 2px auto 14px; }
+      .temp-input-wrap { display: flex; align-items: center; gap: 8px; }
+      .temp-input-wrap input { font-size: 30px !important; font-weight: 800; text-align: center; font-family: "IBM Plex Mono", monospace; }
+      .range-warn {
+        display: none; margin-top: 12px; border-radius: 16px; padding: 12px 14px;
+        background: var(--rose); color: var(--rose-ink); font-size: 14px; font-weight: 600; line-height: 1.45;
+      }
+      .range-warn.show { display: block; }
+      .range-ok { display: none; margin-top: 12px; border-radius: 16px; padding: 12px 14px; background: var(--mint); color: var(--mint-ink); font-size: 14px; font-weight: 600; }
+      .range-ok.show { display: block; }
+
+      /* ---------- toast ---------- */
+      .toast {
+        position: absolute; left: 50%; bottom: 104px; transform: translate(-50%, 16px);
+        background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600;
+        padding: 12px 18px; border-radius: 14px; box-shadow: var(--shadow); z-index: 60;
+        opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+        max-width: calc(100% - 48px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .notice-card { background: var(--rose); border-radius: var(--radius-card); padding: 18px; color: var(--rose-ink); }
+      .notice-card h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 800; }
+      .notice-card p { margin: 0; font-size: 14px; line-height: 1.5; }
+      .sand-note { background: var(--sand); color: var(--sand-ink); border-radius: 18px; padding: 13px 15px; font-size: 13.5px; line-height: 1.5; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="phone" id="phone">
+        <div class="scroll" id="scroll">
+
+          <!-- ======================= TODAY ======================= -->
+          <section class="screen active" id="scr-today" aria-label="Today">
+            <div class="proto-banner"><span class="dot"></span><span>Clickable prototype — all names, stock and readings are example data.</span></div>
+            <div class="today-head">
+              <div>
+                <h1 class="screen-title">Good morning</h1>
+                <p class="screen-sub">Wednesday 2 December · Example Clinic, Room 1</p>
+              </div>
+              <div class="avatar" aria-hidden="true">JE</div>
+            </div>
+            <p class="screen-sub" style="margin-top:2px;">Jamie Example · Registered Nurse</p>
+
+            <h2 class="sec">Right now</h2>
+            <div class="status-strip" id="status-strip"></div>
+
+            <h2 class="sec">Needs attention</h2>
+            <div id="task-list"></div>
+
+            <h2 class="sec">Today's fridge checks</h2>
+            <div class="card" id="checklist-card" style="padding-top:6px; padding-bottom:6px;"></div>
+            <p class="tiny muted" style="margin:8px 4px 0;">A clinic routine the app keeps track of — morning and afternoon checks, shown as done or not done.</p>
+
+            <h2 class="sec">Today's appointments <button class="sec-link" type="button" data-toast="The full calendar lives in the booking app — this strip is a heads-up for stock.">Open booking app</button></h2>
+            <div class="card" style="padding-top:8px; padding-bottom:8px;">
+              <div id="appt-list"></div>
+              <p class="small muted" style="margin:8px 0 4px;">3 appointments today — the stock they'll likely draw on is in the Stock tab.</p>
+            </div>
+
+            <h2 class="sec">Quick actions</h2>
+            <div class="quick-grid">
+              <button class="quick teal" type="button" data-goto="scr-use" data-flow="use-start">
+                <span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></span>
+                <span><span class="qlab">Log use</span><br /><span class="qsub">One path, lot-first</span></span>
+              </button>
+              <button class="quick sky" type="button" data-opentemp>
+                <span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></span>
+                <span><span class="qlab">Take temperature</span><br /><span class="qsub">Any fridge, one sheet</span></span>
+              </button>
+              <button class="quick sand" type="button" data-goto="scr-count" data-flow="count-start">
+                <span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+                <span><span class="qlab">Count stock</span><br /><span class="qsub">Count a lot, fix the record</span></span>
+              </button>
+              <button class="quick mint" type="button" data-goto="scr-receive" data-flow="receive-start">
+                <span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
+                <span><span class="qlab">Receive delivery</span><br /><span class="qsub">The ledger's “in” side</span></span>
+              </button>
+            </div>
+            <p class="tiny muted" style="margin:14px 4px 0;" id="last-checked">Stock and fridge status last checked just now · pull down in the real app to refresh — a stale list is never shown as an all-clear.</p>
+          </section>
+
+          <!-- ======================= STOCK ======================= -->
+          <section class="screen" id="scr-stock" aria-label="Stock">
+            <h1 class="screen-title">Stock</h1>
+            <p class="screen-sub">Lots first, soonest expiry at the top — the “use first” list.</p>
+            <div style="height:12px"></div>
+            <div class="searchbar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="stock-search" placeholder="Search product or lot code" aria-label="Search stock" />
+            </div>
+            <div id="expired-group"></div>
+            <div id="stock-groups"></div>
+            <div style="height:14px"></div>
+            <button class="btn block" type="button" data-goto="scr-receive" data-flow="receive-start">+ Receive a delivery</button>
+            <p class="small muted" style="margin:10px 4px 0;">Products never deduct stock on their own — every use goes through a lot, so the record always carries the batch and expiry.</p>
+          </section>
+
+          <!-- ======================= LOT DETAIL ======================= -->
+          <section class="screen" id="scr-lot" aria-label="Lot detail">
+            <div class="backbar">
+              <button class="backbtn" type="button" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="bt-title">Lot detail</span>
+            </div>
+            <div id="lot-detail-body"></div>
+          </section>
+
+          <!-- ======================= FRIDGES ======================= -->
+          <section class="screen" id="scr-fridges" aria-label="Fridges">
+            <h1 class="screen-title">Fridges</h1>
+            <p class="screen-sub">Cold chain, in one place. The fridge that needs you most is first.</p>
+            <div style="height:12px"></div>
+            <div id="fridge-list"></div>
+            <button class="btn block" type="button" data-opentemp style="margin-top:14px;">Take a temperature reading</button>
+          </section>
+
+          <!-- ======================= FRIDGE DETAIL ======================= -->
+          <section class="screen" id="scr-fridge" aria-label="Fridge detail">
+            <div class="backbar">
+              <button class="backbtn" type="button" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="bt-title" id="fridge-detail-name">Fridge</span>
+            </div>
+            <div id="fridge-detail-body"></div>
+          </section>
+
+          <!-- ======================= RECORD ======================= -->
+          <section class="screen" id="scr-record" aria-label="Record">
+            <h1 class="screen-title">Record</h1>
+            <p class="screen-sub">The complete record — the screen an auditor is shown.</p>
+
+            <h2 class="sec">Movement ledger <button class="sec-link" type="button" data-goto="scr-audit">Audit handover</button></h2>
+            <div class="chips" id="ledger-filters" role="group" aria-label="Filter ledger by category"></div>
+            <div class="card" style="margin-top:12px; padding-top:4px; padding-bottom:4px;">
+              <div id="ledger-list"></div>
+            </div>
+
+            <h2 class="sec">Reports for this period</h2>
+            <div class="seg" id="report-range" role="group" aria-label="Report period">
+              <button type="button" data-range="today">Today</button>
+              <button type="button" data-range="7d" aria-pressed="true">Last 7 days</button>
+              <button type="button" data-range="30d">Last 30 days</button>
+            </div>
+            <div id="report-body" style="margin-top:12px;"></div>
+
+            <h2 class="sec">Export</h2>
+            <div class="export-grid">
+              <button class="export-btn" type="button" disabled aria-disabled="true">PDF</button>
+              <button class="export-btn" type="button" disabled aria-disabled="true">CSV</button>
+              <button class="export-btn" type="button" disabled aria-disabled="true">Excel</button>
+            </div>
+            <p class="small muted" style="margin:10px 4px 0;">Exports arrive with the next release — the report endpoints aren't built yet, so the buttons are shown disabled rather than hidden.</p>
+
+            <h2 class="sec">Account</h2>
+            <div class="card">
+              <div class="account-row">
+                <div class="avatar" aria-hidden="true">JE</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:800; font-size:16px;">Jamie Example</div>
+                  <div class="small muted">jamie.example@example.com · Registered Nurse</div>
+                  <div class="small muted">Example Clinic · sign-in only account</div>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <button class="btn danger-ghost block" type="button" data-toast="Prototype only — nobody is signed out.">Sign out</button>
+              <p class="tiny muted" style="margin:10px 0 0;">Account lives here, at the bottom of Record — one action doesn't get its own tab. New accounts are created by your clinic admin.</p>
+            </div>
+          </section>
+
+          <!-- ======================= AUDIT HANDOVER ======================= -->
+          <section class="screen" id="scr-audit" aria-label="Audit handover">
+            <div class="backbar">
+              <button class="backbtn" type="button" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="bt-title">Audit handover</span>
+            </div>
+            <p class="screen-sub" style="margin-top:10px;">The complete record for a period, in one place — ready to hand over, and printable once exports land.</p>
+            <div id="audit-body"></div>
+          </section>
+
+          <!-- ======================= LOG USE FLOW ======================= -->
+          <section class="screen" id="scr-use" aria-label="Log use">
+            <div class="backbar">
+              <button class="backbtn" type="button" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="bt-title">Log use</span>
+            </div>
+            <div class="steps" aria-hidden="true"><span id="use-stepdot-1" class="on"></span><span id="use-stepdot-2"></span><span id="use-stepdot-3"></span></div>
+
+            <!-- step 1: product -->
+            <div id="use-step-1">
+              <h2 class="sec" style="margin-top:14px;">1 · Pick the product</h2>
+              <div class="searchbar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="use-search" placeholder="Search products" aria-label="Search products" />
+              </div>
+              <div id="use-product-list"></div>
+              <p class="small muted" style="margin:12px 4px 0;">On-hand counts, not percentages. Scanning a vial to pick the lot is a later decision — not in this design yet.</p>
+            </div>
+
+            <!-- step 2: lot, units, category -->
+            <div id="use-step-2" hidden>
+              <h2 class="sec" style="margin-top:14px;">2 · Lot, units and what it was for</h2>
+              <p class="small muted" style="margin:0 4px 10px;" id="use-product-name"></p>
+              <div id="use-lot-list" role="radiogroup" aria-label="Choose a lot"></div>
+              <p class="small muted" style="margin:10px 4px 0;">The soonest-expiring lot with units left is already chosen — use first. Change it only if the vial in your hand is a different lot.</p>
+
+              <h2 class="sec">Units</h2>
+              <div class="stepper">
+                <button type="button" id="use-minus" aria-label="One fewer unit">−</button>
+                <div class="sval"><div class="n" id="use-units">1</div><div class="l">units</div></div>
+                <button type="button" id="use-plus" aria-label="One more unit">+</button>
+              </div>
+
+              <h2 class="sec">What was it for?</h2>
+              <div class="chips" id="use-cats" role="group" aria-label="Use category"></div>
+
+              <div id="use-booking-wrap" style="margin-top:14px;">
+                <div class="field">
+                  <label for="use-booking">Booking (optional — today's first)</label>
+                  <select id="use-booking"></select>
+                </div>
+                <div class="field" style="margin-top:12px;">
+                  <label for="use-site">Injection site (optional)</label>
+                  <input type="text" id="use-site" placeholder="e.g. Forehead, left side" />
+                </div>
+              </div>
+
+              <div class="field" id="use-note-wrap" style="margin-top:14px;" hidden>
+                <label for="use-note" id="use-note-label">Note — required for this category</label>
+                <textarea id="use-note" placeholder="A short note: what happened, in a few words"></textarea>
+                <p class="req-note">A short note is required for self-use, breakage, loss, wastage and disposal — it's what the auditor will ask for.</p>
+              </div>
+
+              <div class="flow-foot">
+                <button class="btn block" type="button" id="use-to-confirm">Review what will be written</button>
+                <button class="btn plain block" type="button" id="use-back-1">Back to products</button>
+              </div>
+            </div>
+
+            <!-- step 3: confirm -->
+            <div id="use-step-3" hidden>
+              <h2 class="sec" style="margin-top:14px;">3 · Check it, then record</h2>
+              <div class="card confirm-card" id="use-confirm-card"></div>
+              <p class="small muted" style="margin:12px 4px 0;">This is exactly what will be written to the ledger. A mistake is corrected afterwards through Count stock, with a reason — entries are never deleted.</p>
+              <div class="flow-foot">
+                <button class="btn block" type="button" id="use-record">Record this use</button>
+                <button class="btn plain block" type="button" id="use-back-2">Back</button>
+              </div>
+            </div>
+
+            <!-- done -->
+            <div id="use-done" hidden>
+              <div class="success-hero">
+                <span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <h2>Recorded</h2>
+                <p class="muted" id="use-done-text" style="margin:0;"></p>
+              </div>
+              <div class="flow-foot">
+                <button class="btn block" type="button" id="use-view-record">View record</button>
+                <button class="btn ghost block" type="button" data-goto="scr-today">Back to Today</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= RECEIVE FLOW ======================= -->
+          <section class="screen" id="scr-receive" aria-label="Receive delivery">
+            <div class="backbar">
+              <button class="backbtn" type="button" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="bt-title">Receive delivery</span>
+            </div>
+            <div id="receive-form">
+              <p class="screen-sub" style="margin-top:10px;">One screen, big fields. This closes the ledger's “in” side, so the count can reconcile: opening + received − used = counted.</p>
+              <div class="field" style="margin-top:14px;">
+                <label for="recv-product">Product</label>
+                <select id="recv-product"></select>
+              </div>
+              <div class="field" style="margin-top:14px;">
+                <label for="recv-lot">Lot code (from the box)</label>
+                <input type="text" id="recv-lot" class="mono" placeholder="e.g. BTX-2601" style="font-family:'IBM Plex Mono',monospace;" />
+              </div>
+              <h2 class="sec">Units received</h2>
+              <div class="stepper">
+                <button type="button" id="recv-minus" aria-label="One fewer unit">−</button>
+                <div class="sval"><div class="n" id="recv-units">10</div><div class="l">units</div></div>
+                <button type="button" id="recv-plus" aria-label="One more unit">+</button>
+              </div>
+              <div class="field" style="margin-top:16px;">
+                <label for="recv-expiry">Expiry date</label>
+                <input type="date" id="recv-expiry" value="2027-06-30" />
+              </div>
+              <div class="field" style="margin-top:14px;">
+                <label for="recv-fridge">Goes into</label>
+                <select id="recv-fridge"></select>
+              </div>
+              <div class="flow-foot">
+                <button class="btn block" type="button" id="recv-to-confirm">Review the delivery</button>
+              </div>
+            </div>
+            <div id="receive-confirm" hidden>
+              <h2 class="sec" style="margin-top:14px;">Check it, then record</h2>
+              <div class="card confirm-card" id="recv-confirm-card"></div>
+              <div class="flow-foot">
+                <button class="btn block" type="button" id="recv-record">Record delivery</button>
+                <button class="btn plain block" type="button" id="recv-back">Back</button>
+              </div>
+            </div>
+            <div id="receive-done" hidden>
+              <div class="success-hero">
+                <span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <h2>Delivery recorded</h2>
+                <p class="muted" id="recv-done-text" style="margin:0;"></p>
+              </div>
+              <div class="flow-foot">
+                <button class="btn block" type="button" data-goto="scr-stock">See it in Stock</button>
+                <button class="btn ghost block" type="button" data-goto="scr-today">Back to Today</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================= COUNT FLOW ======================= -->
+          <section class="screen" id="scr-count" aria-label="Count stock">
+            <div class="backbar">
+              <button class="backbtn" type="button" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="bt-title">Count stock</span>
+            </div>
+            <div id="count-step-1">
+              <h2 class="sec" style="margin-top:14px;">Pick the lot you counted</h2>
+              <div id="count-lot-list"></div>
+            </div>
+            <div id="count-step-2" hidden>
+              <h2 class="sec" style="margin-top:14px;">How many are actually there?</h2>
+              <p class="small muted" style="margin:0 4px 12px;" id="count-lot-name"></p>
+              <div class="stepper">
+                <button type="button" id="count-minus" aria-label="One fewer unit">−</button>
+                <div class="sval"><div class="n" id="count-units">0</div><div class="l">counted</div></div>
+                <button type="button" id="count-plus" aria-label="One more unit">+</button>
+              </div>
+              <div class="card" style="margin-top:14px;" id="count-diff-card"></div>
+              <div class="field" id="count-note-wrap" style="margin-top:14px;" hidden>
+                <label for="count-note">Reason for the difference — required</label>
+                <textarea id="count-note" placeholder="A short reason: what explains the difference"></textarea>
+                <p class="req-note">A reason is required whenever the count differs from the record — this is how a mis-logged use gets corrected.</p>
+              </div>
+              <div class="flow-foot">
+                <button class="btn block" type="button" id="count-record">Save the count</button>
+                <button class="btn plain block" type="button" id="count-back">Back to lots</button>
+              </div>
+            </div>
+            <div id="count-done" hidden>
+              <div class="success-hero">
+                <span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <h2>Count saved</h2>
+                <p class="muted" id="count-done-text" style="margin:0;"></p>
+              </div>
+              <div class="flow-foot">
+                <button class="btn block" type="button" id="count-view-record">View record</button>
+                <button class="btn ghost block" type="button" data-goto="scr-today">Back to Today</button>
+              </div>
+            </div>
+          </section>
+        </div><!-- /scroll -->
+
+        <!-- ======================= TAKE TEMPERATURE SHEET ======================= -->
+        <div class="sheet-wrap" id="temp-sheet" role="dialog" aria-modal="true" aria-label="Take temperature">
+          <div class="sheet-scrim" data-closetemp></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <h2 style="margin:0 0 4px; font-size:21px; font-weight:800; letter-spacing:-.01em;">Take temperature</h2>
+            <p class="small muted" style="margin:0 0 14px;">One sheet, reachable from Today and from the fridge itself — nowhere else.</p>
+            <div class="field">
+              <label>Fridge</label>
+              <div class="chips" id="temp-fridges" role="group" aria-label="Choose a fridge"></div>
+            </div>
+            <div class="field" style="margin-top:16px;">
+              <label for="temp-value">Reading</label>
+              <div class="temp-input-wrap">
+                <input type="number" id="temp-value" inputmode="decimal" step="0.1" placeholder="0.0" aria-label="Temperature in degrees Celsius" />
+                <span style="font-size:22px; font-weight:700; color:var(--ink-2);">°C</span>
+              </div>
+              <p class="tiny muted" style="margin:6px 0 0;" id="temp-range-note"></p>
+            </div>
+            <div class="range-warn" id="temp-warn"></div>
+            <div class="range-ok" id="temp-ok"></div>
+            <div class="field" style="margin-top:16px;">
+              <label for="temp-comment">Comment (optional)</label>
+              <input type="text" id="temp-comment" placeholder="e.g. Door left ajar, re-checking in 30 min" />
+            </div>
+            <div class="flow-foot">
+              <button class="btn block" type="button" id="temp-save">Save reading</button>
+              <button class="btn plain block" type="button" data-closetemp>Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status"></div>
+
+        <!-- ======================= TAB BAR ======================= -->
+        <nav class="tabbar" aria-label="Main">
+          <button type="button" data-tab="scr-today" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            Today
+          </button>
+          <button type="button" data-tab="scr-stock" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            Stock<span class="tbadge" id="stock-badge" hidden>1</span>
+          </button>
+          <button type="button" data-tab="scr-fridges" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+            Fridges<span class="tbadge" id="fridge-badge">1</span>
+          </button>
+          <button type="button" data-tab="scr-record" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+            Record
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= Example data (prototype only) ================= */
+      var TODAY = new Date(2026, 11, 2); // Wednesday 2 December 2026
+      function d(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+      function fmtDate(dt) { return dt.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }); }
+      function daysUntil(iso) { return Math.round((d(iso) - TODAY) / 86400000); }
+
+      var PRODUCTS = [
+        { id: "p-btx", name: "Anti-wrinkle injectable", form: "100-unit vial", threshold: 5 },
+        { id: "p-fil", name: "Dermal filler", form: "1 ml syringe", threshold: 4 },
+        { id: "p-skb", name: "Skin booster", form: "2 ml syringe", threshold: 3 },
+        { id: "p-vit", name: "Vitamin B12", form: "1 ml ampoule", threshold: 6 }
+      ];
+      var FRIDGES = [
+        { id: "f1", name: "Fridge 1", place: "Treatment room", min: 2, max: 8 },
+        { id: "f2", name: "Fridge 2", place: "Store room", min: 2, max: 8 },
+        { id: "f3", name: "Fridge 3", place: "Reception", min: 2, max: 8 }
+      ];
+      var LOTS = [
+        { id: "l1", product: "p-btx", code: "BTX-2417", units: 4, expiry: "2026-12-05", fridge: "f1", incoming: false },
+        { id: "l2", product: "p-btx", code: "BTX-2380", units: 2, expiry: "2026-11-26", fridge: "f1", incoming: false },
+        { id: "l3", product: "p-btx", code: "BTX-2502", units: 12, expiry: "2027-03-31", fridge: "f2", incoming: false },
+        { id: "l4", product: "p-fil", code: "DFL-0118", units: 1, expiry: "2027-02-28", fridge: "f1", incoming: false },
+        { id: "l5", product: "p-fil", code: "DFL-0121", units: 2, expiry: "2027-06-30", fridge: "f1", incoming: false },
+        { id: "l6", product: "p-skb", code: "SKB-0077", units: 8, expiry: "2026-12-08", fridge: "f3", incoming: false },
+        { id: "l7", product: "p-skb", code: "SKB-0081", units: 3, expiry: "2027-04-30", fridge: "f3", incoming: false },
+        { id: "l8", product: "p-vit", code: "B12-0310", units: 5, expiry: "2027-09-30", fridge: "f3", incoming: false },
+        { id: "l9", product: "p-fil", code: "DFL-0124", units: 10, expiry: "2027-08-31", fridge: "f2", incoming: true }
+      ];
+      var READINGS = [
+        { fridge: "f1", day: "today", time: "8:12 am", value: 4.6, by: "Jamie E.", comment: "" },
+        { fridge: "f1", day: "yesterday", time: "8:05 am", value: 4.4, by: "Jamie E.", comment: "" },
+        { fridge: "f1", day: "yesterday", time: "2:40 pm", value: 4.9, by: "Priya S.", comment: "" },
+        { fridge: "f2", day: "today", time: "7:48 am", value: 9.1, by: "Jamie E.", comment: "" },
+        { fridge: "f2", day: "yesterday", time: "8:20 am", value: 5.1, by: "Jamie E.", comment: "" },
+        { fridge: "f2", day: "yesterday", time: "3:05 pm", value: 5.6, by: "Priya S.", comment: "" },
+        { fridge: "f3", day: "today", time: "8:20 am", value: 5.2, by: "Priya S.", comment: "" },
+        { fridge: "f3", day: "today", time: "2:15 pm", value: 5.0, by: "Jamie E.", comment: "" },
+        { fridge: "f3", day: "yesterday", time: "8:31 am", value: 5.4, by: "Priya S.", comment: "" },
+        { fridge: "f3", day: "yesterday", time: "2:02 pm", value: 5.1, by: "Jamie E.", comment: "" }
+      ];
+      var CHECKS = [
+        { fridge: "f1", slot: "Morning check", done: true, at: "8:12 am", bad: false },
+        { fridge: "f1", slot: "Afternoon check", done: false, at: "", bad: false },
+        { fridge: "f2", slot: "Morning check", done: true, at: "7:48 am", bad: true },
+        { fridge: "f2", slot: "Afternoon check", done: false, at: "", bad: false },
+        { fridge: "f3", slot: "Morning check", done: true, at: "8:20 am", bad: false },
+        { fridge: "f3", slot: "Afternoon check", done: true, at: "2:15 pm", bad: false }
+      ];
+      var APPOINTMENTS = [
+        { ref: "BK-1042", time: "9:30 am", treatment: "Anti-wrinkle — forehead", prescriber: "Dr R. Patel" },
+        { ref: "BK-1047", time: "11:00 am", treatment: "Dermal filler — lips", prescriber: "Dr R. Patel" },
+        { ref: "BK-1051", time: "1:30 pm", treatment: "Skin booster — face", prescriber: "Dr S. Nguyen" }
+      ];
+      var CATEGORIES = [
+        { id: "received", label: "Received", delta: 1 },
+        { id: "patient", label: "Patient use", delta: -1 },
+        { id: "self", label: "Self-use", delta: -1 },
+        { id: "breakage", label: "Breakage", delta: -1 },
+        { id: "loss", label: "Loss", delta: -1 },
+        { id: "wastage", label: "Wastage", delta: -1 },
+        { id: "disposal", label: "Disposal", delta: -1 },
+        { id: "count", label: "Count adjustment", delta: 0 }
+      ];
+      function catLabel(id) { for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i].id === id) return CATEGORIES[i].label; return id; }
+      var MOVEMENTS = [
+        { id: "m1", when: "Today · 9:41 am", day: "today", lot: "l1", cat: "patient", units: 1, after: 4, by: "Jamie E.", booking: "BK-1042", prescriber: "Dr R. Patel", site: "Forehead", note: "" },
+        { id: "m2", when: "Today · 8:02 am", day: "today", lot: "l9", cat: "received", units: 10, after: 10, by: "Jamie E.", booking: "", prescriber: "", site: "", note: "Delivery, supplier invoice in admin (example)" },
+        { id: "m3", when: "Yesterday · 3:18 pm", day: "earlier", lot: "l4", cat: "patient", units: 1, after: 1, by: "Priya S.", booking: "BK-1036", prescriber: "Dr S. Nguyen", site: "Lips", note: "" },
+        { id: "m4", when: "Yesterday · 12:05 pm", day: "earlier", lot: "l6", cat: "breakage", units: 1, after: 8, by: "Jamie E.", booking: "", prescriber: "", site: "", note: "Dropped on the treatment-room floor" },
+        { id: "m5", when: "Yesterday · 9:12 am", day: "earlier", lot: "l3", cat: "self", units: 1, after: 12, by: "Jamie E.", booking: "", prescriber: "Dr R. Patel", site: "Forehead", note: "Staff treatment, approved in consult" },
+        { id: "m6", when: "Mon 1 Dec · 4:44 pm", day: "earlier", lot: "l5", cat: "count", units: 0, after: 2, by: "Jamie E.", booking: "", prescriber: "", site: "", note: "Weekly count — matched the record, no change" },
+        { id: "m7", when: "Mon 1 Dec · 10:26 am", day: "earlier", lot: "l7", cat: "patient", units: 2, after: 3, by: "Priya S.", booking: "BK-1029", prescriber: "Dr R. Patel", site: "Face", note: "" }
+      ];
+
+      /* ================= helpers ================= */
+      function $(id) { return document.getElementById(id); }
+      function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function product(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
+      function fridge(id) { return FRIDGES.filter(function (f) { return f.id === id; })[0]; }
+      function lot(id) { return LOTS.filter(function (l) { return l.id === id; })[0]; }
+      function lotsOf(pid) { return LOTS.filter(function (l) { return l.product === pid; }); }
+      function onHand(pid) { return lotsOf(pid).reduce(function (s, l) { return s + (l.incoming ? 0 : l.units); }, 0); }
+      function isExpired(l) { return daysUntil(l.expiry) < 0; }
+      function expiryInfo(l) {
+        var n = daysUntil(l.expiry);
+        if (n < 0) return { label: "Expired " + fmtDate(d(l.expiry)), cls: "rose" };
+        if (n === 0) return { label: "Expires today", cls: "rose" };
+        if (n <= 7) return { label: "Expires in " + n + " day" + (n === 1 ? "" : "s") + " · " + fmtDate(d(l.expiry)), cls: "sand" };
+        return { label: "Expires " + fmtDate(d(l.expiry)), cls: "line" };
+      }
+      function sortedLots(list) {
+        return list.slice().sort(function (a, b) {
+          if (a.expiry !== b.expiry) return a.expiry < b.expiry ? -1 : 1;
+          return a.code < b.code ? -1 : 1;
+        });
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast"); t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+      }
+
+      /* ================= navigation ================= */
+      var TAB_OF = { "scr-today": "scr-today", "scr-stock": "scr-stock", "scr-lot": "scr-stock", "scr-fridges": "scr-fridges", "scr-fridge": "scr-fridges", "scr-record": "scr-record", "scr-audit": "scr-record", "scr-use": "scr-today", "scr-receive": "scr-stock", "scr-count": "scr-today" };
+      var navStack = [];
+      var currentScreen = "scr-today";
+      function showScreen(id, push) {
+        if (push && currentScreen !== id) navStack.push(currentScreen);
+        currentScreen = id;
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) screens[i].classList.toggle("active", screens[i].id === id);
+        var tab = TAB_OF[id] || "scr-today";
+        var tabs = document.querySelectorAll(".tabbar button");
+        for (var j = 0; j < tabs.length; j++) tabs[j].setAttribute("aria-selected", tabs[j].getAttribute("data-tab") === tab ? "true" : "false");
+        $("scroll").scrollTop = 0;
+      }
+      function goTab(id) { navStack = []; showScreen(id, false); }
+      function goBack() {
+        var prev = navStack.pop();
+        showScreen(prev || TAB_OF[currentScreen] || "scr-today", false);
+      }
+      document.addEventListener("click", function (e) {
+        var back = e.target.closest("[data-back]");
+        if (back) { goBack(); return; }
+        var g = e.target.closest("[data-goto]");
+        if (g) {
+          var target = g.getAttribute("data-goto");
+          if (target === "scr-today" || target === "scr-stock" || target === "scr-fridges" || target === "scr-record") goTab(target);
+          else showScreen(target, true);
+          return;
+        }
+        var tb = e.target.closest("[data-tab]");
+        if (tb) { goTab(tb.getAttribute("data-tab")); return; }
+        var ot = e.target.closest("[data-opentemp]");
+        if (ot) { openTempSheet(ot.getAttribute("data-fridge") || null); return; }
+        var ct = e.target.closest("[data-closetemp]");
+        if (ct) { closeTempSheet(); return; }
+        var tt = e.target.closest("[data-toast]");
+        if (tt) { toast(tt.getAttribute("data-toast")); }
+      });
+
+      /* ================= TODAY ================= */
+      function outOfRangeFridges() {
+        return FRIDGES.filter(function (f) {
+          var r = latestReading(f.id);
+          return r && (r.value < f.min || r.value > f.max);
+        });
+      }
+      function latestReading(fid) {
+        var rs = READINGS.filter(function (r) { return r.fridge === fid && r.day === "today"; });
+        return rs.length ? rs[rs.length - 1] : null;
+      }
+      function lastReadingAny(fid) {
+        var rs = READINGS.filter(function (r) { return r.fridge === fid; });
+        return rs.length ? rs[rs.length - 1] : null;
+      }
+      function expiringThisWeek() { return LOTS.filter(function (l) { var n = daysUntil(l.expiry); return !l.incoming && l.units > 0 && n >= 0 && n <= 7; }); }
+      function lowStockProducts() { return PRODUCTS.filter(function (p) { return onHand(p.id) <= p.threshold && onHand(p.id) > 0; }); }
+      function expiredWithUnits() { return LOTS.filter(function (l) { return !l.incoming && l.units > 0 && isExpired(l); }); }
+
+      var ICONS = {
+        fridge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+        alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+        check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'
+      };
+
+      function renderToday() {
+        var oor = outOfRangeFridges();
+        var exp = expiringThisWeek();
+        var low = lowStockProducts();
+        var rows = "";
+        rows += '<button class="status-row" type="button" data-goto="scr-fridges"><span class="ic" style="background:var(--' + (oor.length ? "rose" : "mint") + ');color:var(--' + (oor.length ? "rose" : "mint") + '-ink);">' + ICONS.fridge + '</span><span class="txt">Fridges: ' + (oor.length ? "<b>" + oor.length + " out of range</b>" : "<b>all in range</b>") + '</span><span class="chev">' + ICONS.chev + "</span></button>";
+        rows += '<button class="status-row" type="button" data-goto="scr-stock"><span class="ic" style="background:var(--sand);color:var(--sand-ink);">' + ICONS.clock + '</span><span class="txt">Expiring: <b>' + exp.length + " lot" + (exp.length === 1 ? "" : "s") + " this week</b></span><span class=\"chev\">" + ICONS.chev + "</span></button>";
+        rows += '<button class="status-row" type="button" data-goto="scr-stock"><span class="ic" style="background:var(--sky);color:var(--sky-ink);">' + ICONS.box + '</span><span class="txt">Low stock: <b>' + low.length + " item" + (low.length === 1 ? "" : "s") + '</b> at or below their threshold</span><span class="chev">' + ICONS.chev + "</span></button>";
+        $("status-strip").innerHTML = rows;
+
+        /* needs-attention tasks */
+        var tasks = "";
+        oor.forEach(function (f) {
+          var r = latestReading(f.id);
+          tasks += '<div class="task"><span class="tic" style="background:var(--rose);color:var(--rose-ink);">' + ICONS.fridge + '</span><div class="ttxt"><b>' + esc(f.name) + " is " + r.value.toFixed(1) + ' °C</b> — outside ' + f.min + "–" + f.max + ' °C. Record a follow-up reading.</div><span class="tact"><button class="btn small" type="button" data-opentemp data-fridge="' + f.id + '">Record</button></span></div>';
+        });
+        exp.forEach(function (l) {
+          var n = daysUntil(l.expiry);
+          tasks += '<div class="task"><span class="tic" style="background:var(--sand);color:var(--sand-ink);">' + ICONS.clock + '</span><div class="ttxt"><b>Lot <span class="mono">' + esc(l.code) + "</span> expires in " + n + " day" + (n === 1 ? "" : "s") + "</b>, " + l.units + " unit" + (l.units === 1 ? "" : "s") + " left (" + esc(product(l.product).name) + "). Use first, or remove it.</div>" + '<span class="tact"><button class="btn small ghost" type="button" data-lot="' + l.id + '">Open lot</button></span></div>';
+        });
+        expiredWithUnits().forEach(function (l) {
+          tasks += '<div class="task"><span class="tic" style="background:var(--rose);color:var(--rose-ink);">' + ICONS.alert + '</span><div class="ttxt"><b>Lot <span class="mono">' + esc(l.code) + "</span> has expired</b> with " + l.units + " units left (" + esc(product(l.product).name) + "). Quarantine or remove it — it can't be used.</div>" + '<span class="tact"><button class="btn small ghost" type="button" data-lot="' + l.id + '">Open lot</button></span></div>';
+        });
+        low.forEach(function (p) {
+          var l = sortedLots(lotsOf(p.id).filter(function (x) { return !x.incoming && x.units > 0; }))[0];
+          if (!l) return;
+          tasks += '<div class="task"><span class="tic" style="background:var(--sky);color:var(--sky-ink);">' + ICONS.box + '</span><div class="ttxt"><b>' + esc(p.name) + '</b> is down to ' + onHand(p.id) + " unit" + (onHand(p.id) === 1 ? "" : "s") + " on hand (threshold " + p.threshold + "). Time to reorder.</div>" + '<span class="tact"><button class="btn small ghost" type="button" data-lot="' + l.id + '">Open lot</button></span></div>';
+        });
+        $("task-list").innerHTML = tasks || '<div class="card empty-note">Nothing needs attention. Every fridge is in range and no lot is expiring or expired.</div>';
+
+        /* checklist */
+        var ch = "";
+        FRIDGES.forEach(function (f) {
+          CHECKS.filter(function (c) { return c.fridge === f.id; }).forEach(function (c) {
+            var ic = c.done ? (c.bad ? '<span class="check-ic bad">' + ICONS.alert + "</span>" : '<span class="check-ic done">' + ICONS.check + "</span>") : '<span class="check-ic todo"></span>';
+            var right = c.done ? '<span class="small muted">' + c.at + (c.bad ? ' · <b style="color:var(--danger);">out of range</b>' : "") + "</span>" : '<button class="btn small" type="button" data-opentemp data-fridge="' + f.id + '">Record</button>';
+            ch += '<div class="checklist-row">' + ic + '<div style="flex:1;"><div style="font-weight:700;font-size:15px;">' + esc(f.name) + " — " + c.slot + '</div><div class="small muted">' + (c.done ? "Done" : "Not done") + "</div></div>" + right + "</div>";
+          });
+        });
+        $("checklist-card").innerHTML = ch;
+
+        /* appointments */
+        $("appt-list").innerHTML = APPOINTMENTS.map(function (a) {
+          return '<div class="appt-row"><span class="appt-time">' + a.time + '</span><div style="flex:1;"><div style="font-weight:700;font-size:15px;">' + esc(a.treatment) + '</div><div class="small muted">Booking <span class="mono">' + a.ref + "</span> · prescriber " + esc(a.prescriber) + "</div></div></div>";
+        }).join("");
+
+        /* badges */
+        $("fridge-badge").hidden = oor.length === 0;
+        $("fridge-badge").textContent = oor.length;
+        $("stock-badge").hidden = expiredWithUnits().length === 0;
+        $("stock-badge").textContent = expiredWithUnits().length;
+      }
+
+      /* ================= STOCK ================= */
+      function lotRowHTML(l, opts) {
+        opts = opts || {};
+        var p = product(l.product);
+        var ei = expiryInfo(l);
+        var state = l.incoming ? '<span class="tag sky">Incoming</span>' : (l.units === 0 ? '<span class="tag line">Depleted</span>' : (isExpired(l) ? '<span class="tag rose">Expired</span>' : '<span class="tag mint">In stock</span>'));
+        return '<button class="lotrow" type="button" data-lot="' + l.id + '"><span class="main"><span class="code">' + esc(l.code) + '</span> ' + state + '<div class="sub">' + (opts.showProduct ? esc(p.name) + " · " : "") + '<span class="tag ' + ei.cls + '" style="margin-right:6px;">' + ei.label + "</span>" + esc(fridge(l.fridge).name) + '</div></span><span class="units-big">' + l.units + '<span class="u">units left</span></span></button>';
+      }
+      function renderStock() {
+        var q = ($("stock-search").value || "").toLowerCase();
+        function matches(l) {
+          if (!q) return true;
+          return product(l.product).name.toLowerCase().indexOf(q) >= 0 || l.code.toLowerCase().indexOf(q) >= 0;
+        }
+        var expired = expiredWithUnits().filter(matches);
+        $("expired-group").innerHTML = expired.length
+          ? '<div class="alert-group"><h3>Expired — needs action</h3><p>These lots have expired with units still in them. They are a task — quarantine, remove or count them — not stock you can use.</p>' + expired.map(function (l) { return lotRowHTML(l, { showProduct: true }); }).join("") + "</div>"
+          : "";
+        var html = "";
+        PRODUCTS.forEach(function (p) {
+          var lots = sortedLots(lotsOf(p.id).filter(function (l) { return !isExpired(l) || l.units === 0; })).filter(matches);
+          if (!lots.length) return;
+          var next = lots.filter(function (l) { return !l.incoming && l.units > 0; })[0];
+          html += '<div class="group-head"><span class="gname">' + esc(p.name) + '</span><span class="gsub">' + onHand(p.id) + " on hand" + (next ? " · next expiry " + fmtDate(d(next.expiry)) : "") + (onHand(p.id) <= p.threshold ? ' · <span style="color:var(--danger);">low (threshold ' + p.threshold + ")</span>" : "") + "</span></div>";
+          html += lots.map(function (l) { return lotRowHTML(l); }).join("");
+        });
+        $("stock-groups").innerHTML = html || '<div class="card empty-note">No lots match that search.</div>';
+      }
+      $("stock-search").addEventListener("input", renderStock);
+
+      /* lot detail */
+      var currentLot = null;
+      function openLot(id) {
+        currentLot = id;
+        var l = lot(id), p = product(l.product), ei = expiryInfo(l);
+        var moves = MOVEMENTS.filter(function (m) { return m.lot === id; });
+        var html = "";
+        html += '<div class="card" style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div><div class="mono" style="font-size:21px;font-weight:600;">' + esc(l.code) + '</div><div class="muted" style="margin-top:2px;">' + esc(p.name) + " · " + esc(p.form) + '</div></div><span class="units-big">' + l.units + '<span class="u">units left</span></span></div>';
+        html += '<div class="divider"></div>';
+        html += '<div class="kv"><span class="k">Expiry</span><span class="v">' + fmtDate(d(l.expiry)) + '</span></div>';
+        html += '<div class="kv"><span class="k">Stored in</span><span class="v">' + esc(fridge(l.fridge).name) + " (" + esc(fridge(l.fridge).place) + ")</span></div>";
+        html += '<div class="kv"><span class="k">State</span><span class="v">' + (l.incoming ? "Incoming — received, awaiting check-in" : (l.units === 0 ? "Depleted" : (isExpired(l) ? "Expired" : "In stock"))) + "</span></div>";
+        html += '<span class="tag ' + ei.cls + '">' + ei.label + "</span></div>";
+
+        if (isExpired(l) && l.units > 0) {
+          html += '<div class="notice-card" style="margin-top:12px;"><h3>Expired stock</h3><p>This lot expired on ' + fmtDate(d(l.expiry)) + " and still holds " + l.units + " units. It can't be used on a patient. Log it as disposal below, or count it to correct the record.</p></div>";
+        }
+        html += '<div style="display:grid;gap:10px;margin-top:14px;">';
+        html += '<button class="btn block" type="button" id="lot-use-btn">' + (isExpired(l) && l.units > 0 ? "Log disposal for this lot" : "Use from this lot") + "</button>";
+        html += '<button class="btn ghost block" type="button" id="lot-count-btn">Count this lot</button>';
+        html += "</div>";
+        html += '<p class="small muted" style="margin:10px 4px 0;">Two separate jobs, two separate sections: using stock, and counting it to correct the record.</p>';
+
+        html += '<h2 class="sec">Movement history — this lot</h2>';
+        html += '<div class="card" style="padding-top:4px;padding-bottom:4px;">' + (moves.length ? moves.map(moveRowHTML).join("") : '<div class="empty-note">No movements recorded for this lot yet.</div>') + "</div>";
+        html += '<p class="small muted" style="margin:10px 4px 0;">Every movement for this lot, newest first, with the remaining-after figure — the answer to “what happened to this vial?”</p>';
+        $("lot-detail-body").innerHTML = html;
+        $("lot-use-btn").addEventListener("click", function () { startUse(l.product, l.id, isExpired(l) && l.units > 0 ? "disposal" : null); showScreen("scr-use", true); });
+        $("lot-count-btn").addEventListener("click", function () { startCount(l.id); showScreen("scr-count", true); });
+        showScreen("scr-lot", true);
+      }
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-lot]");
+        if (b) openLot(b.getAttribute("data-lot"));
+      });
+
+      function moveRowHTML(m) {
+        var l = lot(m.lot), p = product(l.product);
+        var delta = m.cat === "received" ? "+" + m.units : (m.cat === "count" ? (m.units === 0 ? "0" : (m.units > 0 ? "+" + m.units : "" + m.units)) : "−" + m.units);
+        var bg = m.cat === "received" ? "var(--mint)" : (m.cat === "patient" ? "var(--sky)" : (m.cat === "count" ? "var(--sand)" : "var(--rose)"));
+        var fg = m.cat === "received" ? "var(--mint-ink)" : (m.cat === "patient" ? "var(--sky-ink)" : (m.cat === "count" ? "var(--sand-ink)" : "var(--rose-ink)"));
+        var sub = esc(p.name) + ' · <span class="mono">' + esc(l.code) + "</span> · " + m.when + " · by " + esc(m.by);
+        if (m.booking) sub += " · booking <span class=\"mono\">" + m.booking + "</span>";
+        if (m.prescriber) sub += " · prescribed by " + esc(m.prescriber);
+        if (m.site) sub += " · " + esc(m.site);
+        if (m.note) sub += "<br />“" + esc(m.note) + "”";
+        return '<div class="move-row"><span class="move-ic" style="background:' + bg + ";color:" + fg + ';">' + (m.cat === "received" ? "↓" : (m.cat === "count" ? "=" : "↑")) + '</span><div class="mmain"><div class="mtitle">' + catLabel(m.cat) + '</div><div class="msub">' + sub + '</div></div><span class="move-delta">' + delta + '<span class="after">' + m.after + " left after</span></span></div>";
+      }
+
+      /* ================= FRIDGES ================= */
+      function renderFridges() {
+        var order = FRIDGES.slice().sort(function (a, b) {
+          var ao = outOfRangeFridges().indexOf(a) >= 0 ? 0 : 1;
+          var bo = outOfRangeFridges().indexOf(b) >= 0 ? 0 : 1;
+          return ao - bo;
+        });
+        $("fridge-list").innerHTML = order.map(function (f) {
+          var r = latestReading(f.id) || lastReadingAny(f.id);
+          var bad = r && (r.value < f.min || r.value > f.max);
+          var checks = CHECKS.filter(function (c) { return c.fridge === f.id; });
+          var doneCount = checks.filter(function (c) { return c.done; }).length;
+          return '<div class="card fridge-card" data-fridge-open="' + f.id + '" role="button" tabindex="0" aria-label="Open ' + esc(f.name) + '">'
+            + '<div class="fridge-top"><div><div style="font-weight:800;font-size:18px;">' + esc(f.name) + '</div><div class="small muted">' + esc(f.place) + " · range " + f.min + "–" + f.max + ' °C</div></div>'
+            + (bad ? '<span class="tag rose">Out of range</span>' : '<span class="tag mint">In range</span>') + "</div>"
+            + '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px;"><span class="temp-big' + (bad ? " bad" : "") + '">' + (r ? r.value.toFixed(1) : "—") + '<span class="deg"> °C</span></span>'
+            + '<span class="small muted" style="text-align:right;">Last reading ' + (r ? r.time + (r.day === "today" ? " today" : " yesterday") : "—") + "<br />Today's checks: " + doneCount + " of " + checks.length + " done</span></div></div>";
+        }).join("");
+      }
+      document.addEventListener("click", function (e) {
+        var c = e.target.closest("[data-fridge-open]");
+        if (c) openFridge(c.getAttribute("data-fridge-open"));
+      });
+
+      var fridgeRange = "today";
+      function openFridge(fid) {
+        var f = fridge(fid);
+        $("fridge-detail-name").textContent = f.name;
+        var r = latestReading(fid) || lastReadingAny(fid);
+        var bad = r && (r.value < f.min || r.value > f.max);
+        var pct = function (v) { return Math.max(0, Math.min(100, (v / 14) * 100)); };
+        var html = "";
+        html += '<div class="card" style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div><div class="small muted" style="font-weight:700;">' + esc(f.place) + " · current temperature</div>"
+          + '<div class="temp-big' + (bad ? " bad" : "") + '" style="margin-top:6px;">' + (r ? r.value.toFixed(1) : "—") + '<span class="deg"> °C</span></div></div>'
+          + (bad ? '<span class="tag rose">Out of range</span>' : '<span class="tag mint">In range</span>') + "</div>"
+          + '<div class="rangebar"><span class="band" style="left:' + pct(f.min) + "%;width:" + (pct(f.max) - pct(f.min)) + '%;"></span>' + (r ? '<span class="marker' + (bad ? " bad" : "") + '" style="left:' + pct(r.value) + '%;"></span>' : "") + "</div>"
+          + '<div class="range-labels"><span>0 °C</span><span>Label range ' + f.min + "–" + f.max + ' °C</span><span>14 °C</span></div>'
+          + '<p class="small muted" style="margin:10px 0 0;">Last reading ' + (r ? r.time + " · recorded by " + esc(r.by) : "—") + '. The range shown is this fridge\'s own label range.</p>'
+          + '<button class="btn block" type="button" data-opentemp data-fridge="' + f.id + '" style="margin-top:14px;">Take a reading for this fridge</button></div>';
+
+        if (bad) {
+          html += '<div class="notice-card" style="margin-top:12px;"><h3>Out of range — excursion open</h3><p>The ' + r.time + " reading of " + r.value.toFixed(1) + " °C is outside " + f.min + "–" + f.max + " °C. Stock in this fridge could be severely damaged — follow your clinic's procedure, check with the prescriber before using anything from it, and record a follow-up reading. The record shows what was measured and when; it never invents how long the fridge was out of range.</p></div>";
+        }
+
+        html += '<h2 class="sec">Readings</h2>';
+        html += '<div class="seg" role="group" aria-label="Reading history range"><button type="button" data-frange="today" aria-pressed="' + (fridgeRange === "today") + '">Today</button><button type="button" data-frange="7d" aria-pressed="' + (fridgeRange === "7d") + '">Last 7 days</button><button type="button" data-frange="30d" aria-pressed="' + (fridgeRange === "30d") + '">Last 30 days</button></div>';
+        html += '<div class="card" style="margin-top:12px;" id="fridge-history"></div>';
+        $("fridge-detail-body").innerHTML = html;
+        renderFridgeHistory(fid);
+        var segBtns = $("fridge-detail-body").querySelectorAll("[data-frange]");
+        segBtns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            fridgeRange = b.getAttribute("data-frange");
+            segBtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+            renderFridgeHistory(fid);
+          });
+        });
+        showScreen("scr-fridge", true);
+      }
+      function renderFridgeHistory(fid) {
+        var f = fridge(fid);
+        var el = $("fridge-history");
+        if (!el) return;
+        if (fridgeRange === "today") {
+          var rs = READINGS.filter(function (r) { return r.fridge === fid && r.day === "today"; });
+          el.innerHTML = rs.length
+            ? '<div class="timeline">' + rs.map(function (r) {
+                var bad = r.value < f.min || r.value > f.max;
+                return '<div class="tl-row' + (bad ? " bad" : "") + '"><span class="tl-time">' + r.time + '</span><span class="tl-val' + (bad ? " bad" : "") + '">' + r.value.toFixed(1) + ' °C</span><span class="small muted">by ' + esc(r.by) + (r.comment ? " · “" + esc(r.comment) + "”" : "") + (bad ? ' · <b style="color:var(--danger);">out of range</b>' : "") + "</span></div>";
+              }).join("") + "</div>"
+            : '<div class="empty-note">No readings yet today for this fridge.</div>';
+          return;
+        }
+        /* example daily summaries for the 7 / 30 day windows */
+        var days = fridgeRange === "7d" ? 7 : 30;
+        var base = { f1: [4.4, 4.9], f2: [5.1, 5.6], f3: [5.0, 5.4] }[fid];
+        var rows = "";
+        for (var i = 1; i <= days; i++) {
+          var dt = new Date(TODAY.getTime() - i * 86400000);
+          var lo = base[0] + ((i * 7) % 3) * 0.2 - 0.2;
+          var hi = base[1] + ((i * 5) % 3) * 0.2 - 0.1;
+          var oor = fid === "f2" && i === 4;
+          if (oor) { lo = 5.0; hi = 8.6; }
+          rows += '<div class="hist-row"><span style="font-weight:600;">' + dt.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }) + '</span><span class="muted">2 readings</span><span class="mono" style="font-size:13.5px;">' + lo.toFixed(1) + "–" + hi.toFixed(1) + ' °C</span>' + (oor ? '<span class="tag rose">1 out of range</span>' : '<span class="tag mint">In range</span>') + "</div>";
+        }
+        el.innerHTML = rows + '<p class="tiny muted" style="margin:10px 0 2px;">Daily summaries for the chosen window — the date-range control replaces the old fixed 7-day view, so last month is reachable too.</p>';
+      }
+
+      /* ================= RECORD ================= */
+      var ledgerFilter = "all";
+      function renderLedgerFilters() {
+        var defs = [{ id: "all", label: "All" }].concat(CATEGORIES);
+        $("ledger-filters").innerHTML = defs.map(function (c) {
+          return '<button class="chip" type="button" data-lfilter="' + c.id + '" aria-pressed="' + (ledgerFilter === c.id) + '">' + c.label + "</button>";
+        }).join("");
+        $("ledger-filters").querySelectorAll("[data-lfilter]").forEach(function (b) {
+          b.addEventListener("click", function () { ledgerFilter = b.getAttribute("data-lfilter"); renderRecord(); });
+        });
+      }
+      function renderRecord() {
+        renderLedgerFilters();
+        var list = MOVEMENTS.filter(function (m) { return ledgerFilter === "all" || m.cat === ledgerFilter; });
+        $("ledger-list").innerHTML = list.length ? list.map(moveRowHTML).join("") : '<div class="empty-note">No movements in this category yet.</div>';
+        renderReport();
+      }
+      var reportRange = "7d";
+      $("report-range").querySelectorAll("[data-range]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          reportRange = b.getAttribute("data-range");
+          $("report-range").querySelectorAll("[data-range]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          renderReport();
+        });
+      });
+      function renderReport() {
+        var periodLabel = reportRange === "today" ? "today" : (reportRange === "7d" ? "the last 7 days" : "the last 30 days");
+        var inPeriod = MOVEMENTS.filter(function (m) { return reportRange === "today" ? m.day === "today" : true; });
+        var usedByProduct = {};
+        inPeriod.filter(function (m) { return ["patient", "self", "breakage", "loss", "wastage", "disposal"].indexOf(m.cat) >= 0; }).forEach(function (m) {
+          var pid = lot(m.lot).product;
+          usedByProduct[pid] = (usedByProduct[pid] || 0) + m.units;
+        });
+        var oorCount = READINGS.filter(function (r) { var f = fridge(r.fridge); return r.value < f.min || r.value > f.max; }).length;
+        var html = "";
+        html += '<div class="card"><div style="font-weight:800;font-size:16px;">Temperature record — ' + periodLabel + '</div>'
+          + '<div class="kv"><span class="k">Readings recorded</span><span class="v">' + (reportRange === "today" ? READINGS.filter(function (r) { return r.day === "today"; }).length : 38) + '</span></div>'
+          + '<div class="kv"><span class="k">Out of range</span><span class="v">' + (reportRange === "today" ? oorCount : 2) + '</span></div>'
+          + '<div class="kv"><span class="k">Fridges checked</span><span class="v">3 of 3</span></div>'
+          + '<p class="small muted" style="margin:6px 0 0;">Completeness is what matters here: every reading, in or out of range, with who recorded it.</p></div>';
+        html += '<div class="card"><div style="font-weight:800;font-size:16px;">Stock used — ' + periodLabel + '</div>';
+        var keys = Object.keys(usedByProduct);
+        if (keys.length) {
+          keys.forEach(function (pid) {
+            html += '<div class="kv"><span class="k">' + esc(product(pid).name) + '</span><span class="v">' + usedByProduct[pid] + " unit" + (usedByProduct[pid] === 1 ? "" : "s") + "</span></div>";
+          });
+        } else html += '<p class="small muted" style="margin:6px 0 0;">Nothing used in this period.</p>';
+        html += '<p class="small muted" style="margin:6px 0 0;">How much was used, of what, in this period — counts from the ledger, not a business trend.</p></div>';
+        $("report-body").innerHTML = html;
+      }
+
+      /* ================= AUDIT HANDOVER ================= */
+      function renderAudit() {
+        var counts = {};
+        MOVEMENTS.forEach(function (m) { counts[m.cat] = (counts[m.cat] || 0) + 1; });
+        var html = "";
+        html += '<div class="card" style="margin-top:14px;"><div style="font-weight:800;font-size:17px;">Period: 26 Nov – 2 Dec 2026 (example)</div>'
+          + '<p class="small muted" style="margin:4px 0 0;">Example Clinic · prepared for handover from the movement ledger and temperature log.</p>'
+          + '<div class="divider"></div>'
+          + '<div class="kv"><span class="k">Deliveries received</span><span class="v">' + (counts.received || 0) + " entr" + ((counts.received || 0) === 1 ? "y" : "ies") + '</span></div>'
+          + '<div class="kv"><span class="k">Patient use</span><span class="v">' + (counts.patient || 0) + " entries</span></div>"
+          + '<div class="kv"><span class="k">Self-use</span><span class="v">' + (counts.self || 0) + " entries</span></div>"
+          + '<div class="kv"><span class="k">Breakage / loss / wastage / disposal</span><span class="v">' + ((counts.breakage || 0) + (counts.loss || 0) + (counts.wastage || 0) + (counts.disposal || 0)) + " entries</span></div>"
+          + '<div class="kv"><span class="k">Count adjustments (reconciliations)</span><span class="v">' + (counts.count || 0) + " entries</span></div>"
+          + '<div class="kv"><span class="k">Temperature readings</span><span class="v">' + READINGS.length + ' shown · 1 out of range</span></div>'
+          + '<div class="kv"><span class="k">Open excursions</span><span class="v">1 · Fridge 2, from 7:48 am today</span></div></div>';
+        html += '<div class="card"><div style="font-weight:800;font-size:16px;">What an auditor can trace</div>'
+          + '<p class="small muted" style="line-height:1.6;margin:6px 0 0;">Every vial is accounted for: what arrived, what was used on whom (booking reference and prescriber from the consult approval, never typed in by hand), what was used by staff, what broke, what was lost, and what was counted. Any lot above opens its own movement history.</p></div>';
+        html += '<div class="sand-note" style="margin-top:12px;">Printing and PDF export arrive with the export release — until then this view is the handover, shown on screen.</div>';
+        html += '<div style="height:14px"></div><button class="btn ghost block" type="button" data-goto="scr-record">Back to Record</button>';
+        $("audit-body").innerHTML = html;
+      }
+
+      /* ================= LOG USE FLOW ================= */
+      var useState = { product: null, lot: null, units: 1, cat: "patient" };
+      var USE_CATS = ["patient", "self", "breakage", "loss", "wastage", "disposal"];
+      function useStep(n) {
+        $("use-step-1").hidden = n !== 1;
+        $("use-step-2").hidden = n !== 2;
+        $("use-step-3").hidden = n !== 3;
+        $("use-done").hidden = n !== 4;
+        $("use-stepdot-1").className = n >= 1 ? "on" : "";
+        $("use-stepdot-2").className = n >= 2 ? "on" : "";
+        $("use-stepdot-3").className = n >= 3 ? "on" : "";
+        $("scroll").scrollTop = 0;
+      }
+      function startUse(pid, lotId, presetCat) {
+        useState = { product: pid || null, lot: null, units: 1, cat: presetCat || "patient" };
+        $("use-search").value = "";
+        $("use-note").value = "";
+        $("use-site").value = "";
+        renderUseProducts();
+        if (pid) { pickUseProduct(pid); if (lotId) { useState.lot = lotId; renderUseLots(); } useStep(2); }
+        else useStep(1);
+      }
+      function renderUseProducts() {
+        var q = ($("use-search").value || "").toLowerCase();
+        $("use-product-list").innerHTML = PRODUCTS.filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) >= 0; }).map(function (p) {
+          var oh = onHand(p.id);
+          return '<button class="pickrow" type="button" data-use-product="' + p.id + '" aria-checked="' + (useState.product === p.id) + '"><span class="radio"></span><span style="flex:1;"><span style="font-weight:700;font-size:16px;">' + esc(p.name) + '</span><div class="small muted">' + esc(p.form) + (oh <= p.threshold ? ' · <span style="color:var(--danger);font-weight:700;">low stock</span>' : "") + '</div></span><span class="units-big">' + oh + '<span class="u">on hand</span></span></button>';
+        }).join("") || '<div class="card empty-note">No products match that search.</div>';
+        $("use-product-list").querySelectorAll("[data-use-product]").forEach(function (b) {
+          b.addEventListener("click", function () { pickUseProduct(b.getAttribute("data-use-product")); useStep(2); });
+        });
+      }
+      $("use-search").addEventListener("input", renderUseProducts);
+      function pickUseProduct(pid) {
+        useState.product = pid;
+        var fefo = sortedLots(lotsOf(pid).filter(function (l) { return !l.incoming && !isExpired(l) && l.units > 0; }))[0];
+        useState.lot = fefo ? fefo.id : null;
+        useState.units = 1;
+        renderUseLots();
+        renderUseCats();
+      }
+      function renderUseLots() {
+        var p = product(useState.product);
+        $("use-product-name").innerHTML = "<b>" + esc(p.name) + "</b> · " + esc(p.form) + " — pick the lot:";
+        /* expired lots are only selectable for disposal — they can never be used on a patient */
+        var usable = sortedLots(lotsOf(p.id).filter(function (l) { return !l.incoming && l.units > 0 && (!isExpired(l) || useState.cat === "disposal"); }));
+        $("use-lot-list").innerHTML = usable.map(function (l, i) {
+          var ei = expiryInfo(l);
+          var fefoLot = usable.filter(function (x) { return !isExpired(x); })[0];
+          return '<button class="pickrow" type="button" role="radio" data-use-lot="' + l.id + '" aria-checked="' + (useState.lot === l.id) + '"><span class="radio"></span><span style="flex:1;"><span class="mono" style="font-weight:600;font-size:15.5px;">' + esc(l.code) + "</span> " + (fefoLot && l.id === fefoLot.id ? '<span class="tag mint">Use first</span>' : "") + '<div class="small muted" style="margin-top:3px;"><span class="tag ' + ei.cls + '">' + ei.label + "</span> · " + esc(fridge(l.fridge).name) + '</div></span><span class="units-big">' + l.units + '<span class="u">left</span></span></button>';
+        }).join("") || '<div class="card empty-note">No usable lots for this product.</div>';
+        $("use-lot-list").querySelectorAll("[data-use-lot]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            useState.lot = b.getAttribute("data-use-lot");
+            if (useState.units > lot(useState.lot).units) useState.units = Math.max(1, lot(useState.lot).units);
+            renderUseLots(); syncUseUnits();
+          });
+        });
+        syncUseUnits();
+      }
+      function renderUseCats() {
+        $("use-cats").innerHTML = USE_CATS.map(function (id) {
+          return '<button class="chip' + (id !== "patient" ? " rose-on" : "") + '" type="button" data-use-cat="' + id + '" aria-pressed="' + (useState.cat === id) + '">' + catLabel(id) + "</button>";
+        }).join("");
+        $("use-cats").querySelectorAll("[data-use-cat]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            useState.cat = b.getAttribute("data-use-cat");
+            /* leaving disposal with an expired lot selected: fall back to the FEFO lot */
+            if (useState.lot && isExpired(lot(useState.lot)) && useState.cat !== "disposal") {
+              var fefo = sortedLots(lotsOf(useState.product).filter(function (l) { return !l.incoming && !isExpired(l) && l.units > 0; }))[0];
+              useState.lot = fefo ? fefo.id : null;
+            }
+            renderUseCats(); syncUseCategory(); renderUseLots();
+          });
+        });
+        var sel = $("use-booking");
+        sel.innerHTML = '<option value="">No booking — not tied to an appointment</option>' + APPOINTMENTS.map(function (a) {
+          return '<option value="' + a.ref + '">' + a.time + " · " + a.ref + " · " + esc(a.treatment) + " · " + esc(a.prescriber) + "</option>";
+        }).join("");
+        syncUseCategory();
+      }
+      function syncUseCategory() {
+        var isPatient = useState.cat === "patient";
+        $("use-booking-wrap").hidden = !isPatient;
+        $("use-note-wrap").hidden = isPatient;
+        $("use-note-wrap").classList.remove("invalid");
+      }
+      function syncUseUnits() { $("use-units").textContent = useState.units; }
+      $("use-minus").addEventListener("click", function () { if (useState.units > 1) useState.units--; syncUseUnits(); });
+      $("use-plus").addEventListener("click", function () {
+        var max = useState.lot ? lot(useState.lot).units : 99;
+        if (useState.units < max) useState.units++; else toast("Only " + max + " units left in this lot.");
+        syncUseUnits();
+      });
+      $("use-back-1").addEventListener("click", function () { renderUseProducts(); useStep(1); });
+      $("use-to-confirm").addEventListener("click", function () {
+        if (!useState.lot) { toast("Pick a lot first."); return; }
+        if (useState.cat !== "patient" && !$("use-note").value.trim()) {
+          $("use-note-wrap").classList.add("invalid");
+          $("use-note").focus();
+          toast("A short note is required for " + catLabel(useState.cat).toLowerCase() + ".");
+          return;
+        }
+        var l = lot(useState.lot), p = product(useState.product);
+        var booking = useState.cat === "patient" ? $("use-booking").value : "";
+        var appt = APPOINTMENTS.filter(function (a) { return a.ref === booking; })[0];
+        var rows = "";
+        rows += '<div class="kv"><span class="k">Product</span><span class="v">' + esc(p.name) + "</span></div>";
+        rows += '<div class="kv"><span class="k">Lot</span><span class="v mono">' + esc(l.code) + "</span></div>";
+        rows += '<div class="kv"><span class="k">Units</span><span class="v">−' + useState.units + "</span></div>";
+        rows += '<div class="kv"><span class="k">Remaining after</span><span class="v">' + (l.units - useState.units) + " units</span></div>";
+        rows += '<div class="kv"><span class="k">Category</span><span class="v">' + catLabel(useState.cat) + "</span></div>";
+        if (booking) rows += '<div class="kv"><span class="k">Booking</span><span class="v mono">' + booking + "</span></div>";
+        if (appt) rows += '<div class="kv"><span class="k">Prescribed by</span><span class="v">' + esc(appt.prescriber) + "</span></div>";
+        if (useState.cat === "patient" && $("use-site").value.trim()) rows += '<div class="kv"><span class="k">Injection site</span><span class="v">' + esc($("use-site").value.trim()) + "</span></div>";
+        if (useState.cat !== "patient") rows += '<div class="kv"><span class="k">Note</span><span class="v">“' + esc($("use-note").value.trim()) + "”</span></div>";
+        rows += '<div class="kv"><span class="k">Recorded by</span><span class="v">Jamie E. · today, now</span></div>';
+        $("use-confirm-card").innerHTML = rows;
+        useStep(3);
+      });
+      $("use-back-2").addEventListener("click", function () { useStep(2); });
+      $("use-record").addEventListener("click", function () {
+        var l = lot(useState.lot), p = product(useState.product);
+        l.units -= useState.units;
+        var booking = useState.cat === "patient" ? $("use-booking").value : "";
+        var appt = APPOINTMENTS.filter(function (a) { return a.ref === booking; })[0];
+        MOVEMENTS.unshift({
+          id: "m" + Date.now(), when: "Today · now", day: "today", lot: l.id, cat: useState.cat,
+          units: useState.units, after: l.units, by: "Jamie E.", booking: booking,
+          prescriber: appt ? appt.prescriber : "", site: useState.cat === "patient" ? $("use-site").value.trim() : "",
+          note: useState.cat !== "patient" ? $("use-note").value.trim() : ""
+        });
+        $("use-done-text").textContent = useState.units + " unit" + (useState.units === 1 ? "" : "s") + " of " + p.name + " (lot " + l.code + ") recorded as " + catLabel(useState.cat).toLowerCase() + " — " + l.units + " left in the lot.";
+        useStep(4);
+        renderAll();
+      });
+      $("use-view-record").addEventListener("click", function () { ledgerFilter = "all"; goTab("scr-record"); });
+
+      /* ================= RECEIVE FLOW ================= */
+      var recvUnits = 10;
+      function startReceive() {
+        $("receive-form").hidden = false;
+        $("receive-confirm").hidden = true;
+        $("receive-done").hidden = true;
+        recvUnits = 10; syncRecvUnits();
+        $("recv-lot").value = "";
+        $("recv-product").innerHTML = PRODUCTS.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + " · " + esc(p.form) + "</option>"; }).join("");
+        $("recv-fridge").innerHTML = FRIDGES.map(function (f) { return '<option value="' + f.id + '">' + esc(f.name) + " · " + esc(f.place) + "</option>"; }).join("");
+      }
+      function syncRecvUnits() { $("recv-units").textContent = recvUnits; }
+      $("recv-minus").addEventListener("click", function () { if (recvUnits > 1) recvUnits--; syncRecvUnits(); });
+      $("recv-plus").addEventListener("click", function () { recvUnits++; syncRecvUnits(); });
+      $("recv-to-confirm").addEventListener("click", function () {
+        var code = $("recv-lot").value.trim().toUpperCase();
+        if (!code) { toast("Enter the lot code from the box."); $("recv-lot").focus(); return; }
+        if (!$("recv-expiry").value) { toast("Enter the expiry date."); return; }
+        var p = product($("recv-product").value), f = fridge($("recv-fridge").value);
+        $("recv-confirm-card").innerHTML =
+          '<div class="kv"><span class="k">Product</span><span class="v">' + esc(p.name) + "</span></div>"
+          + '<div class="kv"><span class="k">Lot</span><span class="v mono">' + esc(code) + "</span></div>"
+          + '<div class="kv"><span class="k">Units received</span><span class="v">+' + recvUnits + "</span></div>"
+          + '<div class="kv"><span class="k">Expiry</span><span class="v">' + fmtDate(d($("recv-expiry").value)) + "</span></div>"
+          + '<div class="kv"><span class="k">Goes into</span><span class="v">' + esc(f.name) + "</span></div>"
+          + '<div class="kv"><span class="k">Recorded by</span><span class="v">Jamie E. · today, now</span></div>';
+        $("receive-form").hidden = true;
+        $("receive-confirm").hidden = false;
+        $("scroll").scrollTop = 0;
+      });
+      $("recv-back").addEventListener("click", function () { $("receive-form").hidden = false; $("receive-confirm").hidden = true; });
+      $("recv-record").addEventListener("click", function () {
+        var code = $("recv-lot").value.trim().toUpperCase();
+        var nl = { id: "l" + Date.now(), product: $("recv-product").value, code: code, units: recvUnits, expiry: $("recv-expiry").value, fridge: $("recv-fridge").value, incoming: false };
+        LOTS.push(nl);
+        MOVEMENTS.unshift({ id: "m" + Date.now(), when: "Today · now", day: "today", lot: nl.id, cat: "received", units: recvUnits, after: recvUnits, by: "Jamie E.", booking: "", prescriber: "", site: "", note: "Delivery received" });
+        $("recv-done-text").textContent = recvUnits + " units of " + product(nl.product).name + " (lot " + code + ") are now on hand in " + fridge(nl.fridge).name + ".";
+        $("receive-confirm").hidden = true;
+        $("receive-done").hidden = false;
+        renderAll();
+      });
+
+      /* ================= COUNT FLOW ================= */
+      var countState = { lot: null, counted: 0 };
+      function startCount(lotId) {
+        $("count-step-1").hidden = false;
+        $("count-step-2").hidden = true;
+        $("count-done").hidden = true;
+        renderCountLots();
+        if (lotId) pickCountLot(lotId);
+      }
+      function renderCountLots() {
+        $("count-lot-list").innerHTML = sortedLots(LOTS.filter(function (l) { return !l.incoming; })).map(function (l) {
+          return lotRowHTML(l, { showProduct: true });
+        }).join("");
+        $("count-lot-list").querySelectorAll("[data-lot]").forEach(function (b) {
+          b.addEventListener("click", function (e) { e.stopPropagation(); pickCountLot(b.getAttribute("data-lot")); });
+        });
+      }
+      function pickCountLot(id) {
+        countState.lot = id;
+        countState.counted = lot(id).units;
+        $("count-step-1").hidden = true;
+        $("count-step-2").hidden = false;
+        $("count-note").value = "";
+        var l = lot(id);
+        $("count-lot-name").innerHTML = "<b>" + esc(product(l.product).name) + '</b> · lot <span class="mono">' + esc(l.code) + "</span> · " + esc(fridge(l.fridge).name);
+        syncCount();
+        $("scroll").scrollTop = 0;
+      }
+      function syncCount() {
+        var l = lot(countState.lot);
+        $("count-units").textContent = countState.counted;
+        var diff = countState.counted - l.units;
+        $("count-diff-card").innerHTML =
+          '<div class="kv"><span class="k">Record says</span><span class="v">' + l.units + " units</span></div>"
+          + '<div class="kv"><span class="k">You counted</span><span class="v">' + countState.counted + " units</span></div>"
+          + '<div class="kv"><span class="k">Difference</span><span class="v" style="color:' + (diff === 0 ? "var(--teal)" : "var(--danger)") + ';">' + (diff === 0 ? "None — the record matches" : (diff > 0 ? "+" + diff : "" + diff) + " unit" + (Math.abs(diff) === 1 ? "" : "s")) + "</span></div>";
+        $("count-note-wrap").hidden = diff === 0;
+        $("count-note-wrap").classList.remove("invalid");
+        $("count-record").textContent = diff === 0 ? "Save the count — no change" : "Save the count and adjust the record";
+      }
+      $("count-minus").addEventListener("click", function () { if (countState.counted > 0) countState.counted--; syncCount(); });
+      $("count-plus").addEventListener("click", function () { countState.counted++; syncCount(); });
+      $("count-back").addEventListener("click", function () { $("count-step-1").hidden = false; $("count-step-2").hidden = true; renderCountLots(); });
+      $("count-record").addEventListener("click", function () {
+        var l = lot(countState.lot);
+        var diff = countState.counted - l.units;
+        if (diff !== 0 && !$("count-note").value.trim()) {
+          $("count-note-wrap").classList.add("invalid");
+          $("count-note").focus();
+          toast("A reason is required when the count differs.");
+          return;
+        }
+        l.units = countState.counted;
+        MOVEMENTS.unshift({ id: "m" + Date.now(), when: "Today · now", day: "today", lot: l.id, cat: "count", units: diff, after: l.units, by: "Jamie E.", booking: "", prescriber: "", site: "", note: diff === 0 ? "Counted — matched the record" : $("count-note").value.trim() });
+        $("count-done-text").textContent = diff === 0
+          ? "Lot " + l.code + " counted at " + l.units + " units — matched the record, nothing to adjust."
+          : "Lot " + l.code + " adjusted to " + l.units + " units (" + (diff > 0 ? "+" : "") + diff + "), with your reason on the record.";
+        $("count-step-2").hidden = true;
+        $("count-done").hidden = false;
+        renderAll();
+      });
+      $("count-view-record").addEventListener("click", function () { ledgerFilter = "all"; goTab("scr-record"); });
+
+      /* flow entry points (quick actions / buttons carrying data-flow) */
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-flow]");
+        if (!b) return;
+        var f = b.getAttribute("data-flow");
+        if (f === "use-start") startUse(null);
+        if (f === "receive-start") startReceive();
+        if (f === "count-start") startCount(null);
+      });
+
+      /* ================= TAKE TEMPERATURE SHEET ================= */
+      var tempFridge = "f1";
+      function openTempSheet(fid) {
+        if (fid) tempFridge = fid;
+        renderTempFridges();
+        $("temp-value").value = "";
+        $("temp-comment").value = "";
+        syncTempWarning();
+        $("temp-sheet").classList.add("open");
+      }
+      function closeTempSheet() { $("temp-sheet").classList.remove("open"); }
+      function renderTempFridges() {
+        $("temp-fridges").innerHTML = FRIDGES.map(function (f) {
+          return '<button class="chip" type="button" data-temp-fridge="' + f.id + '" aria-pressed="' + (tempFridge === f.id) + '">' + esc(f.name) + " · " + f.min + "–" + f.max + " °C</button>";
+        }).join("");
+        $("temp-fridges").querySelectorAll("[data-temp-fridge]").forEach(function (b) {
+          b.addEventListener("click", function () { tempFridge = b.getAttribute("data-temp-fridge"); renderTempFridges(); syncTempWarning(); });
+        });
+        syncTempWarning();
+      }
+      function syncTempWarning() {
+        var f = fridge(tempFridge);
+        $("temp-range-note").textContent = f.name + " (" + f.place + ") — label range " + f.min + "–" + f.max + " °C.";
+        var raw = $("temp-value").value;
+        var warn = $("temp-warn"), ok = $("temp-ok");
+        warn.classList.remove("show"); ok.classList.remove("show");
+        if (raw === "" || isNaN(parseFloat(raw))) return;
+        var v = parseFloat(raw);
+        if (v < f.min || v > f.max) {
+          warn.innerHTML = "<b>" + v.toFixed(1) + " °C is outside " + f.min + "–" + f.max + " °C</b> for " + esc(f.name) + ". You can still save it — the reading is recorded exactly as measured, flagged out of range, and an excursion opens on the fridge. Stock in an out-of-range fridge could be severely damaged.";
+          warn.classList.add("show");
+        } else {
+          ok.textContent = v.toFixed(1) + " °C is within " + f.min + "–" + f.max + " °C for " + f.name + ".";
+          ok.classList.add("show");
+        }
+      }
+      $("temp-value").addEventListener("input", syncTempWarning);
+      $("temp-save").addEventListener("click", function () {
+        var raw = $("temp-value").value;
+        if (raw === "" || isNaN(parseFloat(raw))) { toast("Enter the temperature first."); $("temp-value").focus(); return; }
+        var v = parseFloat(raw);
+        var f = fridge(tempFridge);
+        var bad = v < f.min || v > f.max;
+        var now = new Date();
+        var hh = now.getHours(), mm = ("0" + now.getMinutes()).slice(-2);
+        var label = ((hh + 11) % 12 + 1) + ":" + mm + " " + (hh >= 12 ? "pm" : "am");
+        READINGS.push({ fridge: f.id, day: "today", time: label, value: v, by: "Jamie E.", comment: $("temp-comment").value.trim() });
+        /* mark the next open check for this fridge as done */
+        var open = CHECKS.filter(function (c) { return c.fridge === f.id && !c.done; })[0];
+        if (open) { open.done = true; open.at = label; open.bad = bad; }
+        closeTempSheet();
+        toast(bad ? "Reading saved — " + f.name + " is flagged out of range." : "Reading saved for " + f.name + ".");
+        renderAll();
+        if (currentScreen === "scr-fridge") openFridgeRefresh(f.id);
+      });
+      function openFridgeRefresh(fid) {
+        /* re-render fridge detail in place after a reading */
+        navStack.pop();
+        openFridge(fid);
+      }
+
+      /* ================= init ================= */
+      function renderAll() { renderToday(); renderStock(); renderFridges(); renderRecord(); renderAudit(); }
+      renderAll();
+    </script>
+  </body>
+</html>
