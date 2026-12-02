@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Booking UI Rethink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --teal:#0b6e5d; --teal-deep:#074f42; --teal-ink:#093f34;
+        --ink:#12211d; --ink-2:#42554e; --ink-3:#71837b;
+        --page:#e8eeeb; --bg:#f3f6f4; --surface:#ffffff; --surface-2:#eef3f0;
+        --line:#dfe8e2;
+        --mint:#e1f1e8; --sky:#e2edf7; --sand:#f8efdb; --rose:#fbe9e2;
+        --amber:#9a6a12; --danger:#b3261e;
+        --shadow:0 14px 34px rgba(18,33,29,.10), 0 2px 6px rgba(18,33,29,.05);
+        --shadow-sm:0 4px 14px rgba(18,33,29,.07);
+        --r-card:28px; --r-btn:12px;
+        color-scheme:light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --teal:#2ea98d; --teal-deep:#0d5c4b; --teal-ink:#d9f2e8;
+          --ink:#edf4f0; --ink-2:#b7c8c0; --ink-3:#8ba398;
+          --page:#070c0a; --bg:#0d1512; --surface:#16211b; --surface-2:#1c2a22;
+          --line:#27382f;
+          --mint:#173528; --sky:#17293c; --sand:#3a3018; --rose:#3c2721;
+          --amber:#e0aa4e; --danger:#f0938c;
+          --shadow:0 14px 34px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.4);
+          --shadow-sm:0 4px 14px rgba(0,0,0,.4);
+          color-scheme:dark;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html,body{ height:100%; }
+      body{
+        margin:0; background:var(--page); color:var(--ink);
+        font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+        -webkit-font-smoothing:antialiased;
+      }
+      button{ font-family:inherit; cursor:pointer; }
+      button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]), textarea{ min-height:2.25rem; }
+      .mono{ font-family:"IBM Plex Mono",ui-monospace,monospace; }
+
+      /* ---------- Stage: sidebar + phone ---------- */
+      .stage{ min-height:100dvh; display:flex; align-items:center; justify-content:center; gap:44px; padding:28px 20px; }
+      .panel{ width:308px; flex:none; display:none; }
+      @media (min-width:1020px){ .panel{ display:block; } }
+      .panel h1{ font-size:26px; font-weight:900; letter-spacing:-.02em; margin:0 0 6px; }
+      .panel .lede{ color:var(--ink-2); font-size:15px; line-height:1.55; margin:0 0 18px; }
+      .panel h2{ font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); margin:22px 0 8px; }
+      .panel ul{ margin:0; padding-left:18px; color:var(--ink-2); font-size:14px; line-height:1.65; }
+      .panel .flows{ display:flex; flex-direction:column; gap:8px; }
+      .panel .flows button{
+        text-align:left; background:var(--surface); border:1px solid var(--line); color:var(--ink);
+        border-radius:14px; padding:11px 14px; font-size:14px; font-weight:600; box-shadow:var(--shadow-sm);
+        display:flex; justify-content:space-between; align-items:center; gap:10px;
+      }
+      .panel .flows button span{ color:var(--teal); font-weight:800; }
+      .panel .note{ margin-top:22px; background:var(--sand); border-radius:16px; padding:14px 16px; font-size:13.5px; line-height:1.55; color:var(--ink-2); }
+      .panel .note strong{ color:var(--ink); }
+
+      /* ---------- Phone frame ---------- */
+      .phone{
+        position:relative; width:min(412px,100%); height:min(892px,100dvh);
+        background:var(--bg); display:flex; flex-direction:column; overflow:hidden; flex:none;
+      }
+      @media (min-width:560px){
+        .phone{ border-radius:44px; border:1px solid var(--line); box-shadow:0 40px 90px rgba(7,40,32,.28), 0 6px 18px rgba(7,40,32,.18); height:min(892px,calc(100dvh - 56px)); }
+      }
+      .screens{ flex:1; position:relative; overflow:hidden; }
+      .screen{ position:absolute; inset:0; display:none; flex-direction:column; background:var(--bg); }
+      .screen.active{ display:flex; }
+      .scroll{ flex:1; overflow-y:auto; overflow-x:hidden; padding:0 18px 26px; scrollbar-width:thin; }
+      .scroll.flush{ padding-left:0; padding-right:0; }
+      .scroll.flush > *{ margin-left:18px; margin-right:18px; }
+
+      /* ---------- App chrome ---------- */
+      .appbar{ padding:16px 18px 8px; display:flex; align-items:center; gap:12px; }
+      .wordmark{ font-size:21px; font-weight:900; letter-spacing:-.03em; color:var(--teal); }
+      .wordmark small{ display:block; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); }
+      .icon-btn{
+        width:40px; height:40px; flex:none; border-radius:50%; border:1px solid var(--line);
+        background:var(--surface); color:var(--ink); display:inline-flex; align-items:center; justify-content:center;
+      }
+      .icon-btn svg{ width:19px; height:19px; }
+      .back-row{ display:flex; align-items:center; gap:10px; padding:14px 18px 4px; }
+      .back-row .crumb{ font-size:13px; font-weight:700; color:var(--ink-3); }
+
+      .tabbar{
+        display:none; border-top:1px solid var(--line); background:var(--surface);
+        padding:8px 10px calc(10px + env(safe-area-inset-bottom)); gap:6px;
+      }
+      .tabbar.show{ display:flex; }
+      .tabbar button{
+        flex:1; border:0; background:transparent; color:var(--ink-3); border-radius:14px;
+        display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 4px 5px;
+        font-size:12px; font-weight:700; position:relative; min-height:52px;
+      }
+      .tabbar button svg{ width:23px; height:23px; }
+      .tabbar button.on{ color:var(--teal); background:var(--mint); }
+      .tabbar .badge{
+        position:absolute; top:2px; left:calc(50% + 2px); background:var(--teal); color:#fff;
+        font-size:10.5px; font-weight:800; min-width:19px; height:19px; border-radius:10px;
+        display:flex; align-items:center; justify-content:center; padding:0 5px;
+      }
+
+      /* Stepper header (funnel) */
+      .stepper{ padding:14px 18px 10px; border-bottom:1px solid var(--line); background:var(--surface); }
+      .stepper .top{ display:flex; align-items:center; gap:10px; }
+      .stepper .title{ font-size:17px; font-weight:800; letter-spacing:-.01em; flex:1; }
+      .steps{ display:flex; gap:6px; margin-top:12px; }
+      .steps .step{
+        flex:1; display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:var(--ink-3);
+        padding:7px 9px; border-radius:999px; background:var(--surface-2); min-height:34px;
+      }
+      .steps .step .n{
+        width:20px; height:20px; border-radius:50%; background:var(--surface); border:1px solid var(--line);
+        display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:800; flex:none;
+      }
+      .steps .step.on{ background:var(--teal); color:#fff; }
+      .steps .step.on .n{ background:rgba(255,255,255,.22); border-color:transparent; color:#fff; }
+      .steps .step.done{ color:var(--teal); background:var(--mint); }
+      .steps .step.done .n{ background:var(--teal); color:#fff; border-color:transparent; }
+
+      /* Sticky action bar (funnel + detail screens) */
+      .actionbar{
+        border-top:1px solid var(--line); background:var(--surface);
+        padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+        display:flex; align-items:center; gap:12px;
+      }
+      .actionbar .sum{ flex:1; min-width:0; }
+      .actionbar .sum .l1{ font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .actionbar .sum .l2{ font-size:12.5px; color:var(--ink-3); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .btn{
+        border:0; border-radius:var(--r-btn); background:var(--teal); color:#fff;
+        font-size:15.5px; font-weight:800; padding:12px 20px; min-height:48px;
+        display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap;
+      }
+      .btn:disabled{ background:var(--surface-2); color:var(--ink-3); cursor:not-allowed; }
+      .btn.ghost{ background:var(--surface); color:var(--teal); border:1.5px solid var(--teal); }
+      .btn.quiet{ background:transparent; color:var(--ink-2); border:0; font-weight:700; }
+      .btn.block{ width:100%; }
+      .btn.sm{ min-height:40px; padding:8px 14px; font-size:14px; }
+
+      /* ---------- Generic content ---------- */
+      .proto-strip{
+        margin:12px 18px 0; background:var(--sand); color:var(--ink-2); border-radius:14px;
+        padding:9px 13px; font-size:12.5px; font-weight:600; line-height:1.45; display:flex; gap:8px; align-items:flex-start;
+      }
+      .proto-strip svg{ width:15px; height:15px; flex:none; margin-top:1px; color:var(--amber); }
+      h2.sec{ font-size:19px; font-weight:800; letter-spacing:-.015em; margin:26px 0 4px; display:flex; align-items:baseline; gap:10px; }
+      h2.sec .seeall{ margin-left:auto; font-size:13.5px; font-weight:700; color:var(--teal); background:none; border:0; padding:6px 2px; min-height:36px; }
+      .sec-sub{ color:var(--ink-3); font-size:13.5px; font-weight:500; margin:0 0 12px; }
+      .card{ background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow); padding:20px; }
+      .tag{
+        display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; letter-spacing:.07em;
+        text-transform:uppercase; padding:4px 9px; border-radius:999px; background:var(--mint); color:var(--teal-ink);
+      }
+      .tag.sky{ background:var(--sky); color:var(--ink-2); } .tag.sand{ background:var(--sand); color:var(--ink-2); } .tag.rose{ background:var(--rose); color:var(--ink-2); }
+      .ph{ color:var(--ink-3); font-weight:700; }
+      .verified{ display:inline-flex; align-items:center; gap:4px; color:var(--teal); font-size:12.5px; font-weight:800; }
+      .verified svg{ width:15px; height:15px; }
+      .stars{ color:#d9a441; letter-spacing:2px; font-size:13px; }
+      .avatar{
+        border-radius:50%; background:var(--teal); color:#fff; font-weight:800;
+        display:flex; align-items:center; justify-content:center; flex:none; letter-spacing:.02em;
+      }
+      .avatar.mint{ background:var(--mint); color:var(--teal-ink); } .avatar.sky{ background:var(--sky); color:var(--ink-2); }
+      .avatar.sand{ background:var(--sand); color:var(--ink-2); } .avatar.rose{ background:var(--rose); color:var(--ink-2); }
+
+      /* Hero */
+      .hero{ background:var(--teal-deep); color:#fff; border-radius:var(--r-card); padding:24px 22px; margin-top:14px; box-shadow:var(--shadow); }
+      .hero .kick{ font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#a9dcc9; margin:0 0 8px; }
+      .hero h1{ font-size:27px; line-height:1.14; font-weight:900; letter-spacing:-.02em; margin:0 0 8px; }
+      .hero p{ margin:0 0 16px; font-size:14.5px; line-height:1.5; color:#d7ece2; }
+      .hero .btn{ background:#fff; color:var(--teal-deep); }
+      .hero .how{ display:flex; gap:8px; margin-top:18px; }
+      .hero .how div{ flex:1; background:rgba(255,255,255,.1); border-radius:14px; padding:9px 10px; font-size:12px; font-weight:700; line-height:1.35; }
+      .hero .how b{ display:block; font-size:15px; margin-bottom:2px; }
+
+      /* Search + filters */
+      .searchbar{ display:flex; align-items:center; gap:9px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:0 14px; margin-top:16px; box-shadow:var(--shadow-sm); }
+      .searchbar svg{ width:19px; height:19px; color:var(--ink-3); flex:none; }
+      .searchbar input{ flex:1; border:0; background:transparent; color:var(--ink); font:inherit; font-size:15.5px; padding:12px 0; outline:none; min-height:48px; }
+      .searchbar input::placeholder{ color:var(--ink-3); }
+      .chiprow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+      .chip{
+        border:1.5px solid var(--line); background:var(--surface); color:var(--ink-2);
+        border-radius:999px; padding:8px 14px; font-size:13.5px; font-weight:700; min-height:38px;
+        display:inline-flex; align-items:center; gap:6px;
+      }
+      .chip.on{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      .chip svg{ width:14px; height:14px; }
+      .seg{ display:flex; background:var(--surface-2); border-radius:999px; padding:4px; gap:4px; }
+      .seg button{ flex:1; border:0; background:transparent; border-radius:999px; padding:8px 10px; font-size:13.5px; font-weight:700; color:var(--ink-2); min-height:38px; }
+      .seg button.on{ background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm); }
+
+      /* Nurse cards */
+      .nurse-card{ background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow); padding:14px; display:flex; gap:14px; margin-top:12px; width:100%; text-align:left; border:0; color:var(--ink); align-items:flex-start; }
+      .nurse-photo{ width:86px; height:104px; border-radius:20px; flex:none; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; color:#fff; position:relative; overflow:hidden; }
+      .nurse-photo::after{ content:"EXAMPLE PHOTO"; position:absolute; bottom:6px; left:0; right:0; text-align:center; font-size:7.5px; font-weight:800; letter-spacing:.12em; color:rgba(255,255,255,.85); }
+      .nurse-card .body{ flex:1; min-width:0; padding-top:2px; }
+      .nurse-card .name{ font-size:16.5px; font-weight:800; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+      .nurse-card .meta{ font-size:13px; color:var(--ink-2); font-weight:600; margin-top:2px; }
+      .nurse-card .next{ margin-top:9px; display:inline-flex; align-items:center; gap:6px; background:var(--mint); color:var(--teal-ink); font-size:12.5px; font-weight:800; padding:5px 10px; border-radius:999px; }
+      .nurse-card .next svg{ width:13px; height:13px; }
+      .nurse-card .from{ margin-top:8px; font-size:13px; color:var(--ink-3); font-weight:700; }
+      .heart{ margin-left:auto; width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--surface); display:flex; align-items:center; justify-content:center; color:var(--ink-3); flex:none; }
+      .heart svg{ width:18px; height:18px; }
+      .heart.on{ color:#c2432f; border-color:var(--rose); background:var(--rose); }
+
+      /* Treatment rows */
+      .tgroup{ margin-top:8px; }
+      .trow{ display:flex; align-items:center; gap:12px; background:var(--surface); border-radius:20px; box-shadow:var(--shadow-sm); padding:14px 16px; margin-top:10px; width:100%; border:0; text-align:left; color:var(--ink); }
+      .trow .tx{ flex:1; min-width:0; }
+      .trow .tn{ font-size:15.5px; font-weight:800; }
+      .trow .td{ font-size:13px; color:var(--ink-2); font-weight:500; margin-top:1px; line-height:1.4; }
+      .trow .tm{ font-size:12.5px; color:var(--ink-3); font-weight:700; margin-top:4px; display:flex; gap:10px; flex-wrap:wrap; }
+      .addctl{ display:flex; align-items:center; gap:2px; flex:none; }
+      .addbtn{ border:0; background:var(--teal); color:#fff; font-weight:800; font-size:14px; border-radius:999px; padding:9px 16px; min-height:40px; }
+      .stepper-ctl{ display:flex; align-items:center; background:var(--mint); border-radius:999px; padding:3px; }
+      .stepper-ctl button{ width:36px; height:36px; border-radius:50%; border:0; background:var(--surface); color:var(--teal); font-size:18px; font-weight:800; display:flex; align-items:center; justify-content:center; min-height:36px; }
+      .stepper-ctl .q{ min-width:30px; text-align:center; font-weight:800; font-size:15px; }
+
+      /* Book again */
+      .again-row{ display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px; margin:8px -18px 0; padding-left:18px; padding-right:18px; scrollbar-width:none; }
+      .again-row::-webkit-scrollbar{ display:none; }
+      .again-card{ flex:none; width:212px; background:var(--surface); border-radius:22px; box-shadow:var(--shadow-sm); padding:14px; border:0; text-align:left; color:var(--ink); }
+      .again-card .a-top{ display:flex; align-items:center; gap:9px; }
+      .again-card .a-n{ font-weight:800; font-size:14.5px; }
+      .again-card .a-t{ font-size:12.5px; color:var(--ink-2); font-weight:600; margin-top:2px; }
+      .again-card .a-b{ margin-top:10px; color:var(--teal); font-weight:800; font-size:13.5px; display:flex; align-items:center; gap:5px; }
+
+      /* Next visit hero (member home) */
+      .visit-hero{ background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow); padding:20px; margin-top:14px; }
+      .visit-hero .when{ font-size:24px; font-weight:900; letter-spacing:-.02em; margin-top:6px; }
+      .visit-hero .who{ color:var(--ink-2); font-weight:600; font-size:14.5px; margin-top:3px; line-height:1.45; }
+      .visit-hero .acts{ display:flex; gap:8px; margin-top:14px; }
+      .statuschip{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; background:var(--mint); color:var(--teal-ink); }
+      .statuschip.amber{ background:var(--sand); color:var(--ink-2); }
+      .statuschip::before{ content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+
+      /* Nurse profile */
+      .cover{ margin:0 -18px; padding:26px 18px 20px; background:var(--mint); border-radius:0 0 32px 32px; }
+      .cover .big-avatar{ width:96px; height:96px; font-size:32px; border:4px solid var(--surface); box-shadow:var(--shadow); }
+      .cover h1{ font-size:25px; font-weight:900; letter-spacing:-.02em; margin:12px 0 2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .cover .sub{ color:var(--ink-2); font-weight:600; font-size:14px; line-height:1.5; }
+      .kv{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+      .kv span{ background:var(--surface); border-radius:999px; padding:6px 11px; font-size:12.5px; font-weight:700; color:var(--ink-2); }
+      .readmore{ color:var(--teal); font-weight:800; background:none; border:0; padding:4px 0; font-size:14px; min-height:36px; }
+      .body-text{ font-size:14.5px; line-height:1.6; color:var(--ink-2); margin:8px 0 0; }
+      .portfolio-empty{ border:1.5px dashed var(--line); border-radius:22px; padding:20px; text-align:center; color:var(--ink-3); font-size:13.5px; font-weight:600; line-height:1.55; margin-top:10px; background:var(--surface); }
+      .review{ background:var(--surface); border-radius:20px; box-shadow:var(--shadow-sm); padding:14px 16px; margin-top:10px; }
+      .review .r-top{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--ink-2); }
+      .review p{ margin:7px 0 0; font-size:14px; line-height:1.55; color:var(--ink-2); }
+      .clinic-row{ display:flex; align-items:center; gap:12px; background:var(--surface); border-radius:20px; box-shadow:var(--shadow-sm); padding:14px 16px; margin-top:10px; }
+      .clinic-row .cx{ flex:1; min-width:0; } .clinic-row .cn{ font-weight:800; font-size:15px; } .clinic-row .cm{ font-size:13px; color:var(--ink-2); font-weight:600; margin-top:1px; }
+
+      /* Funnel bits */
+      .scopebar{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+      .scope{ display:inline-flex; align-items:center; gap:8px; background:var(--sky); color:var(--ink); border-radius:999px; padding:7px 8px 7px 13px; font-size:13px; font-weight:800; }
+      .scope button{ width:26px; height:26px; min-height:26px; border-radius:50%; border:0; background:var(--surface); color:var(--ink-2); font-size:14px; display:flex; align-items:center; justify-content:center; }
+      .picker-row{ display:flex; align-items:center; gap:12px; width:100%; background:var(--surface); border:1.5px solid var(--line); border-radius:18px; padding:12px 14px; margin-top:9px; text-align:left; color:var(--ink); }
+      .picker-row.sel{ border-color:var(--teal); background:var(--mint); }
+      .picker-row .px{ flex:1; min-width:0; } .picker-row .pn{ font-weight:800; font-size:15px; } .picker-row .pm{ font-size:12.5px; color:var(--ink-2); font-weight:600; }
+      .radio{ width:22px; height:22px; border-radius:50%; border:2px solid var(--line); flex:none; display:flex; align-items:center; justify-content:center; }
+      .picker-row.sel .radio{ border-color:var(--teal); } .picker-row.sel .radio::after{ content:""; width:11px; height:11px; border-radius:50%; background:var(--teal); }
+      .summary-line{ display:flex; align-items:center; gap:10px; background:var(--surface); border-radius:18px; box-shadow:var(--shadow-sm); padding:13px 15px; margin-top:14px; font-size:14px; font-weight:700; }
+      .summary-line svg{ width:17px; height:17px; color:var(--teal); flex:none; }
+      .summary-line button{ margin-left:auto; border:0; background:none; color:var(--teal); font-weight:800; font-size:13.5px; padding:6px; min-height:36px; }
+
+      /* Calendar */
+      .next-chip{ display:flex; align-items:center; gap:10px; width:100%; background:var(--teal); color:#fff; border:0; border-radius:18px; padding:13px 15px; margin-top:14px; text-align:left; box-shadow:var(--shadow-sm); }
+      .next-chip .nc-t{ flex:1; } .next-chip .nc-l{ display:block; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#a9dcc9; }
+      .next-chip .nc-v{ display:block; font-size:15.5px; font-weight:800; margin-top:1px; }
+      .next-chip .nc-go{ background:#fff; color:var(--teal-deep); font-weight:800; font-size:13px; border-radius:999px; padding:7px 13px; }
+      .cal{ background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow); padding:18px 16px 14px; margin-top:14px; }
+      .cal-head{ display:flex; align-items:center; margin-bottom:10px; }
+      .cal-head .m{ font-size:16.5px; font-weight:800; flex:1; }
+      .cal-head button{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--ink); display:flex; align-items:center; justify-content:center; }
+      .cal-head button:disabled{ opacity:.35; }
+      .cal-head svg{ width:17px; height:17px; }
+      .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+      .cal-grid .dow{ text-align:center; font-size:11px; font-weight:800; letter-spacing:.06em; color:var(--ink-3); padding:5px 0; text-transform:uppercase; }
+      .day{ position:relative; border:0; background:transparent; color:var(--ink); border-radius:14px; min-height:44px; font-size:14.5px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+      .day .dot{ position:absolute; bottom:5px; width:5px; height:5px; border-radius:50%; background:var(--teal); }
+      .day:disabled{ color:var(--ink-3); opacity:.38; font-weight:600; }
+      .day.weekend:disabled{ text-decoration:line-through; text-decoration-thickness:1px; }
+      .day.sel{ background:var(--teal); color:#fff; } .day.sel .dot{ background:#fff; }
+      .cal-legend{ display:flex; gap:16px; margin-top:12px; font-size:12px; font-weight:700; color:var(--ink-3); flex-wrap:wrap; }
+      .cal-legend i{ display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--teal); margin-right:5px; vertical-align:2px; }
+      .slot-group{ font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); margin:18px 0 8px; }
+      .slots{ display:flex; flex-wrap:wrap; gap:8px; }
+      .slot{ border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:9px 15px; font-size:14px; font-weight:700; min-height:40px; }
+      .slot.sel{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      .slot:disabled{ opacity:.35; text-decoration:line-through; }
+
+      /* Review / confirmation */
+      .review-hero{ background:var(--teal-deep); color:#fff; border-radius:var(--r-card); padding:22px; margin-top:14px; box-shadow:var(--shadow); }
+      .review-hero .d{ font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#a9dcc9; }
+      .review-hero .t{ font-size:30px; font-weight:900; letter-spacing:-.02em; margin-top:4px; }
+      .review-hero .w{ font-size:15px; font-weight:600; color:#d7ece2; margin-top:5px; line-height:1.5; }
+      .refrow{ display:flex; align-items:center; gap:10px; margin-top:16px; background:rgba(255,255,255,.1); border-radius:14px; padding:11px 14px; }
+      .refrow .rl{ font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#a9dcc9; }
+      .refrow .rv{ font-family:"IBM Plex Mono",monospace; font-size:16px; font-weight:600; letter-spacing:.04em; }
+      .line-row{ display:flex; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+      .line-row:last-child{ border-bottom:0; }
+      .line-row .lx{ flex:1; } .line-row .ln{ font-weight:700; } .line-row .lm{ font-size:12.5px; color:var(--ink-3); font-weight:600; }
+      .line-row .lp{ font-weight:800; }
+      .total-row{ display:flex; justify-content:space-between; align-items:baseline; padding-top:13px; font-size:16px; font-weight:900; }
+      .next-step{ display:flex; gap:13px; padding:13px 0; border-bottom:1px solid var(--line); }
+      .next-step:last-child{ border-bottom:0; padding-bottom:2px; }
+      .next-step .ic{ width:40px; height:40px; border-radius:14px; background:var(--mint); color:var(--teal); display:flex; align-items:center; justify-content:center; flex:none; }
+      .next-step .ic.sky{ background:var(--sky); } .next-step .ic.sand{ background:var(--sand); }
+      .next-step .ic svg{ width:19px; height:19px; }
+      .next-step .nt{ font-weight:800; font-size:15px; } .next-step .nd{ font-size:13.5px; color:var(--ink-2); line-height:1.5; margin-top:1px; }
+      .field{ margin-top:12px; }
+      .field label{ display:block; font-size:13px; font-weight:800; color:var(--ink-2); margin-bottom:6px; }
+      .field input, .field textarea{
+        width:100%; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink);
+        font:inherit; font-size:15px; padding:12px 14px; outline:none;
+      }
+      .field input:focus, .field textarea:focus{ border-color:var(--teal); }
+      .field input[readonly]{ background:var(--surface-2); color:var(--ink-2); }
+      textarea{ resize:vertical; }
+
+      /* Visits */
+      .visit-card{ background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow); padding:18px 20px; margin-top:12px; width:100%; border:0; text-align:left; color:var(--ink); display:block; }
+      .visit-card .v-when{ font-size:21px; font-weight:900; letter-spacing:-.02em; }
+      .visit-card .v-who{ font-size:14px; color:var(--ink-2); font-weight:600; margin-top:2px; line-height:1.45; }
+      .visit-card .v-foot{ display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap; }
+      .visit-card .v-ref{ font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--ink-3); font-weight:600; }
+      .mini-btn{ border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:7px 13px; font-size:13px; font-weight:800; min-height:38px; }
+      .mini-btn.teal{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      .mini-btn.danger{ color:var(--danger); }
+      .mini-btn:disabled{ opacity:.45; }
+      .followup{ background:var(--sand); border-radius:20px; padding:14px 16px; margin-top:12px; display:flex; gap:12px; align-items:center; }
+      .followup .fx{ flex:1; } .followup .ft{ font-weight:800; font-size:14.5px; } .followup .fd{ font-size:13px; color:var(--ink-2); font-weight:600; margin-top:1px; line-height:1.45; }
+
+      /* Profile */
+      .profile-head{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:22px 0 6px; }
+      .profile-head .avatar{ width:92px; height:92px; font-size:30px; }
+      .profile-head h1{ font-size:22px; font-weight:900; margin:12px 0 2px; }
+      .profile-head p{ margin:0; color:var(--ink-3); font-weight:600; font-size:13.5px; }
+      .saved-row{ display:flex; align-items:center; gap:12px; background:var(--surface); border-radius:20px; box-shadow:var(--shadow-sm); padding:12px 14px; margin-top:10px; }
+      .saved-row .sx{ flex:1; min-width:0; } .saved-row .sn{ font-weight:800; font-size:15px; } .saved-row .sm{ font-size:12.5px; color:var(--ink-2); font-weight:600; }
+      .signout{ display:block; margin:26px auto 4px; background:none; border:0; color:var(--danger); font-weight:800; font-size:15px; padding:10px 20px; min-height:44px; }
+
+      /* Auth */
+      .auth-wrap{ padding:26px 18px; }
+      .auth-logo{ width:56px; height:56px; border-radius:18px; background:var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; margin-bottom:14px; }
+      .social-btn{ width:100%; display:flex; align-items:center; justify-content:center; gap:10px; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--r-btn); padding:12px; font-size:15px; font-weight:800; color:var(--ink); margin-top:10px; min-height:50px; }
+      .or{ display:flex; align-items:center; gap:12px; color:var(--ink-3); font-size:12.5px; font-weight:700; margin:18px 0 4px; }
+      .or::before,.or::after{ content:""; flex:1; height:1px; background:var(--line); }
+      .linkish{ color:var(--teal); font-weight:800; background:none; border:0; font-size:14px; padding:8px 4px; min-height:40px; }
+
+      /* Sheet + toast */
+      .scrim{ position:absolute; inset:0; background:rgba(9,25,20,.45); display:none; z-index:40; }
+      .scrim.show{ display:block; }
+      .sheet{
+        position:absolute; left:0; right:0; bottom:0; z-index:41; background:var(--surface);
+        border-radius:28px 28px 0 0; padding:10px 20px calc(20px + env(safe-area-inset-bottom));
+        transform:translateY(105%); transition:transform .28s ease; max-height:82%; overflow-y:auto; box-shadow:0 -12px 40px rgba(0,0,0,.25);
+      }
+      .sheet.show{ transform:translateY(0); }
+      .sheet .grab{ width:42px; height:5px; border-radius:3px; background:var(--line); margin:2px auto 14px; }
+      .sheet h3{ margin:0 0 4px; font-size:19px; font-weight:900; }
+      .toast{
+        position:absolute; left:50%; bottom:96px; transform:translate(-50%,20px); z-index:60; opacity:0; pointer-events:none;
+        background:var(--ink); color:var(--bg); font-size:14px; font-weight:700; padding:12px 18px; border-radius:999px;
+        transition:all .25s ease; max-width:86%; text-align:center; box-shadow:var(--shadow);
+      }
+      .toast.show{ opacity:1; transform:translate(-50%,0); }
+      .success-mark{ width:84px; height:84px; border-radius:50%; background:var(--mint); color:var(--teal); display:flex; align-items:center; justify-content:center; margin:26px auto 6px; }
+      .success-mark svg{ width:42px; height:42px; }
+      .empty-note{ text-align:center; color:var(--ink-3); font-weight:600; font-size:14px; padding:26px 10px; line-height:1.55; }
+      .rate-stars{ display:flex; gap:6px; justify-content:center; margin:14px 0 4px; }
+      .rate-stars button{ border:0; background:none; padding:6px; min-height:48px; color:var(--line); }
+      .rate-stars button svg{ width:36px; height:36px; }
+      .rate-stars button.lit{ color:#d9a441; }
+      @media (prefers-reduced-motion: reduce){ .sheet,.toast{ transition:none; } }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <aside class="panel" aria-label="Prototype guide">
+        <h1>Booking app — UI rethink prototype</h1>
+        <p class="lede">A clickable walk-through of the redesigned Linica booking app from the rethink proposal: one treatment-first funnel, a storefront home, and a profile that sells the nurse. Tap through it in the phone.</p>
+        <h2>Try the flows</h2>
+        <div class="flows">
+          <button data-flow="guest">Guest storefront <span>Discover →</span></button>
+          <button data-flow="member">Returning customer <span>Book again →</span></button>
+          <button data-flow="nurse">Nurse-first shortcut <span>Profile → Book →</span></button>
+          <button data-flow="funnel">Treatment-first funnel <span>1 · 2 · 3 →</span></button>
+          <button data-flow="visits">My visits &amp; aftercare <span>Visits →</span></button>
+          <button data-flow="profile">Editable profile <span>Profile →</span></button>
+        </div>
+        <h2>What changed</h2>
+        <ul>
+          <li>One funnel — nurse-first and clinic-first pre-fill it instead of branching.</li>
+          <li>Funnel screens drop the bottom nav for a stepper + labelled action bar.</li>
+          <li>Calendar dots mean <em>free</em>; weekends are visibly closed, not an error.</li>
+          <li>Review is a real summary: hero date/time, mono reference, “What happens next”.</li>
+        </ul>
+        <div class="note"><strong>Example data only.</strong> Every person, clinic, time and detail in the phone is an example for layout. Prices show as <span class="mono">$X</span> and ratings as placeholders — no real prices, ratings or reviews are used.</div>
+      </aside>
+
+      <div class="phone" id="phone">
+        <div class="screens" id="screens">
+          <!-- ============ DISCOVER ============ -->
+          <section class="screen active" id="s-discover" data-tab="discover">
+            <div class="scroll">
+              <div class="appbar" style="padding-left:0;padding-right:0;">
+                <div class="wordmark">Linica<small>Book your nurse</small></div>
+                <div style="margin-left:auto;">
+                  <button class="icon-btn" data-goto="auth" aria-label="Sign in">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="proto-strip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+                <span><strong>Prototype.</strong> Everyone and everything here is an example. Prices show as $X and ratings as placeholders.</span>
+              </div>
+
+              <div style="margin-top:14px;">
+                <div class="seg" role="group" aria-label="Preview as">
+                  <button id="seg-guest" class="on">Guest view</button>
+                  <button id="seg-member">Signed-in view</button>
+                </div>
+              </div>
+
+              <!-- Guest hero -->
+              <div id="home-guest">
+                <div class="hero">
+                  <p class="kick">Cosmetic nurses, direct</p>
+                  <h1>Book your nurse, not the clinic chain.</h1>
+                  <p>Find a registered cosmetic nurse near you and book straight into their own clinic — pick the treatment, pick a time, done.</p>
+                  <button class="btn" data-scrollto="nurses-sec">Find a nurse</button>
+                  <div class="how">
+                    <div><b>1</b>Find your nurse</div>
+                    <div><b>2</b>Pick a time</div>
+                    <div><b>3</b>Visit &amp; pay there</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Member: next visit + book again -->
+              <div id="home-member" hidden>
+                <div class="visit-hero">
+                  <span class="tag">Your next visit</span>
+                  <div class="when" id="hero-when">Thu 10 Dec · 11:15 am</div>
+                  <div class="who" id="hero-who">Anti-wrinkle treatment with Nurse Mia R.<br/>Harbour Skin Studio · Surry Hills</div>
+                  <div style="margin-top:10px;"><span class="statuschip">Confirmed · pay at the clinic</span></div>
+                  <div class="acts">
+                    <button class="btn sm ghost" data-reschedule="v1">Reschedule</button>
+                    <button class="btn sm quiet" data-goto="visits">All my visits</button>
+                  </div>
+                </div>
+
+                <h2 class="sec">Book again</h2>
+                <p class="sec-sub">Your nurses and treatments, one tap back into the funnel.</p>
+                <div class="again-row" id="again-row"></div>
+              </div>
+
+              <!-- Search + filters -->
+              <div class="searchbar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="home-search" type="search" placeholder="Search nurses, treatments, clinics…" autocomplete="off" />
+              </div>
+              <div class="chiprow" id="cat-chips" role="group" aria-label="Treatment category"></div>
+              <div class="chiprow" role="group" aria-label="Quick filters">
+                <button class="chip" id="chip-next">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  Next available first
+                </button>
+                <button class="chip" id="chip-near">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                  Near me
+                </button>
+              </div>
+
+              <h2 class="sec" id="nurses-sec">Nurses near you <button class="seeall" data-seeall="nurses">See all</button></h2>
+              <p class="sec-sub">Photo-led cards — rating, suburb and next opening up front.</p>
+              <div id="nurse-list"></div>
+              <p class="empty-note" id="nurse-empty" hidden>No example nurses match that search.<br/>Try clearing the category or search text.</p>
+
+              <h2 class="sec">Treatments by category</h2>
+              <p class="sec-sub">Browse by what you're shopping for — tap one to read more, or add it straight to a booking.</p>
+              <div id="home-treatments"></div>
+
+              <h2 class="sec">Clinics near you</h2>
+              <p class="sec-sub">Prefer a place first? Start at the clinic and the funnel pre-fills it.</p>
+              <div id="clinic-list"></div>
+            </div>
+          </section>
+
+          <!-- ============ NURSE PROFILE ============ -->
+          <section class="screen" id="s-nurse">
+            <div class="scroll">
+              <div class="back-row" style="padding-left:0;padding-right:0;">
+                <button class="icon-btn" data-back aria-label="Back">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <span class="crumb">Nurse profile</span>
+                <button class="heart" id="nurse-heart" style="margin-left:auto;" aria-label="Save this nurse">
+                  <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.7-3.5 6.9-8.5 10.9Z"/></svg>
+                </button>
+              </div>
+              <div class="cover" id="nurse-cover"></div>
+              <div id="nurse-body"></div>
+            </div>
+            <div class="actionbar">
+              <div class="sum">
+                <div class="l1" id="nurse-bar-price">from $X</div>
+                <div class="l2" id="nurse-bar-sub">Lowest treatment price</div>
+              </div>
+              <button class="btn" id="nurse-book">Book</button>
+            </div>
+          </section>
+
+          <!-- ============ TREATMENT PAGE ============ -->
+          <section class="screen" id="s-treatment">
+            <div class="scroll">
+              <div class="back-row" style="padding-left:0;padding-right:0;">
+                <button class="icon-btn" data-back aria-label="Back">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <span class="crumb">Treatment</span>
+              </div>
+              <div id="treatment-body"></div>
+            </div>
+            <div class="actionbar">
+              <div class="sum">
+                <div class="l1" id="treatment-bar-price">$X</div>
+                <div class="l2" id="treatment-bar-sub">Example price placeholder</div>
+              </div>
+              <button class="btn" id="treatment-book">Book this treatment</button>
+            </div>
+          </section>
+
+          <!-- ============ CLINIC PAGE ============ -->
+          <section class="screen" id="s-clinic">
+            <div class="scroll">
+              <div class="back-row" style="padding-left:0;padding-right:0;">
+                <button class="icon-btn" data-back aria-label="Back">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <span class="crumb">Clinic</span>
+              </div>
+              <div id="clinic-body"></div>
+            </div>
+            <div class="actionbar">
+              <div class="sum">
+                <div class="l1" id="clinic-bar-name">Clinic</div>
+                <div class="l2">Clinic pre-fills in the funnel</div>
+              </div>
+              <button class="btn" id="clinic-book">Book at this clinic</button>
+            </div>
+          </section>
+
+          <!-- ============ FUNNEL STEP 1: TREATMENTS ============ -->
+          <section class="screen" id="s-step1">
+            <div class="stepper">
+              <div class="top">
+                <button class="icon-btn" data-exit-funnel aria-label="Leave booking">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+                <div class="title">Choose treatments</div>
+              </div>
+              <div class="steps">
+                <div class="step on"><span class="n">1</span>Treatments</div>
+                <div class="step"><span class="n">2</span>Time</div>
+                <div class="step"><span class="n">3</span>Review</div>
+              </div>
+            </div>
+            <div class="scroll">
+              <div class="scopebar" id="step1-scope"></div>
+              <p class="sec-sub" style="margin-top:12px;">Add everything for this visit — the cart holds more than one treatment now. Tap a treatment to read about it first.</p>
+              <div id="step1-catalogue"></div>
+            </div>
+            <div class="actionbar">
+              <div class="sum">
+                <div class="l1" id="cart-l1">Cart is empty</div>
+                <div class="l2" id="cart-l2">Add a treatment to continue</div>
+              </div>
+              <button class="btn" id="cart-review" disabled>Review cart</button>
+            </div>
+          </section>
+
+          <!-- ============ FUNNEL STEP 2: TIME ============ -->
+          <section class="screen" id="s-step2">
+            <div class="stepper">
+              <div class="top">
+                <button class="icon-btn" data-goto="step1" aria-label="Back to treatments">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="title">Choose a time</div>
+              </div>
+              <div class="steps">
+                <div class="step done"><span class="n">✓</span>Treatments</div>
+                <div class="step on"><span class="n">2</span>Time</div>
+                <div class="step"><span class="n">3</span>Review</div>
+              </div>
+            </div>
+            <div class="scroll">
+              <div class="summary-line">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1H5.5a1 1 0 0 1-1-1.1L6 7Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+                <span id="step2-cartline">—</span>
+              </div>
+
+              <div id="step2-person"></div>
+              <div id="step2-clinic"></div>
+
+              <button class="next-chip" id="next-chip">
+                <span class="nc-t">
+                  <span class="nc-l">Next available</span>
+                  <span class="nc-v" id="next-chip-v">—</span>
+                </span>
+                <span class="nc-go">Take it</span>
+              </button>
+
+              <div class="cal">
+                <div class="cal-head">
+                  <div class="m" id="cal-title">December 2026</div>
+                  <button id="cal-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+                  <button id="cal-next" aria-label="Next month" style="margin-left:6px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+                </div>
+                <div class="cal-grid" id="cal-grid"></div>
+                <div class="cal-legend">
+                  <span><i></i>Free slots</span>
+                  <span>Struck-through = clinic closed (weekends)</span>
+                </div>
+              </div>
+
+              <div id="slot-area">
+                <p class="empty-note" id="slot-hint">Pick a dotted day to see its times.</p>
+                <div id="slot-groups"></div>
+              </div>
+            </div>
+            <div class="actionbar">
+              <div class="sum">
+                <div class="l1" id="step2-l1">No time chosen yet</div>
+                <div class="l2" id="step2-l2">—</div>
+              </div>
+              <button class="btn" id="step2-next" disabled>Review booking</button>
+            </div>
+          </section>
+
+          <!-- ============ FUNNEL STEP 3: REVIEW ============ -->
+          <section class="screen" id="s-step3">
+            <div class="stepper">
+              <div class="top">
+                <button class="icon-btn" data-goto="step2" aria-label="Back to time">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="title">Review &amp; confirm</div>
+              </div>
+              <div class="steps">
+                <div class="step done"><span class="n">✓</span>Treatments</div>
+                <div class="step done"><span class="n">✓</span>Time</div>
+                <div class="step on"><span class="n">3</span>Review</div>
+              </div>
+            </div>
+            <div class="scroll">
+              <div class="review-hero">
+                <div class="d" id="rv-date">—</div>
+                <div class="t" id="rv-time">—</div>
+                <div class="w" id="rv-who">—</div>
+                <div class="refrow">
+                  <div>
+                    <div class="rl">Booking reference</div>
+                    <div class="rv" id="rv-ref">LIN-EX-0000</div>
+                  </div>
+                  <span class="tag" style="margin-left:auto;background:rgba(255,255,255,.16);color:#fff;">Example</span>
+                </div>
+              </div>
+
+              <h2 class="sec">Treatments</h2>
+              <div class="card" style="padding-top:8px;padding-bottom:8px;">
+                <div id="rv-lines"></div>
+                <div class="total-row"><span>Total <span class="ph" style="font-size:12.5px;">(pay at the clinic)</span></span><span id="rv-total">$X</span></div>
+              </div>
+
+              <h2 class="sec">What happens next</h2>
+              <div class="card" style="padding-top:6px;padding-bottom:10px;">
+                <div class="next-step">
+                  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+                  <div><div class="nt">Your nurse confirms</div><div class="nd">Nurse <span id="rv-nurse-name">—</span> confirms the booking. You'll get an email the moment it's confirmed — most example bookings confirm within the hour.</div></div>
+                </div>
+                <div class="next-step">
+                  <div class="ic sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></div>
+                  <div><div class="nt">Reminders</div><div class="nd">An email reminder 48 hours before, and a text on the morning of your visit. Nothing else — no spam.</div></div>
+                </div>
+                <div class="next-step">
+                  <div class="ic sand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg></div>
+                  <div><div class="nt">On the day</div><div class="nd">Arrive 10 minutes early. Bring your booking reference. You pay your nurse at the clinic — nothing is charged in the app.</div></div>
+                </div>
+              </div>
+
+              <div id="rv-guest">
+                <h2 class="sec">Your details</h2>
+                <div class="card">
+                  <p class="body-text" style="margin-top:0;">You're booking as a guest — this is where sign-in lives in the funnel, so a booking is never lost. Sign in, or just leave a name and phone.</p>
+                  <button class="btn block ghost" data-goto="auth" style="margin-top:12px;">Sign in or create an account</button>
+                  <div class="field"><label for="guest-name">Full name (example)</label><input id="guest-name" value="Alex Example" /></div>
+                  <div class="field"><label for="guest-phone">Mobile (example)</label><input id="guest-phone" value="0400 000 000" inputmode="tel" /></div>
+                </div>
+              </div>
+
+              <h2 class="sec">Notes for your nurse</h2>
+              <div class="card">
+                <div class="field" style="margin-top:0;">
+                  <label for="rv-notes">Anything they should know? <span class="ph">(optional — no health details needed here)</span></label>
+                  <textarea id="rv-notes" rows="3" placeholder="e.g. Running 5 minutes late is possible — example note"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="actionbar">
+              <button class="btn quiet" data-goto="step2">Back to time</button>
+              <div class="sum"></div>
+              <button class="btn" id="confirm-btn">Confirm booking</button>
+            </div>
+          </section>
+
+          <!-- ============ CONFIRMED ============ -->
+          <section class="screen" id="s-confirmed">
+            <div class="scroll">
+              <div class="success-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <h1 style="text-align:center;font-size:25px;font-weight:900;letter-spacing:-.02em;margin:8px 0 4px;">You're booked in</h1>
+              <p style="text-align:center;color:var(--ink-2);font-weight:600;margin:0 14px;line-height:1.55;">Your nurse has the booking. A confirmation email is on its way to your example inbox.</p>
+
+              <div class="review-hero">
+                <div class="d" id="cf-date">—</div>
+                <div class="t" id="cf-time">—</div>
+                <div class="w" id="cf-who">—</div>
+                <div class="refrow">
+                  <div>
+                    <div class="rl">Booking reference</div>
+                    <div class="rv" id="cf-ref">LIN-EX-0000</div>
+                  </div>
+                  <span class="tag" style="margin-left:auto;background:rgba(255,255,255,.16);color:#fff;">Example</span>
+                </div>
+              </div>
+
+              <h2 class="sec">What happens next</h2>
+              <div class="card" style="padding-top:6px;padding-bottom:10px;">
+                <div class="next-step">
+                  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+                  <div><div class="nt">Wait for confirmation</div><div class="nd">Your nurse confirms shortly — the visit in <strong>My visits</strong> flips to Confirmed when she does.</div></div>
+                </div>
+                <div class="next-step">
+                  <div class="ic sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></div>
+                  <div><div class="nt">Pay at the clinic</div><div class="nd">No payment is taken in the app today. You pay your nurse directly at your visit.</div></div>
+                </div>
+                <div class="next-step">
+                  <div class="ic sand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></div>
+                  <div><div class="nt">Need to change it?</div><div class="nd">Reschedule or cancel free of charge up to 24 hours before, from My visits.</div></div>
+                </div>
+              </div>
+
+              <button class="btn block" data-goto="visits" style="margin-top:22px;">View in My visits</button>
+              <button class="btn block quiet" data-goto="payment">See the payment summary screen</button>
+              <button class="btn block quiet" data-goto="discover">Back to Discover</button>
+            </div>
+          </section>
+
+          <!-- ============ PAYMENT (Review & pay) ============ -->
+          <section class="screen" id="s-payment">
+            <div class="scroll">
+              <div class="back-row" style="padding-left:0;padding-right:0;">
+                <button class="icon-btn" data-back aria-label="Back">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <span class="crumb">Review &amp; pay</span>
+              </div>
+              <h1 style="font-size:23px;font-weight:900;letter-spacing:-.02em;margin:8px 0 4px;">Payment summary</h1>
+              <p class="sec-sub">The layout stays — the copy now says what's actually true today.</p>
+
+              <div class="card" style="background:var(--mint);box-shadow:none;">
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--teal);flex:none;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+                  <p style="margin:0;font-size:14.5px;line-height:1.55;font-weight:600;color:var(--ink-2);"><strong style="color:var(--ink);">Your appointment is confirmed, and you pay your nurse at the clinic.</strong> Online payment isn't switched on yet, so nothing is charged here and your booking is <em>not</em> left “awaiting payment”.</p>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:14px;">
+                <div class="line-row"><div class="lx"><div class="ln">Nurse</div><div class="lm" id="pay-nurse">—</div></div></div>
+                <div class="line-row"><div class="lx"><div class="ln">Clinic</div><div class="lm" id="pay-clinic">—</div></div></div>
+                <div class="line-row"><div class="lx"><div class="ln">Appointment</div><div class="lm" id="pay-when">—</div></div></div>
+              </div>
+
+              <div class="card" style="margin-top:14px;padding-top:8px;padding-bottom:10px;">
+                <div id="pay-lines"></div>
+                <div class="line-row"><div class="lx"><div class="ln">Booking fee</div><div class="lm">Customers never pay a fee on Linica</div></div><div class="lp">$0</div></div>
+                <div class="total-row"><span>Total due at the clinic</span><span id="pay-total">$X</span></div>
+                <p class="body-text" style="font-size:12.5px;">Reference <span class="mono" id="pay-ref">LIN-EX-0000</span> · Hold status: confirmed, pay on the day (example).</p>
+              </div>
+
+              <button class="btn block" data-goto="visits" style="margin-top:20px;">Done</button>
+            </div>
+          </section>
+
+          <!-- ============ MY VISITS ============ -->
+          <section class="screen" id="s-visits" data-tab="visits">
+            <div class="scroll">
+              <div class="appbar" style="padding-left:0;padding-right:0;">
+                <div class="wordmark">My visits<small>Upcoming &amp; past</small></div>
+              </div>
+              <div class="seg" role="group" aria-label="Visit lists" style="margin-top:8px;">
+                <button id="vtab-up" class="on">Upcoming</button>
+                <button id="vtab-done">Completed</button>
+              </div>
+              <div id="visit-list"></div>
+            </div>
+          </section>
+
+          <!-- ============ VISIT DETAIL ============ -->
+          <section class="screen" id="s-visit">
+            <div class="scroll">
+              <div class="back-row" style="padding-left:0;padding-right:0;">
+                <button class="icon-btn" data-back aria-label="Back">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <span class="crumb">Visit detail</span>
+              </div>
+              <div id="visit-detail"></div>
+            </div>
+          </section>
+
+          <!-- ============ PROFILE ============ -->
+          <section class="screen" id="s-profile" data-tab="profile">
+            <div class="scroll">
+              <div class="profile-head">
+                <div class="avatar">AE</div>
+                <h1 id="pf-display-name">Alex Example</h1>
+                <p>Customer account · example details</p>
+              </div>
+
+              <h2 class="sec">Your details <button class="seeall" id="pf-edit-btn">Edit</button></h2>
+              <p class="sec-sub">Editable at last — name, phone, email and date of birth, saved to your account in the live app.</p>
+              <div class="card" style="padding-top:6px;">
+                <div class="field"><label for="pf-name">Full name</label><input id="pf-name" value="Alex Example" readonly /></div>
+                <div class="field"><label for="pf-phone">Mobile</label><input id="pf-phone" value="0400 000 000" inputmode="tel" readonly /></div>
+                <div class="field"><label for="pf-email">Email</label><input id="pf-email" value="alex@example.com" inputmode="email" readonly /></div>
+                <div class="field"><label for="pf-dob">Date of birth</label><input id="pf-dob" value="14 Mar 1992" readonly /></div>
+                <button class="btn block" id="pf-save" hidden style="margin-top:16px;">Save changes</button>
+                <p class="body-text" id="pf-note" style="font-size:12.5px;">This prototype keeps edits on this screen only — nothing is stored or sent.</p>
+              </div>
+
+              <h2 class="sec">Saved nurses</h2>
+              <p class="sec-sub">Nurses you've booked or saved — one tap to their profile or straight into a booking.</p>
+              <div id="saved-list"></div>
+
+              <h2 class="sec">Reminders — what to expect</h2>
+              <div class="card">
+                <div class="next-step">
+                  <div class="ic sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></div>
+                  <div><div class="nt">Email, 48 hours before</div><div class="nd">A reminder with your nurse, clinic address and reference.</div></div>
+                </div>
+                <div class="next-step">
+                  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></div>
+                  <div><div class="nt">Text, morning of the visit</div><div class="nd">A short text so the day doesn't sneak up on you. In-app reminder settings arrive with customer accounts — until then this card just tells you what happens, instead of pretending to be a switch.</div></div>
+                </div>
+              </div>
+
+              <button class="signout" id="signout-btn">Sign out</button>
+              <p style="text-align:center;color:var(--ink-3);font-size:12px;font-weight:600;margin:0 0 10px;">Linica booking app — UI rethink prototype · example data only</p>
+            </div>
+          </section>
+
+          <!-- ============ AUTH ============ -->
+          <section class="screen" id="s-auth">
+            <div class="scroll">
+              <div class="auth-wrap" style="padding-left:0;padding-right:0;">
+                <button class="icon-btn" data-back aria-label="Back" style="margin-bottom:18px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+                </button>
+                <div class="auth-logo">L</div>
+                <h1 style="font-size:24px;font-weight:900;letter-spacing:-.02em;margin:0 0 4px;">Welcome to Linica</h1>
+                <p class="sec-sub">One account for booking your nurse. Customers always sign up here; nurses and clinics join through the clinic app.</p>
+
+                <div class="seg" role="group" aria-label="Sign in or create account">
+                  <button id="atab-in" class="on">Sign in</button>
+                  <button id="atab-up">Create account</button>
+                </div>
+
+                <button class="social-btn" data-social="Google">
+                  <svg width="19" height="19" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.5h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8.2Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.6H2.1v2.9A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.3 1.6l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>
+                  Continue with Google
+                </button>
+                <button class="social-btn" data-social="Apple">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c0-2.4 1.96-3.55 2.05-3.6-1.12-1.64-2.86-1.86-3.48-1.89-1.48-.15-2.89.87-3.64.87-.75 0-1.9-.85-3.13-.83-1.61.02-3.1.94-3.93 2.38-1.68 2.9-.43 7.2 1.2 9.57.8 1.15 1.75 2.45 3 2.4 1.2-.05 1.66-.78 3.12-.78s1.87.78 3.14.75c1.3-.02 2.12-1.17 2.91-2.33.92-1.34 1.3-2.64 1.32-2.7-.03-.02-2.54-.98-2.56-3.9ZM14.65 5.4c.66-.8 1.1-1.91.98-3.02-.95.04-2.1.63-2.78 1.43-.61.7-1.14 1.83-1 2.87 1.06.08 2.14-.54 2.8-1.28Z"/></svg>
+                  Continue with Apple
+                </button>
+
+                <div class="or">or with email</div>
+
+                <div id="auth-up-fields" hidden>
+                  <div class="field"><label for="au-name">Full name</label><input id="au-name" placeholder="Your name" /></div>
+                  <div class="field"><label for="au-dob">Date of birth</label><input id="au-dob" placeholder="DD Mon YYYY" /></div>
+                  <div class="field"><label for="au-phone">Mobile</label><input id="au-phone" placeholder="0400 000 000" inputmode="tel" /></div>
+                </div>
+                <div class="field"><label for="au-email">Email</label><input id="au-email" placeholder="you@example.com" inputmode="email" /></div>
+                <div class="field"><label for="au-pass">Password</label><input id="au-pass" type="password" placeholder="••••••••" /></div>
+
+                <button class="btn block" id="auth-submit" style="margin-top:18px;">Sign in</button>
+                <div style="text-align:center;margin-top:6px;">
+                  <button class="linkish" id="forgot-btn">Forgot password?</button>
+                </div>
+                <p class="body-text" id="forgot-note" hidden style="background:var(--sand);border-radius:14px;padding:12px 14px;">Password reset by email is on its way. Until it lands, this screen says so plainly — you're a customer, so there's no “clinic admin” to ask.</p>
+                <p class="body-text" style="font-size:12.5px;text-align:center;">Example screen — signing in here just flips the prototype to the signed-in view.</p>
+              </div>
+            </div>
+          </section>
+        </div><!-- /screens -->
+
+        <!-- Cart sheet -->
+        <div class="scrim" id="scrim"></div>
+        <div class="sheet" id="cart-sheet" role="dialog" aria-label="Your cart">
+          <div class="grab"></div>
+          <h3>Your booking</h3>
+          <p class="sec-sub" id="sheet-scope">—</p>
+          <div id="sheet-lines"></div>
+          <div class="total-row" style="border-top:1px solid var(--line);margin-top:6px;"><span>Total <span class="ph" style="font-size:12.5px;">(pay at the clinic)</span></span><span>$X</span></div>
+          <p class="body-text" style="font-size:13px;" id="sheet-dur">—</p>
+          <button class="btn block" id="sheet-go-time" style="margin-top:14px;">Choose a time</button>
+          <button class="btn block quiet" id="sheet-close">Keep browsing</button>
+        </div>
+
+        <!-- Rate sheet -->
+        <div class="sheet" id="rate-sheet" role="dialog" aria-label="Rate your visit">
+          <div class="grab"></div>
+          <h3>Rate your visit</h3>
+          <p class="sec-sub" id="rate-sub">How was it?</p>
+          <div class="rate-stars" id="rate-stars"></div>
+          <p class="body-text" style="text-align:center;font-size:13px;">No reward is offered for rating — and this prototype doesn't save anything.</p>
+          <button class="btn block" id="rate-submit" style="margin-top:12px;" disabled>Submit rating</button>
+          <button class="btn block quiet" id="rate-close">Not now</button>
+        </div>
+
+        <div class="toast" id="toast" role="status"></div>
+
+        <nav class="tabbar show" id="tabbar" aria-label="Main">
+          <button data-tab="discover" class="on">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Discover
+          </button>
+          <button data-tab="visits">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            My visits
+            <span class="badge" id="visits-badge">2</span>
+          </button>
+          <button data-tab="profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+            Profile
+          </button>
+        </nav>
+      </div><!-- /phone -->
+    </div><!-- /stage -->
+
+    <script>
+      /* ================= Example data =================
+         Everyone, every clinic and every time below is an example for
+         layout. Prices are "$X" placeholders and ratings are shown as
+         placeholders — no real prices, ratings or reviews. */
+      const CATEGORIES = ["Injectables", "Facials", "Peels", "Skin health"];
+
+      const TREATMENTS = [
+        { id:"t1", name:"Anti-wrinkle treatment", cat:"Injectables", mins:30, pop:true,
+          desc:"Relaxes the muscles that cause expression lines, for a softer, rested look.",
+          expect:["A consultation and consent first, every time","Treatment itself takes about 15 minutes","Results build over 1–2 weeks (example guidance)"] },
+        { id:"t2", name:"Dermal filler — lips", cat:"Injectables", mins:45, pop:true,
+          desc:"Adds shape and volume to the lips, tailored to your face rather than a template.",
+          expect:["Numbing cream applied before treatment","Some swelling for a day or two is normal","Review appointment offered at 2 weeks"] },
+        { id:"t3", name:"Dermal filler — cheeks", cat:"Injectables", mins:45, pop:false,
+          desc:"Restores mid-face volume and contour with a natural finish.",
+          expect:["Planned with your nurse at the consultation","Results are visible straight away","Allow 2 weeks for settling"] },
+        { id:"t4", name:"Skin booster treatment", cat:"Injectables", mins:40, pop:false,
+          desc:"Micro-injections that hydrate the skin from within and improve texture.",
+          expect:["A course is usually recommended","Small bumps settle within a day","Pairs well with a facial between visits"] },
+        { id:"t5", name:"Signature facial", cat:"Facials", mins:60, pop:true,
+          desc:"A deep-cleanse, exfoliation and hydration facial tailored to your skin on the day.",
+          expect:["Skin assessed before anything starts","No downtime — back to your day","Home-care advice to take away"] },
+        { id:"t6", name:"LED light therapy facial", cat:"Facials", mins:45, pop:false,
+          desc:"A relaxing facial built around LED light therapy for glow and calm.",
+          expect:["Completely non-invasive","Makeup can go straight back on","Often booked as a course"] },
+        { id:"t7", name:"Enzyme peel", cat:"Peels", mins:40, pop:true,
+          desc:"A gentle enzyme peel that brightens dull skin with no visible peeling.",
+          expect:["Good first peel — no downtime","Skin may feel warm for an hour","Sun protection matters afterwards"] },
+        { id:"t8", name:"Clinical chemical peel", cat:"Peels", mins:50, pop:false,
+          desc:"A stronger peel for pigmentation, texture and congestion, strength chosen with your nurse.",
+          expect:["Expect a few days of flaking","Plan it away from big events","Aftercare products recommended"] },
+        { id:"t9", name:"Skin consultation & plan", cat:"Skin health", mins:30, pop:true,
+          desc:"A full skin assessment and a written plan — the best place to start if you're new.",
+          expect:["No treatment pressure on the day","A plan you can take home","Photos only with your consent"] },
+        { id:"t10", name:"Microneedling session", cat:"Skin health", mins:60, pop:false,
+          desc:"Controlled micro-injuries that prompt the skin to renew collagen and smooth texture.",
+          expect:["Numbing cream first","Redness for 24–48 hours","Usually booked as a course of three"] },
+      ];
+
+      const CLINICS = [
+        { id:"c1", name:"Harbour Skin Studio", suburb:"Surry Hills", addr:"Example Street 12, Surry Hills NSW (example address)", km:1.2, tint:"var(--teal)" },
+        { id:"c2", name:"Northside Glow Rooms", suburb:"North Sydney", addr:"Example Avenue 4, North Sydney NSW (example address)", km:4.8, tint:"#3d7ea6" },
+        { id:"c3", name:"The Lane Cosmetic Room", suburb:"Newtown", addr:"Example Lane 8, Newtown NSW (example address)", km:3.1, tint:"#b07a3f" },
+      ];
+
+      const NURSES = [
+        { id:"n1", name:"Mia R.", full:"Nurse Mia R.", initials:"MR", color:"var(--teal)", clinic:"c1",
+          qual:"Registered Nurse · 8 yrs cosmetic nursing (example)", suburb:"Surry Hills", km:1.2,
+          treatments:["t1","t2","t3","t5","t9"], nextIdx:0,
+          about:"Mia built her practice around natural results — the kind where friends ask if you've been on holiday, not what you've had done. She consults first and treats second: if a treatment isn't right for your face, she'll say so and suggest what is. Her Surry Hills studio is a one-room, one-nurse setup, so the person you book is always the person you see." },
+        { id:"n2", name:"Sofia K.", full:"Nurse Sofia K.", initials:"SK", color:"#3d7ea6", clinic:"c2",
+          qual:"Registered Nurse · skin-health focus (example)", suburb:"North Sydney", km:4.8,
+          treatments:["t5","t6","t7","t9","t10"], nextIdx:2,
+          about:"Sofia is the nurse people book when their skin needs a plan, not a quick fix. She starts every new client with a consultation, maps out a staged programme, and tracks progress visit by visit. Peels, LED and microneedling are her home ground." },
+        { id:"n3", name:"Ella T.", full:"Nurse Ella T.", initials:"ET", color:"#b07a3f", clinic:"c3",
+          qual:"Registered Nurse · injectables (example)", suburb:"Newtown", km:3.1,
+          treatments:["t1","t2","t4","t7","t8"], nextIdx:1,
+          about:"Ella works out of a small room in Newtown and keeps her list deliberately short — a handful of treatments she does exceptionally well. Known for honest advice, gentle technique, and talking first-timers through every step before anything starts." },
+        { id:"n4", name:"Ruby H.", full:"Nurse Ruby H.", initials:"RH", color:"#a2556e", clinic:"c1",
+          qual:"Registered Nurse · facials & peels (example)", suburb:"Surry Hills", km:1.6,
+          treatments:["t5","t6","t7","t8","t9"], nextIdx:4,
+          about:"Ruby's facials and peels are the quiet achievers of the studio — no drama, just consistently better skin. She books out on Saturdays, so weekday evenings are the insider tip." },
+      ];
+
+      /* Example availability: first free slot per nurse, as offsets from
+         Thu 3 Dec 2026 (the day after "today", Wed 2 Dec). */
+      const NEXT_SLOTS = [
+        { date:"2026-12-03", label:"Thu 3 Dec", time:"10:30 am" },
+        { date:"2026-12-03", label:"Thu 3 Dec", time:"2:15 pm" },
+        { date:"2026-12-04", label:"Fri 4 Dec", time:"9:00 am" },
+        { date:"2026-12-04", label:"Fri 4 Dec", time:"4:45 pm" },
+        { date:"2026-12-07", label:"Mon 7 Dec", time:"11:00 am" },
+      ];
+
+      let visits = [
+        { id:"v1", ref:"LIN-EX-1042", nurseId:"n1", clinicId:"c1", dateISO:"2026-12-10", dateLabel:"Thu 10 Dec", time:"11:15 am",
+          lines:[{tid:"t1", qty:1}], status:"Confirmed · pay at the clinic", done:false },
+        { id:"v2", ref:"LIN-EX-0977", nurseId:"n3", clinicId:"c3", dateISO:"2026-12-17", dateLabel:"Thu 17 Dec", time:"5:15 pm",
+          lines:[{tid:"t7", qty:1}], status:"Awaiting nurse confirmation", done:false },
+        { id:"v3", ref:"LIN-EX-0518", nurseId:"n1", clinicId:"c1", dateISO:"2026-09-17", dateLabel:"Thu 17 Sep", time:"10:00 am",
+          lines:[{tid:"t1", qty:1},{tid:"t5", qty:1}], status:"Completed", done:true, followup:"+3 months — your review is due" },
+        { id:"v4", ref:"LIN-EX-0390", nurseId:"n2", clinicId:"c2", dateISO:"2026-10-29", dateLabel:"Thu 29 Oct", time:"1:30 pm",
+          lines:[{tid:"t9", qty:1}], status:"Completed", done:true, followup:"+6 weeks — a peel course check-in" },
+      ];
+
+      /* ================= State ================= */
+      const state = {
+        screen:"discover", stack:[],
+        member:false,
+        cat:"All", query:"", sortNext:false, sortNear:false,
+        nurseId:null, clinicId:null, treatmentId:null,
+        cart:{},               // tid -> qty
+        funnelNurse:null, funnelClinic:null,
+        dateISO:null, slot:null,
+        calCursor:{ y:2026, m:11 },   // December 2026 (0-based month)
+        saved:new Set(["n1","n3"]),
+        visitsTab:"upcoming",
+        refSeq:2043,
+        lastRef:null, lastBooking:null,
+        rateVisit:null, rateStars:0,
+        pickerNurseOpen:false, pickerClinicOpen:false,
+      };
+
+      const $ = (s, r) => (r||document).querySelector(s);
+      const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
+      const T = id => TREATMENTS.find(t => t.id === id);
+      const N = id => NURSES.find(n => n.id === id);
+      const C = id => CLINICS.find(c => c.id === id);
+      const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+
+      function cartCount(){ return Object.values(state.cart).reduce((a,b)=>a+b,0); }
+      function cartMins(){ return Object.entries(state.cart).reduce((a,[tid,q])=>a + T(tid).mins*q, 0); }
+      function fmtMins(m){ if(m<60) return m+" min"; const h=Math.floor(m/60), r=m%60; return r? h+" h "+r+" min" : h+" h"; }
+      function cartLineText(){
+        const parts = Object.entries(state.cart).map(([tid,q]) => T(tid).name + (q>1 ? " ×"+q : ""));
+        return parts.length ? parts.join(" · ") : "No treatments yet";
+      }
+
+      let toastTimer = null;
+      function toast(msg){
+        const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 2600);
+      }
+
+      /* ================= Navigation ================= */
+      const TAB_OF = { discover:"discover", visits:"visits", profile:"profile" };
+      const TABBAR_SCREENS = ["discover","visits","profile"];
+      function show(id, push){
+        if (push !== false && state.screen !== id) state.stack.push(state.screen);
+        state.screen = id;
+        $$(".screen").forEach(s => s.classList.toggle("active", s.id === "s-"+id));
+        const active = $("#s-"+id); if (active) { const sc = $(".scroll", active); if (sc) sc.scrollTop = 0; }
+        $("#tabbar").classList.toggle("show", TABBAR_SCREENS.includes(id));
+        const tab = TAB_OF[id];
+        $$("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+        closeSheets();
+      }
+      function goBack(){
+        const prev = state.stack.pop();
+        show(prev || "discover", false);
+      }
+      function goTab(tab){
+        state.stack = [];
+        show(tab, false);
+      }
+
+      /* ================= Shared fragments ================= */
+      const verifiedSvg = '<span class="verified"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8 14.5 4l3.3-.3 1 3.2 3 1.4-1.2 3.1 1.2 3.1-3 1.4-1 3.2-3.3-.3L12 22.2 9.5 20l-3.3.3-1-3.2-3-1.4L3.4 12 2.2 8.9l3-1.4 1-3.2 3.3.3Z"/><path d="m9 12.2 2.1 2.1 4-4.2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
+      const clockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      function ratingPh(){ return '<span class="stars" aria-hidden="true">★★★★★</span> <span class="ph">–.– · –– reviews</span>'; }
+      function addControl(tid){
+        const q = state.cart[tid] || 0;
+        if (!q) return '<button class="addbtn" data-add="'+tid+'">Add</button>';
+        return '<div class="stepper-ctl"><button data-dec="'+tid+'" aria-label="Remove one">−</button><span class="q">'+q+'</span><button data-inc="'+tid+'" aria-label="Add one">+</button></div>';
+      }
+      function trowHTML(t, opts){
+        opts = opts || {};
+        return '<div class="trow" data-trow="'+t.id+'">'
+          + '<div class="tx"><div class="tn">'+esc(t.name)+'</div>'
+          + '<div class="td">'+esc(t.desc)+'</div>'
+          + '<div class="tm"><span>'+t.mins+' min</span><span>$X</span>' + (t.pop ? '<span class="tag sand">Most popular</span>' : '') + '</div></div>'
+          + '<div class="addctl" data-addctl="'+t.id+'">'+addControl(t.id)+'</div></div>';
+      }
+      function refreshAddControls(){
+        $$("[data-addctl]").forEach(el => { el.innerHTML = addControl(el.dataset.addctl); });
+        updateCartBar(); renderSheetLines();
+      }
+
+      /* ================= Discover ================= */
+      function renderCatChips(){
+        const cats = ["All"].concat(CATEGORIES);
+        $("#cat-chips").innerHTML = cats.map(c =>
+          '<button class="chip'+(state.cat===c?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join("");
+      }
+      function nurseMatches(n){
+        const q = state.query.trim().toLowerCase();
+        const clinic = C(n.clinic);
+        const inCat = state.cat === "All" || n.treatments.some(tid => T(tid).cat === state.cat);
+        if (!inCat) return false;
+        if (!q) return true;
+        const hay = (n.full+" "+n.suburb+" "+clinic.name+" "+n.treatments.map(tid=>T(tid).name).join(" ")).toLowerCase();
+        return hay.includes(q);
+      }
+      function renderNurses(){
+        let list = NURSES.filter(nurseMatches);
+        if (state.sortNext) list = list.slice().sort((a,b)=>a.nextIdx-b.nextIdx);
+        if (state.sortNear) list = list.slice().sort((a,b)=>a.km-b.km);
+        $("#nurse-list").innerHTML = list.map(n => {
+          const nx = NEXT_SLOTS[n.nextIdx];
+          return '<div class="nurse-card" data-nurse="'+n.id+'" role="button" tabindex="0" aria-label="View profile of '+esc(n.full)+'">'
+            + '<div class="nurse-photo" style="background:'+n.color+'">'+n.initials+'</div>'
+            + '<div class="body"><div class="name">'+esc(n.full)+' '+verifiedSvg+'</div>'
+            + '<div class="meta">'+ratingPh()+'</div>'
+            + '<div class="meta">'+esc(n.suburb)+' · '+n.km.toFixed(1)+' km away (example)</div>'
+            + '<span class="next">'+clockSvg+'Next available: '+nx.label+' · '+nx.time+'</span>'
+            + '<div class="from">Treatments from $X</div></div>'
+            + '<button class="heart'+(state.saved.has(n.id)?" on":"")+'" data-heart="'+n.id+'" aria-label="Save '+esc(n.full)+'">'
+            + '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.7-3.5 6.9-8.5 10.9Z"/></svg></button>'
+            + '</div>';
+        }).join("");
+        $("#nurse-empty").hidden = list.length > 0;
+      }
+      function renderHomeTreatments(){
+        const q = state.query.trim().toLowerCase();
+        const groups = CATEGORIES.map(cat => {
+          const items = TREATMENTS.filter(t => t.cat === cat
+            && (state.cat === "All" || state.cat === cat)
+            && (!q || t.name.toLowerCase().includes(q)));
+          if (!items.length) return "";
+          return '<div class="tgroup"><h3 style="font-size:15px;font-weight:800;margin:16px 0 2px;">'+esc(cat)+'</h3>'
+            + items.map(t => trowHTML(t)).join("") + '</div>';
+        }).join("");
+        $("#home-treatments").innerHTML = groups || '<p class="empty-note">No example treatments match that search.</p>';
+      }
+      function renderClinics(){
+        $("#clinic-list").innerHTML = CLINICS.map(c =>
+          '<div class="clinic-row"><div class="avatar" style="width:46px;height:46px;font-size:15px;background:'+c.tint+'">'+esc(c.name.split(" ").map(w=>w[0]).slice(0,2).join(""))+'</div>'
+          + '<div class="cx"><div class="cn">'+esc(c.name)+'</div><div class="cm">'+esc(c.suburb)+' · '+c.km.toFixed(1)+' km away (example)</div></div>'
+          + '<button class="mini-btn" data-clinic="'+c.id+'">View</button></div>').join("");
+      }
+      function renderAgain(){
+        const past = [
+          { nurseId:"n1", tid:"t1", note:"Last visit 17 Sep" },
+          { nurseId:"n2", tid:"t9", note:"Last visit 29 Oct" },
+          { nurseId:"n3", tid:"t7", note:"Booked for 17 Dec" },
+        ];
+        $("#again-row").innerHTML = past.map(p => {
+          const n = N(p.nurseId), t = T(p.tid);
+          return '<button class="again-card" data-again-nurse="'+n.id+'" data-again-tid="'+t.id+'">'
+            + '<span class="a-top"><span class="avatar" style="width:40px;height:40px;font-size:14px;background:'+n.color+'">'+n.initials+'</span>'
+            + '<span><span class="a-n">'+esc(n.full)+'</span><br/><span class="a-t">'+esc(p.note)+'</span></span></span>'
+            + '<span class="a-t" style="display:block;margin-top:8px;">'+esc(t.name)+' · '+t.mins+' min · $X</span>'
+            + '<span class="a-b">Book again →</span></button>';
+        }).join("");
+      }
+      function setMemberView(on){
+        state.member = on;
+        $("#seg-guest").classList.toggle("on", !on);
+        $("#seg-member").classList.toggle("on", on);
+        $("#home-guest").hidden = on;
+        $("#home-member").hidden = !on;
+        $("#rv-guest").hidden = on;
+      }
+
+      /* ================= Nurse profile ================= */
+      function renderNurse(id){
+        const n = N(id); if (!n) return;
+        state.nurseId = id;
+        const clinic = C(n.clinic);
+        const nx = NEXT_SLOTS[n.nextIdx];
+        $("#nurse-cover").innerHTML =
+          '<div class="avatar big-avatar" style="background:'+n.color+'">'+n.initials+'</div>'
+          + '<h1>'+esc(n.full)+' '+verifiedSvg+'</h1>'
+          + '<div class="sub">'+esc(n.qual)+'</div>'
+          + '<div class="sub" style="margin-top:6px;">'+ratingPh()+'</div>'
+          + '<div class="kv"><span>'+esc(n.suburb)+'</span><span>'+esc(clinic.name)+'</span><span>Next available: '+nx.label+' · '+nx.time+'</span></div>';
+        $("#nurse-heart").classList.toggle("on", state.saved.has(id));
+        const aboutShort = n.about.slice(0, 150) + "…";
+        $("#nurse-body").innerHTML =
+          '<h2 class="sec">About</h2>'
+          + '<p class="body-text" id="about-text">'+esc(aboutShort)+'</p>'
+          + '<button class="readmore" id="about-toggle">Read more</button>'
+          + '<h2 class="sec">What they offer</h2>'
+          + '<p class="sec-sub">Add treatments straight into your booking — no radio lists, no dead ends.</p>'
+          + n.treatments.map(tid => trowHTML(T(tid))).join("")
+          + '<h2 class="sec">Portfolio</h2>'
+          + '<div class="portfolio-empty">Consented before-and-after photos appear here once this nurse shares them.<br/>Nothing is shown until then — and prescription-only treatments never appear.</div>'
+          + '<h2 class="sec">Reviews</h2>'
+          + '<p class="sec-sub">Individual reviews, rendered — in this prototype the words are placeholders, not real reviews.</p>'
+          + '<div class="review"><div class="r-top"><span class="stars">★★★★★</span><span>Example date</span><span class="tag sand" style="margin-left:auto;">Example</span></div>'
+          + '<p>Example review — placeholder text showing where a client’s words would sit. The rethink shows individual reviews, not just an average.</p></div>'
+          + '<div class="review"><div class="r-top"><span class="stars">★★★★★</span><span>Example date</span><span class="tag sand" style="margin-left:auto;">Example</span></div>'
+          + '<p>Example review — a second placeholder row, so the rhythm of the list is visible. No real review text is used anywhere in this prototype.</p></div>'
+          + '<h2 class="sec">Where they work</h2>'
+          + '<div class="clinic-row"><div class="avatar" style="width:46px;height:46px;font-size:15px;background:'+clinic.tint+'">'+esc(clinic.name.split(" ").map(w=>w[0]).slice(0,2).join(""))+'</div>'
+          + '<div class="cx"><div class="cn">'+esc(clinic.name)+'</div><div class="cm">'+esc(clinic.addr)+' · '+clinic.km.toFixed(1)+' km away</div></div>'
+          + '<button class="mini-btn teal" data-book-here="'+clinic.id+'">Book here</button></div>'
+          + '<p class="body-text" style="font-size:13px;">Contact details stay hidden until you have a booking — then they appear on the booking itself.</p>';
+        $("#nurse-bar-sub").textContent = cartCount() ? cartCount()+" in cart · tap Book to continue" : "Treatments from $X · "+n.suburb;
+        const at = $("#about-toggle");
+        if (at) at.addEventListener("click", () => {
+          const full = at.textContent === "Read less";
+          $("#about-text").textContent = full ? aboutShort : n.about;
+          at.textContent = full ? "Read more" : "Read less";
+        });
+      }
+
+      /* ================= Treatment page ================= */
+      function renderTreatment(id){
+        const t = T(id); if (!t) return;
+        state.treatmentId = id;
+        const nurses = NURSES.filter(n => n.treatments.includes(id));
+        $("#treatment-body").innerHTML =
+          '<div style="margin-top:10px;"><span class="tag">'+esc(t.cat)+'</span>' + (t.pop ? ' <span class="tag sand">Most popular</span>' : '') + '</div>'
+          + '<h1 style="font-size:25px;font-weight:900;letter-spacing:-.02em;margin:10px 0 4px;">'+esc(t.name)+'</h1>'
+          + '<p class="body-text" style="font-size:15.5px;">'+esc(t.desc)+'</p>'
+          + '<div class="kv"><span>'+t.mins+' minutes</span><span>$X — example price</span><span>Pay at the clinic</span></div>'
+          + '<h2 class="sec">What to expect</h2><div class="card" style="padding-top:6px;padding-bottom:10px;">'
+          + t.expect.map(e => '<div class="next-step"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></div><div><div class="nd" style="font-size:14.5px;color:var(--ink);font-weight:600;">'+esc(e)+'</div></div></div>').join("")
+          + '</div>'
+          + '<h2 class="sec">Nurses who offer it</h2>'
+          + nurses.map(n => '<div class="clinic-row"><span class="avatar" style="width:44px;height:44px;font-size:14px;background:'+n.color+'">'+n.initials+'</span><div class="cx"><div class="cn">'+esc(n.full)+'</div><div class="cm">'+esc(n.suburb)+' · next '+NEXT_SLOTS[n.nextIdx].label+' '+NEXT_SLOTS[n.nextIdx].time+'</div></div><button class="mini-btn" data-nurse-link="'+n.id+'">Profile</button></div>').join("")
+          + '<div style="height:6px;"></div><div data-addctl="'+t.id+'">'+addControl(t.id)+'</div>'
+          + '<p class="body-text" style="font-size:13px;">Reading and adding are the same trip now — the Add control lives here too, not just on the list.</p>';
+        $("#treatment-bar-price").textContent = "$X";
+        $("#treatment-bar-sub").textContent = t.mins+" min · example price";
+      }
+
+      /* ================= Clinic page ================= */
+      function renderClinic(id){
+        const c = C(id); if (!c) return;
+        state.clinicId = id;
+        const nurses = NURSES.filter(n => n.clinic === id);
+        const tids = Array.from(new Set(nurses.flatMap(n => n.treatments)));
+        $("#clinic-body").innerHTML =
+          '<div class="cover" style="background:var(--sky);">'
+          + '<div class="avatar big-avatar" style="background:'+c.tint+'">'+esc(c.name.split(" ").map(w=>w[0]).slice(0,2).join(""))+'</div>'
+          + '<h1>'+esc(c.name)+'</h1>'
+          + '<div class="sub">'+esc(c.addr)+'</div>'
+          + '<div class="kv"><span>'+esc(c.suburb)+'</span><span>'+c.km.toFixed(1)+' km away (example)</span><span>'+nurses.length+' nurses here</span></div></div>'
+          + '<h2 class="sec">Nurses at this clinic</h2>'
+          + nurses.map(n => '<div class="clinic-row"><span class="avatar" style="width:44px;height:44px;font-size:14px;background:'+n.color+'">'+n.initials+'</span><div class="cx"><div class="cn">'+esc(n.full)+'</div><div class="cm">Next available: '+NEXT_SLOTS[n.nextIdx].label+' · '+NEXT_SLOTS[n.nextIdx].time+'</div></div><button class="mini-btn" data-nurse-link="'+n.id+'">Profile</button></div>').join("")
+          + '<h2 class="sec">Treatments here</h2>'
+          + tids.map(tid => trowHTML(T(tid))).join("");
+        $("#clinic-bar-name").textContent = c.name;
+      }
+
+      /* ================= Funnel: step 1 ================= */
+      function startFunnel(opts){
+        opts = opts || {};
+        if (opts.nurse !== undefined) state.funnelNurse = opts.nurse;
+        if (opts.clinic !== undefined) state.funnelClinic = opts.clinic;
+        if (opts.addTid){ state.cart[opts.addTid] = (state.cart[opts.addTid]||0) + 1; }
+        state.dateISO = state.dateISO || null;
+        renderStep1(); refreshAddControls();
+        show(opts.toStep2 ? "step2" : "step1");
+        if (opts.toStep2) renderStep2();
+      }
+      function renderStep1(){
+        const scope = [];
+        if (state.funnelNurse) scope.push('<span class="scope">With '+esc(N(state.funnelNurse).full)+'<button data-clear="nurse" aria-label="Clear nurse">×</button></span>');
+        if (state.funnelClinic) scope.push('<span class="scope">At '+esc(C(state.funnelClinic).name)+'<button data-clear="clinic" aria-label="Clear clinic">×</button></span>');
+        $("#step1-scope").innerHTML = scope.length ? scope.join("") :
+          '<span class="scope" style="background:var(--mint);">Any nurse · any clinic — you\'ll choose at the time step</span>';
+        let tids = TREATMENTS.map(t => t.id);
+        if (state.funnelNurse) tids = N(state.funnelNurse).treatments;
+        else if (state.funnelClinic){
+          const atClinic = NURSES.filter(n => n.clinic === state.funnelClinic).flatMap(n => n.treatments);
+          tids = Array.from(new Set(atClinic));
+        }
+        $("#step1-catalogue").innerHTML = CATEGORIES.map(cat => {
+          const items = TREATMENTS.filter(t => t.cat === cat && tids.includes(t.id));
+          if (!items.length) return "";
+          return '<div class="tgroup"><h3 style="font-size:15px;font-weight:800;margin:18px 0 2px;">'+esc(cat)+'</h3>' + items.map(t => trowHTML(t)).join("") + '</div>';
+        }).join("");
+      }
+      function updateCartBar(){
+        const n = cartCount();
+        $("#cart-l1").textContent = n ? n + (n===1 ? " treatment" : " treatments") + " · " + fmtMins(cartMins()) : "Cart is empty";
+        $("#cart-l2").textContent = n ? "Total $X · pay at the clinic" : "Add a treatment to continue";
+        $("#cart-review").disabled = !n;
+        if (state.nurseId){
+          $("#nurse-bar-sub").textContent = n ? n+" in cart · tap Book to continue" : "Treatments from $X · "+N(state.nurseId).suburb;
+        }
+      }
+      function renderSheetLines(){
+        const entries = Object.entries(state.cart);
+        $("#sheet-scope").textContent =
+          (state.funnelNurse ? "With "+N(state.funnelNurse).full+" · " : "Nurse chosen at the time step · ")
+          + (state.funnelClinic ? "at "+C(state.funnelClinic).name : "clinic chosen at the time step");
+        $("#sheet-lines").innerHTML = entries.length ? entries.map(([tid,q]) =>
+          '<div class="line-row"><div class="lx"><div class="ln">'+esc(T(tid).name)+'</div><div class="lm">'+T(tid).mins+' min each</div></div>'
+          + '<div class="addctl">'+addControl(tid)+'</div><div class="lp" style="min-width:34px;text-align:right;">$X</div></div>').join("")
+          : '<p class="empty-note">Your cart is empty.</p>';
+        $("#sheet-dur").textContent = entries.length ? "Appointment length: "+fmtMins(cartMins())+" — the time step books one slot long enough for everything." : "";
+        $("#sheet-go-time").disabled = !entries.length;
+      }
+      function openSheet(id){
+        $("#scrim").classList.add("show");
+        $("#"+id).classList.add("show");
+      }
+      function closeSheets(){
+        const scrim = $("#scrim"); if (scrim) scrim.classList.remove("show");
+        $$(".sheet").forEach(s => s.classList.remove("show"));
+      }
+
+      /* ================= Funnel: step 2 (time) ================= */
+      const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const FIRST_BOOKABLE = "2026-12-03"; // after the 5pm-cutoff rule, from "today" Wed 2 Dec 2026
+      const FULL_DAYS = { "2026-12-08":1, "2026-12-15":1, "2026-12-22":1 }; // example fully-booked weekdays
+      function isoOf(y, m, d){ return y + "-" + String(m+1).padStart(2,"0") + "-" + String(d).padStart(2,"0"); }
+      function isFreeDay(iso){
+        if (iso < FIRST_BOOKABLE) return false;
+        const dt = new Date(iso + "T12:00:00");
+        const dow = dt.getDay();
+        if (dow === 0 || dow === 6) return false;
+        return !FULL_DAYS[iso];
+      }
+      function slotsFor(iso){
+        // Deterministic example slots per day.
+        let seed = 0; for (const ch of iso) seed = (seed*31 + ch.charCodeAt(0)) % 997;
+        const groups = [
+          ["Morning",   ["9:00 am","9:45 am","10:30 am","11:15 am"]],
+          ["Afternoon", ["12:30 pm","1:15 pm","2:00 pm","3:15 pm"]],
+          ["Evening",   ["4:30 pm","5:15 pm","6:00 pm"]],
+        ];
+        return groups.map(([label, times], gi) => ({
+          label,
+          times: times.map((t, i) => ({ t, taken: ((seed >> (gi*3+i)) & 3) === 0 }))
+        }));
+      }
+      function nextAvailable(){
+        // Earliest free slot for the current selection, from the example data.
+        if (state.funnelNurse){
+          const nx = NEXT_SLOTS[N(state.funnelNurse).nextIdx];
+          return { iso: nx.date, label: nx.label, time: nx.time };
+        }
+        return { iso:"2026-12-03", label:"Thu 3 Dec", time:"9:45 am" };
+      }
+      function renderStep2(){
+        $("#step2-cartline").textContent = cartLineText() + " · " + fmtMins(cartMins());
+        // Person picker / summary
+        const pEl = $("#step2-person");
+        if (state.funnelNurse && !state.pickerNurseOpen){
+          const n = N(state.funnelNurse);
+          pEl.innerHTML = '<div class="summary-line"><span class="avatar" style="width:34px;height:34px;font-size:12px;background:'+n.color+'">'+n.initials+'</span><span>'+esc(n.full)+'</span><button data-change="nurse">Change</button></div>';
+        } else {
+          pEl.innerHTML = '<h2 class="sec" style="margin-top:20px;">Who would you like?</h2>'
+            + NURSES.filter(n => !cartCount() || Object.keys(state.cart).some(tid => n.treatments.includes(tid))).map(n =>
+              '<button class="picker-row'+(state.funnelNurse===n.id?" sel":"")+'" data-pick-nurse="'+n.id+'">'
+              + '<span class="avatar" style="width:40px;height:40px;font-size:13px;background:'+n.color+'">'+n.initials+'</span>'
+              + '<span class="px"><span class="pn">'+esc(n.full)+'</span><br/><span class="pm">'+esc(n.suburb)+' · next '+NEXT_SLOTS[n.nextIdx].label+' '+NEXT_SLOTS[n.nextIdx].time+'</span></span>'
+              + '<span class="radio"></span></button>').join("");
+        }
+        // Clinic picker / summary
+        const cEl = $("#step2-clinic");
+        const nurseClinic = state.funnelNurse ? N(state.funnelNurse).clinic : null;
+        if ((state.funnelClinic || nurseClinic) && !state.pickerClinicOpen){
+          const c = C(state.funnelClinic || nurseClinic);
+          cEl.innerHTML = '<div class="summary-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>'+esc(c.name)+' · '+esc(c.suburb)+'</span><button data-change="clinic">Change</button></div>';
+        } else {
+          cEl.innerHTML = '<h2 class="sec" style="margin-top:20px;">Which clinic?</h2>'
+            + CLINICS.map(c => '<button class="picker-row'+(state.funnelClinic===c.id?" sel":"")+'" data-pick-clinic="'+c.id+'">'
+              + '<span class="px"><span class="pn">'+esc(c.name)+'</span><br/><span class="pm">'+esc(c.suburb)+' · '+c.km.toFixed(1)+' km away</span></span><span class="radio"></span></button>').join("");
+        }
+        const nx = nextAvailable();
+        $("#next-chip-v").textContent = nx.label + " · " + nx.time + (state.funnelNurse ? " with " + N(state.funnelNurse).full : "");
+        renderCalendar();
+        renderSlots();
+        updateStep2Bar();
+      }
+      function renderCalendar(){
+        const { y, m } = state.calCursor;
+        $("#cal-title").textContent = MONTHS[m] + " " + y;
+        $("#cal-prev").disabled = (y === 2026 && m === 11);
+        $("#cal-next").disabled = (y === 2027 && m === 1);
+        const first = new Date(y, m, 1);
+        let startOffset = (first.getDay() + 6) % 7; // Monday-first
+        const daysInMonth = new Date(y, m+1, 0).getDate();
+        let cells = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => '<div class="dow">'+d+'</div>').join("");
+        for (let i = 0; i < startOffset; i++) cells += '<div></div>';
+        for (let d = 1; d <= daysInMonth; d++){
+          const iso = isoOf(y, m, d);
+          const dow = new Date(y, m, d).getDay();
+          const weekend = (dow === 0 || dow === 6);
+          const free = isFreeDay(iso);
+          const dis = !free;
+          cells += '<button class="day'+(weekend ? " weekend" : "")+(state.dateISO === iso ? " sel" : "")+'" data-day="'+iso+'" '+(dis ? "disabled" : "")+'>'
+            + d + (free ? '<span class="dot"></span>' : '') + '</button>';
+        }
+        $("#cal-grid").innerHTML = cells;
+      }
+      function renderSlots(){
+        const area = $("#slot-groups"), hint = $("#slot-hint");
+        if (!state.dateISO){ area.innerHTML = ""; hint.hidden = false; return; }
+        hint.hidden = true;
+        const dt = new Date(state.dateISO + "T12:00:00");
+        const label = dt.toLocaleDateString("en-AU", { weekday:"short", day:"numeric", month:"short" });
+        area.innerHTML = '<h2 class="sec" style="margin-top:20px;">Times on '+label+'</h2>'
+          + '<p class="sec-sub">One slot, long enough for all '+cartCount()+' treatment'+(cartCount()===1?"":"s")+' ('+fmtMins(cartMins())+'). Struck-through times are taken.</p>'
+          + slotsFor(state.dateISO).map(g =>
+            '<div class="slot-group">'+g.label+'</div><div class="slots">'
+            + g.times.map(s => '<button class="slot'+(state.slot===s.t ? " sel" : "")+'" data-slot="'+s.t+'" '+(s.taken ? "disabled" : "")+'>'+s.t+'</button>').join("")
+            + '</div>').join("");
+      }
+      function updateStep2Bar(){
+        const ok = state.dateISO && state.slot;
+        $("#step2-next").disabled = !ok;
+        if (ok){
+          const dt = new Date(state.dateISO + "T12:00:00");
+          $("#step2-l1").textContent = dt.toLocaleDateString("en-AU", { weekday:"short", day:"numeric", month:"short" }) + " · " + state.slot;
+          $("#step2-l2").textContent = (state.funnelNurse ? N(state.funnelNurse).full + " · " : "Any nurse · ") + fmtMins(cartMins()) + " · $X";
+        } else {
+          $("#step2-l1").textContent = state.dateISO ? "Now pick a time" : "No time chosen yet";
+          $("#step2-l2").textContent = cartLineText();
+        }
+      }
+
+      /* ================= Funnel: step 3 (review) ================= */
+      function newRef(){ state.lastRef = "LIN-EX-" + (state.refSeq++); return state.lastRef; }
+      function bookingNurse(){ return state.funnelNurse ? N(state.funnelNurse) : NURSES[0]; }
+      function bookingClinic(){
+        if (state.funnelClinic) return C(state.funnelClinic);
+        if (state.funnelNurse) return C(N(state.funnelNurse).clinic);
+        return CLINICS[0];
+      }
+      function renderStep3(){
+        const n = bookingNurse(), c = bookingClinic();
+        const dt = new Date(state.dateISO + "T12:00:00");
+        const dLabel = dt.toLocaleDateString("en-AU", { weekday:"long", day:"numeric", month:"long" });
+        $("#rv-date").textContent = dLabel;
+        $("#rv-time").textContent = state.slot;
+        $("#rv-who").innerHTML = esc(n.full) + " · " + esc(c.name) + "<br/>" + esc(c.suburb) + " · " + fmtMins(cartMins()) + " appointment";
+        $("#rv-ref").textContent = state.lastRef || newRef();
+        $("#rv-nurse-name").textContent = n.name;
+        $("#rv-lines").innerHTML = Object.entries(state.cart).map(([tid,q]) => {
+          const t = T(tid);
+          return '<div class="line-row"><div class="lx"><div class="ln">'+esc(t.name)+(q>1 ? " ×"+q : "")+'</div><div class="lm">'+t.mins+' min each</div></div><div class="lp">$X</div></div>';
+        }).join("");
+        // Payment screen mirrors the same booking
+        $("#pay-nurse").textContent = n.full + " · " + n.suburb;
+        $("#pay-clinic").textContent = c.name + " · " + c.addr;
+        $("#pay-when").textContent = dLabel + " · " + state.slot;
+        $("#pay-ref").textContent = $("#rv-ref").textContent;
+        $("#pay-lines").innerHTML = Object.entries(state.cart).map(([tid,q]) => {
+          const t = T(tid);
+          return '<div class="line-row"><div class="lx"><div class="ln">'+esc(t.name)+'</div><div class="lm">'+t.mins+' min</div></div><div class="addctl">'+addControl(tid)+'</div><div class="lp" style="min-width:34px;text-align:right;">$X</div></div>';
+        }).join("");
+      }
+      function confirmBooking(){
+        const n = bookingNurse(), c = bookingClinic();
+        const dt = new Date(state.dateISO + "T12:00:00");
+        const dLabel = dt.toLocaleDateString("en-AU", { weekday:"short", day:"numeric", month:"short" });
+        const visit = {
+          id: "v" + Date.now(), ref: state.lastRef || newRef(),
+          nurseId: n.id, clinicId: c.id, dateISO: state.dateISO, dateLabel: dLabel, time: state.slot,
+          lines: Object.entries(state.cart).map(([tid,qty]) => ({ tid, qty })),
+          status: "Awaiting nurse confirmation", done: false,
+        };
+        visits.unshift(visit);
+        state.lastBooking = visit;
+        $("#cf-date").textContent = dt.toLocaleDateString("en-AU", { weekday:"long", day:"numeric", month:"long" });
+        $("#cf-time").textContent = state.slot;
+        $("#cf-who").innerHTML = esc(n.full) + " · " + esc(c.name) + "<br/>" + esc(c.suburb);
+        $("#cf-ref").textContent = visit.ref;
+        updateVisitsBadge();
+        show("confirmed");
+        toast("Example booking confirmed — find it in My visits");
+      }
+
+      /* ================= My visits ================= */
+      function updateVisitsBadge(){
+        const n = visits.filter(v => !v.done).length;
+        const b = $("#visits-badge");
+        b.textContent = n; b.style.display = n ? "flex" : "none";
+      }
+      function renderVisits(){
+        $("#vtab-up").classList.toggle("on", state.visitsTab === "upcoming");
+        $("#vtab-done").classList.toggle("on", state.visitsTab === "completed");
+        const list = visits.filter(v => state.visitsTab === "upcoming" ? !v.done : v.done);
+        if (!list.length){
+          $("#visit-list").innerHTML = '<p class="empty-note">Nothing here yet.<br/>Bookings you make in the funnel land on this list.</p>';
+          return;
+        }
+        $("#visit-list").innerHTML = list.map(v => {
+          const n = N(v.nurseId), c = C(v.clinicId);
+          const tNames = v.lines.map(l => T(l.tid).name + (l.qty>1 ? " ×"+l.qty : "")).join(" · ");
+          if (!v.done){
+            return '<div class="visit-card" data-visit="'+v.id+'" role="button" tabindex="0">'
+              + '<div class="v-when">'+esc(v.dateLabel)+' · '+esc(v.time)+'</div>'
+              + '<div class="v-who">'+esc(tNames)+'<br/>'+esc(n.full)+' · '+esc(c.name)+', '+esc(c.suburb)+'</div>'
+              + '<div class="v-foot"><span class="statuschip'+(v.status.startsWith("Awaiting") ? " amber" : "")+'">'+esc(v.status)+'</span>'
+              + '<span class="v-ref">'+v.ref+'</span></div>'
+              + '<div class="v-foot"><button class="mini-btn" data-reschedule="'+v.id+'">Reschedule</button>'
+              + '<button class="mini-btn danger" data-cancel="'+v.id+'">Cancel</button>'
+              + '<button class="mini-btn teal" data-bookagain="'+v.id+'">Book again</button></div></div>';
+          }
+          return '<div class="visit-card" data-visit="'+v.id+'" role="button" tabindex="0">'
+            + '<div class="v-ref" style="margin-bottom:4px;">'+v.ref+'</div>'
+            + '<div class="v-when" style="font-size:18px;">'+esc(v.dateLabel)+' · '+esc(v.time)+'</div>'
+            + '<div class="v-who">'+esc(tNames)+'<br/>'+esc(n.full)+' · '+esc(c.name)+', '+esc(c.suburb)+'</div>'
+            + '<div class="v-foot"><button class="mini-btn teal" data-bookagain="'+v.id+'">Book again</button>'
+            + '<button class="mini-btn" data-rate="'+v.id+'">Rate</button></div></div>'
+            + (v.followup ? '<div class="followup"><div class="fx"><div class="ft">Follow-up due</div><div class="fd">'+esc(v.followup)+' — book your review visit with '+esc(n.name)+'.</div></div><button class="mini-btn teal" data-bookagain="'+v.id+'">Book review</button></div>' : '');
+        }).join("");
+      }
+      function renderVisitDetail(id){
+        const v = visits.find(x => x.id === id); if (!v) return;
+        const n = N(v.nurseId), c = C(v.clinicId);
+        const tNames = v.lines.map(l => T(l.tid).name + (l.qty>1 ? " ×"+l.qty : "")).join(" · ");
+        $("#visit-detail").innerHTML =
+          '<div class="review-hero" style="background:var(--surface);color:var(--ink);">'
+          + '<div class="d" style="color:var(--teal);">'+esc(v.dateLabel)+'</div>'
+          + '<div class="t">'+esc(v.time)+'</div>'
+          + '<div class="w" style="color:var(--ink-2);">'+esc(n.full)+' · '+esc(c.name)+'<br/>'+esc(c.suburb)+'</div>'
+          + '<div class="refrow" style="background:var(--surface-2);"><div><div class="rl" style="color:var(--ink-3);">Booking reference</div><div class="rv">'+v.ref+'</div></div>'
+          + '<span class="statuschip'+(v.status.startsWith("Awaiting") ? " amber" : "")+'" style="margin-left:auto;">'+esc(v.status)+'</span></div></div>'
+          + '<h2 class="sec">Treatments</h2><div class="card" style="padding-top:8px;padding-bottom:8px;">'
+          + v.lines.map(l => '<div class="line-row"><div class="lx"><div class="ln">'+esc(T(l.tid).name)+(l.qty>1 ? " ×"+l.qty : "")+'</div><div class="lm">'+T(l.tid).mins+' min each</div></div><div class="lp">$X</div></div>').join("")
+          + '<div class="total-row"><span>Total (pay at the clinic)</span><span>$X</span></div></div>'
+          + '<h2 class="sec">What happens next</h2><div class="card" style="padding-top:6px;padding-bottom:10px;">'
+          + '<div class="next-step"><div class="ic sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></div><div><div class="nt">Reminders</div><div class="nd">Email 48 hours before, text on the morning. Arrive 10 minutes early with your reference.</div></div></div>'
+          + '<div class="next-step"><div class="ic sand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></div><div><div class="nt">Pay at the clinic</div><div class="nd">Nothing is charged in the app. Your nurse takes payment at the visit.</div></div></div></div>'
+          + (v.done
+            ? '<div style="display:flex;gap:8px;margin-top:20px;"><button class="btn ghost" style="flex:1;" data-bookagain="'+v.id+'">Book again</button><button class="btn" style="flex:1;" data-rate="'+v.id+'">Rate visit</button></div>'
+            : '<p class="body-text" style="font-size:13px;margin-top:16px;">Free changes until 24 hours before your visit — after that the Reschedule button here will say the window has closed, instead of just going grey.</p>'
+              + '<div style="display:flex;gap:8px;"><button class="btn ghost" style="flex:1;" data-reschedule="'+v.id+'">Reschedule</button><button class="btn quiet" style="color:var(--danger);" data-cancel="'+v.id+'">Cancel visit</button></div>'
+              + '<button class="btn block quiet" data-goto="payment">Payment summary</button>');
+      }
+
+      /* ================= Profile ================= */
+      function renderSaved(){
+        const list = NURSES.filter(n => state.saved.has(n.id));
+        $("#saved-list").innerHTML = list.length ? list.map(n =>
+          '<div class="saved-row"><span class="avatar" style="width:44px;height:44px;font-size:14px;background:'+n.color+'">'+n.initials+'</span>'
+          + '<div class="sx"><div class="sn">'+esc(n.full)+'</div><div class="sm">'+esc(n.suburb)+' · next '+NEXT_SLOTS[n.nextIdx].label+' '+NEXT_SLOTS[n.nextIdx].time+'</div></div>'
+          + '<button class="mini-btn" data-nurse-link="'+n.id+'">Profile</button>'
+          + '<button class="mini-btn teal" data-book-nurse="'+n.id+'">Book</button></div>').join("")
+          : '<p class="empty-note">No saved nurses yet.<br/>Tap the heart on a nurse’s card or profile to save her here.</p>';
+      }
+      function setProfileEditing(on){
+        ["pf-name","pf-phone","pf-email","pf-dob"].forEach(id => { $("#"+id).readOnly = !on; });
+        $("#pf-save").hidden = !on;
+        $("#pf-edit-btn").textContent = on ? "Cancel" : "Edit";
+        if (on) $("#pf-name").focus();
+      }
+
+      /* ================= Global click handling ================= */
+      document.addEventListener("click", e => {
+        const heart = e.target.closest("[data-heart]");
+        if (heart){
+          e.stopPropagation();
+          const id = heart.dataset.heart;
+          state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id);
+          heart.classList.toggle("on", state.saved.has(id));
+          renderSaved();
+          toast(state.saved.has(id) ? N(id).full + " saved to your profile" : N(id).full + " removed from saved");
+          return;
+        }
+        const add = e.target.closest("[data-add],[data-inc]");
+        if (add){
+          e.stopPropagation();
+          const tid = add.dataset.add || add.dataset.inc;
+          state.cart[tid] = (state.cart[tid] || 0) + 1;
+          refreshAddControls();
+          return;
+        }
+        const dec = e.target.closest("[data-dec]");
+        if (dec){
+          e.stopPropagation();
+          const tid = dec.dataset.dec;
+          state.cart[tid] = Math.max(0, (state.cart[tid] || 0) - 1);
+          if (!state.cart[tid]) delete state.cart[tid];
+          refreshAddControls();
+          return;
+        }
+        const trow = e.target.closest("[data-trow]");
+        if (trow && !e.target.closest(".addctl")){ renderTreatment(trow.dataset.trow); show("treatment"); return; }
+
+        const nurseCard = e.target.closest("[data-nurse]");
+        if (nurseCard){ renderNurse(nurseCard.dataset.nurse); show("nurse"); return; }
+        const nurseLink = e.target.closest("[data-nurse-link]");
+        if (nurseLink){ renderNurse(nurseLink.dataset.nurseLink); show("nurse"); return; }
+        const clinicBtn = e.target.closest("[data-clinic]");
+        if (clinicBtn){ renderClinic(clinicBtn.dataset.clinic); show("clinic"); return; }
+
+        const cat = e.target.closest("[data-cat]");
+        if (cat){ state.cat = cat.dataset.cat; renderCatChips(); renderNurses(); refreshAddControls(); renderHomeTreatments(); return; }
+
+        const bookHere = e.target.closest("[data-book-here]");
+        if (bookHere){ startFunnel({ nurse: state.nurseId, clinic: bookHere.dataset.bookHere }); toast("Clinic pre-filled — pick your treatments"); return; }
+        const bookNurse = e.target.closest("[data-book-nurse]");
+        if (bookNurse){ startFunnel({ nurse: bookNurse.dataset.bookNurse }); return; }
+        const again = e.target.closest("[data-again-nurse]");
+        if (again){ state.cart = {}; state.cart[again.dataset.againTid] = 1; startFunnel({ nurse: again.dataset.againNurse }); toast("Pre-filled from your last visit — adjust if you like"); return; }
+        const bookAgain = e.target.closest("[data-bookagain]");
+        if (bookAgain){
+          const v = visits.find(x => x.id === bookAgain.dataset.bookagain); if (!v) return;
+          state.cart = {}; v.lines.forEach(l => { state.cart[l.tid] = l.qty; });
+          startFunnel({ nurse: v.nurseId, clinic: v.clinicId });
+          toast("Pre-filled from visit " + v.ref);
+          return;
+        }
+        const resched = e.target.closest("[data-reschedule]");
+        if (resched){
+          const v = visits.find(x => x.id === resched.dataset.reschedule); if (!v) return;
+          state.cart = {}; v.lines.forEach(l => { state.cart[l.tid] = l.qty; });
+          state.dateISO = null; state.slot = null;
+          startFunnel({ nurse: v.nurseId, clinic: v.clinicId, toStep2: true });
+          toast("Pick a new time — your treatments are carried over");
+          return;
+        }
+        const cancel = e.target.closest("[data-cancel]");
+        if (cancel){
+          const v = visits.find(x => x.id === cancel.dataset.cancel); if (!v) return;
+          if (cancel.dataset.armed){
+            visits = visits.filter(x => x.id !== v.id);
+            updateVisitsBadge(); renderVisits();
+            if (state.screen === "visit") show("visits", false);
+            toast("Visit " + v.ref + " cancelled (example)");
+          } else {
+            cancel.dataset.armed = "1"; cancel.textContent = "Tap again to confirm";
+            setTimeout(() => { if (cancel.isConnected){ delete cancel.dataset.armed; cancel.textContent = "Cancel"; } }, 3000);
+          }
+          return;
+        }
+        const rate = e.target.closest("[data-rate]");
+        if (rate){
+          const v = visits.find(x => x.id === rate.dataset.rate); if (!v) return;
+          state.rateVisit = v.id; state.rateStars = 0; renderRateStars();
+          $("#rate-sub").textContent = T(v.lines[0].tid).name + " with " + N(v.nurseId).full + " · " + v.dateLabel;
+          openSheet("rate-sheet");
+          return;
+        }
+        const visitCard = e.target.closest("[data-visit]");
+        if (visitCard && !e.target.closest("button")){ renderVisitDetail(visitCard.dataset.visit); show("visit"); return; }
+
+        const pickN = e.target.closest("[data-pick-nurse]");
+        if (pickN){ state.funnelNurse = pickN.dataset.pickNurse; state.pickerNurseOpen = false; state.funnelClinic = null; renderStep2(); return; }
+        const pickC = e.target.closest("[data-pick-clinic]");
+        if (pickC){ state.funnelClinic = pickC.dataset.pickClinic; state.pickerClinicOpen = false; renderStep2(); return; }
+        const change = e.target.closest("[data-change]");
+        if (change){
+          if (change.dataset.change === "nurse") state.pickerNurseOpen = true;
+          if (change.dataset.change === "clinic") state.pickerClinicOpen = true;
+          renderStep2(); return;
+        }
+        const clear = e.target.closest("[data-clear]");
+        if (clear){
+          if (clear.dataset.clear === "nurse") state.funnelNurse = null;
+          if (clear.dataset.clear === "clinic") state.funnelClinic = null;
+          renderStep1(); refreshAddControls(); return;
+        }
+        const day = e.target.closest("[data-day]");
+        if (day && !day.disabled){ state.dateISO = day.dataset.day; state.slot = null; renderCalendar(); renderSlots(); updateStep2Bar(); return; }
+        const slot = e.target.closest("[data-slot]");
+        if (slot && !slot.disabled){ state.slot = slot.dataset.slot; renderSlots(); updateStep2Bar(); return; }
+
+        const goto = e.target.closest("[data-goto]");
+        if (goto){
+          const dest = goto.dataset.goto;
+          if (TAB_OF[dest]) goTab(dest); else show(dest);
+          if (dest === "visits") renderVisits();
+          return;
+        }
+        const back = e.target.closest("[data-back]");
+        if (back){ goBack(); return; }
+        const tabBtn = e.target.closest("#tabbar button");
+        if (tabBtn){ goTab(tabBtn.dataset.tab); if (tabBtn.dataset.tab === "visits") renderVisits(); return; }
+        const exitF = e.target.closest("[data-exit-funnel]");
+        if (exitF){ show("discover", false); state.stack = []; toast("Draft kept — your cart is still here when you come back"); return; }
+        const scrollto = e.target.closest("[data-scrollto]");
+        if (scrollto){
+          const el = document.getElementById(scrollto.dataset.scrollto);
+          if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+          return;
+        }
+        const seeall = e.target.closest("[data-seeall]");
+        if (seeall){ state.query = ""; $("#home-search").value = ""; state.cat = "All"; renderCatChips(); renderNurses(); toast("Showing all example nurses"); return; }
+        const social = e.target.closest("[data-social]");
+        if (social){ toast(social.dataset.social + " sign-in arrives with the accounts update — email works in this prototype"); return; }
+        const flow = e.target.closest("[data-flow]");
+        if (flow){ runFlow(flow.dataset.flow); return; }
+      });
+
+      function renderRateStars(){
+        $("#rate-stars").innerHTML = [1,2,3,4,5].map(i =>
+          '<button data-star="'+i+'" class="'+(i <= state.rateStars ? "lit" : "")+'" aria-label="'+i+' stars">'
+          + '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9Z"/></svg></button>').join("");
+        $("#rate-submit").disabled = !state.rateStars;
+      }
+      $("#rate-stars").addEventListener("click", e => {
+        const b = e.target.closest("[data-star]"); if (!b) return;
+        state.rateStars = Number(b.dataset.star); renderRateStars();
+      });
+
+      function runFlow(name){
+        if (name === "guest"){ setMemberView(false); goTab("discover"); }
+        if (name === "member"){ setMemberView(true); goTab("discover"); toast("Signed-in view — next visit hero and Book again are live"); }
+        if (name === "nurse"){ renderNurse("n1"); show("nurse", false); state.stack = []; }
+        if (name === "funnel"){ state.cart = { t1:1 }; state.funnelNurse = null; state.funnelClinic = null; startFunnel({}); state.stack = []; show("step1", false); }
+        if (name === "visits"){ state.visitsTab = "upcoming"; renderVisits(); goTab("visits"); }
+        if (name === "profile"){ renderSaved(); goTab("profile"); }
+      }
+
+      /* ================= Wiring ================= */
+      $("#seg-guest").addEventListener("click", () => setMemberView(false));
+      $("#seg-member").addEventListener("click", () => setMemberView(true));
+      $("#home-search").addEventListener("input", e => { state.query = e.target.value; renderNurses(); renderHomeTreatments(); refreshAddControls(); });
+      $("#chip-next").addEventListener("click", e => { state.sortNext = !state.sortNext; e.currentTarget.classList.toggle("on", state.sortNext); renderNurses(); });
+      $("#chip-near").addEventListener("click", e => { state.sortNear = !state.sortNear; e.currentTarget.classList.toggle("on", state.sortNear); renderNurses(); });
+
+      $("#nurse-book").addEventListener("click", () => startFunnel({ nurse: state.nurseId }));
+      $("#nurse-heart").addEventListener("click", () => {
+        const id = state.nurseId; if (!id) return;
+        state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id);
+        $("#nurse-heart").classList.toggle("on", state.saved.has(id));
+        renderSaved(); renderNurses();
+        toast(state.saved.has(id) ? "Saved — find her under Profile" : "Removed from saved nurses");
+      });
+      $("#treatment-book").addEventListener("click", () => {
+        const tid = state.treatmentId;
+        if (!state.cart[tid]) state.cart[tid] = 1;
+        state.dateISO = null; state.slot = null;
+        startFunnel({ toStep2: true });
+        toast("Straight to time — pick a nurse inside this step if you haven't");
+      });
+      $("#clinic-book").addEventListener("click", () => startFunnel({ clinic: state.clinicId }));
+
+      $("#cart-review").addEventListener("click", () => { renderSheetLines(); openSheet("cart-sheet"); });
+      $("#sheet-close").addEventListener("click", closeSheets);
+      $("#scrim").addEventListener("click", closeSheets);
+      $("#sheet-go-time").addEventListener("click", () => { closeSheets(); renderStep2(); show("step2"); });
+
+      $("#cal-prev").addEventListener("click", () => { const c = state.calCursor; c.m--; if (c.m < 0){ c.m = 11; c.y--; } renderCalendar(); });
+      $("#cal-next").addEventListener("click", () => { const c = state.calCursor; c.m++; if (c.m > 11){ c.m = 0; c.y++; } renderCalendar(); });
+      $("#next-chip").addEventListener("click", () => {
+        const nx = nextAvailable();
+        state.dateISO = nx.iso; state.slot = nx.time;
+        const dt = new Date(nx.iso + "T12:00:00");
+        state.calCursor = { y: dt.getFullYear(), m: dt.getMonth() };
+        renderCalendar(); renderSlots(); updateStep2Bar();
+        toast("Next available taken — " + nx.label + " · " + nx.time);
+      });
+      $("#step2-next").addEventListener("click", () => { state.lastRef = null; renderStep3(); show("step3"); });
+      $("#confirm-btn").addEventListener("click", confirmBooking);
+
+      $("#vtab-up").addEventListener("click", () => { state.visitsTab = "upcoming"; renderVisits(); });
+      $("#vtab-done").addEventListener("click", () => { state.visitsTab = "completed"; renderVisits(); });
+
+      $("#pf-edit-btn").addEventListener("click", () => {
+        const editing = $("#pf-save").hidden;
+        setProfileEditing(editing);
+      });
+      $("#pf-save").addEventListener("click", () => {
+        $("#pf-display-name").textContent = $("#pf-name").value || "Alex Example";
+        setProfileEditing(false);
+        toast("Details updated on this screen (prototype — nothing stored)");
+      });
+      $("#signout-btn").addEventListener("click", () => { setMemberView(false); show("auth"); toast("Signed out — the prototype is back in guest view"); });
+
+      $("#atab-in").addEventListener("click", () => setAuthTab(false));
+      $("#atab-up").addEventListener("click", () => setAuthTab(true));
+      function setAuthTab(up){
+        $("#atab-in").classList.toggle("on", !up);
+        $("#atab-up").classList.toggle("on", up);
+        $("#auth-up-fields").hidden = !up;
+        $("#auth-submit").textContent = up ? "Create account" : "Sign in";
+      }
+      $("#auth-submit").addEventListener("click", () => {
+        setMemberView(true);
+        goTab("discover");
+        toast("Signed in (example) — Discover now shows your next visit and Book again");
+      });
+      $("#forgot-btn").addEventListener("click", () => { $("#forgot-note").hidden = false; });
+
+      $("#rate-close").addEventListener("click", closeSheets);
+      $("#rate-submit").addEventListener("click", () => { closeSheets(); toast("Thanks — " + state.rateStars + " stars noted (example only, nothing saved)"); });
+
+      /* Keyboard access for card-style buttons */
+      document.addEventListener("keydown", e => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const card = e.target.closest && e.target.closest("[data-nurse],[data-visit]");
+        if (card && e.target === card){ e.preventDefault(); card.click(); }
+      });
+
+      /* ================= Init ================= */
+      renderCatChips();
+      renderNurses();
+      renderHomeTreatments();
+      renderClinics();
+      renderAgain();
+      renderVisits();
+      renderSaved();
+      updateVisitsBadge();
+      updateCartBar();
+    </script>
+  </body>
+</html>
