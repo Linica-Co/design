@@ -49,7 +49,7 @@ Open questions:
 | --- | --- | --- | --- |
 | Spacing scale | 4px increments, 8px base | Historical README foundation rule | Commit `f1e3b92` |
 | `radius.card` | `28px` | Approved website design — cards | Website design (`--radius: 28px`). Resolves the earlier TODO. |
-| `radius.button` | `14px` | Approved website design — `.btn` | Website design (`.btn` border-radius 14px, padding 12px 22px). Resolves the earlier TODO; the slot-chip observation was not the button token. |
+| `radius.button` | `12px` | Approved website design — `.btn` | Website design (base `.btn` border-radius 12px, padding 12px 22px; hero CTAs `.hero-ctas .btn` are 14px). Resolves the earlier TODO; the slot-chip observation was not the button token. Corrected Dec 2026 (design #12) — PR #11 had written 14px from the hero-CTA rule. |
 | `elevation.card` | Soft shadow `0 24px 60px -24px rgba(7, 51, 43, .25)` | Approved website design — cards | Website design. Supersedes the mockup finding of `0` (hairline border, no drop shadow); the hairline border remains alongside the shadow. |
 | Type `body` | Figtree, 17px | Approved website design | Website design |
 | Type `headline` (hero) | Figtree, `clamp(2.6rem, 6.2vw, 4.6rem)` | Approved website design — `.hero h1` | Website design |
