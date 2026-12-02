@@ -31,9 +31,9 @@ The style is the approved Linica website design (`linica-website` artifact, buil
 | `accent` (sky blue) | `TODO` | Still open — confirm the exact hex in the Adobe XD specs. Do not invent it. |
 | warning ink | `TODO` | Still open — confirm the exact mustard/gold hex in the Adobe XD specs. |
 
-Type: **Figtree** (400/500/600/700/800) for body and headings; **IBM Plex Mono** (500/600) for mono accents (labels, numbers, codes). Body 17px. Hero headline `clamp(2.6rem, 6.2vw, 4.6rem)`. Section headings `clamp(2rem, 4.4vw, 3.1rem)`. Buttons Figtree 700, 1rem, padding 12px 22px, radius 14px.
+Type: **Figtree** (400/500/600/700/800) for body and headings; **IBM Plex Mono** (500/600) for mono accents (labels, numbers, codes). Body 17px. Hero headline `clamp(2.6rem, 6.2vw, 4.6rem)`. Section headings `clamp(2rem, 4.4vw, 3.1rem)`. Buttons Figtree 700, 1rem, padding 12px 22px, radius 12px (hero CTAs 14px).
 
-Shape: cards **28px** radius with a soft shadow `0 24px 60px -24px rgba(7, 51, 43, .25)`. Buttons 14px radius. Spacing 4px increments, 8px base.
+Shape: cards **28px** radius with a soft shadow `0 24px 60px -24px rgba(7, 51, 43, .25)`. Buttons 12px radius (hero CTAs 14px). Spacing 4px increments, 8px base.
 
 Dark mode: the website design defines a dark palette (prefers-color-scheme). Surfaces adopt it only where they already support dark mode; do not build dark mode as part of a restyle.
 
