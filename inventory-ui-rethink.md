@@ -154,7 +154,7 @@ unallocated means remaining" because the word means the opposite of what a
 nurse expects — allocated sounds like reserved. Percentages of what, for
 what decision? A nurse needs counts: how many vials on hand, how many expire
 this week, how many are below threshold. The donut is decoration carried
-over from the mockup (`design/inventory-app/overview.png`); the design-parity
+over from the mockup (`design/decommissioned/inventory-app/overview.png`); the design-parity
 audit itself records that the allocation meaning was never resolved with the
 design owner.
 

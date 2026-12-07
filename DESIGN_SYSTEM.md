@@ -1,5 +1,7 @@
 # Linica design system
 
+Canonical UI: the three rethink specs at the repo root (`admin-ui-rethink.md`, `booking-ui-rethink.md`, `inventory-ui-rethink.md`) and the clickable exports in `spaces/` are the canonical UI — build from them. `decommissioned/` holds the pre-rethink screens, prototype and website as an archive; do not use it as a design source.
+
 Decision (Dee, 2 Dec 2026): one shared style across every Linica surface — the main website, the admin app, the booking app, the inventory app, and the cosmetic workflow when it is built.
 
 The style is the approved Linica website design (`linica-website` artifact, built 1 Dec 2026, Dee: "I like the website"). The design file is the source of truth for the brand tokens. Foundation tokens live in [`tokens.json`](tokens.json); [`TOKENS.md`](TOKENS.md) maps each token to the screen or design rule that proves it.
@@ -60,5 +62,5 @@ Parent tracking issue: linica #32.
 ## Sources
 
 - The approved website design: `linica-website` artifact (exported design file held in the workspace as `Linica_Website.html`).
-- The old PNG mockups in `booking-app/` and `inventory-app/` remain the source for the functional tokens (error, success, warning surface) and for anything the website design does not define.
-- The HTML prototype viewer in `prototype/index.html` uses rose `#BD7779` and canvas `#F7F5F2` for the viewer chrome only. Do not implement them as product tokens.
+- The old PNG mockups in `decommissioned/booking-app/` and `decommissioned/inventory-app/` remain the source for the functional tokens (error, success, warning surface) and for anything the website design does not define.
+- The HTML prototype viewer in `decommissioned/prototype/index.html` uses rose `#BD7779` and canvas `#F7F5F2` for the viewer chrome only. Do not implement them as product tokens.

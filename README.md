@@ -1,48 +1,93 @@
 # Linica Design System
 
-## Clickable prototype
+## Canonical UI — read this first
 
-[Open the booking and inventory prototype](prototype/index.html). It includes 19 booking screens and 9 inventory screens, product switching, screen search, keyboard navigation, flow progress and enlarged image viewing.
+The canonical UI is the three rethink specs at the repo root, plus the
+clickable exports in [`spaces/`](spaces/):
 
-### Download and present offline
+- [`admin-ui-rethink.md`](admin-ui-rethink.md) — admin app (ng-linica-admin)
+- [`booking-ui-rethink.md`](booking-ui-rethink.md) — booking app (fe-fltr-linica)
+- [`inventory-ui-rethink.md`](inventory-ui-rethink.md) — inventory app (fe-fltr-inventory)
 
-[Download the repository ZIP](https://github.com/Linica-Co/design/archive/refs/heads/main.zip). Extract it, then open `prototype/index.html` in a browser. Keep the extracted `booking-app/` and `inventory-app/` folders alongside the `prototype/` folder so the screen images load. The prototype can also be opened from a local server:
+These are the ONLY UI design source agents should build from. They are full
+rethinks of all three apps — layout, navigation and information architecture
+reconsidered from scratch, not a recolour — written from an audit of the live
+code on `main`, grounded in the design system
+([`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), [`tokens.json`](tokens.json)) and
+competitor research.
+
+[`decommissioned/`](decommissioned/) is the archive of the pre-rethink
+screens, prototype and website. Do NOT use it as a design source. If you are
+an agent working on a Linica UI, build from the rethink specs above; if a
+screen in `decommissioned/` disagrees with a rethink spec, the rethink spec
+wins.
+
+## The rethink specs (2 December 2026)
+
+Each `.md` file is the design spec. The specs carry open decisions for Dee
+at the end of each file; the build stories are the GitHub issues filed from
+them (ng-linica-admin #97–#103, fe-fltr-linica #100–#106,
+fe-fltr-inventory #44–#48, plus dummy-data stories ms-linica-api #135,
+fe-fltr-linica #107, ng-linica-admin #104).
+
+`spaces/` holds static HTML exports of the three clickable Muse Spaces
+built from these specs (slugs `admin-ui-rethink`, `booking-ui-rethink`,
+`inventory-ui-rethink`). The Spaces themselves live in Muse as web
+artifacts and are not publicly shared; the exports are snapshots of the
+Spaces as built on 2 December 2026. They are self-contained pages — open
+one in a browser to click through the rethink. If a Space is edited later,
+re-export it and replace the snapshot here.
+
+## Design tokens
+
+Foundation tokens for colour, spacing, radius, elevation and type live in
+[`tokens.json`](tokens.json). [`TOKENS.md`](TOKENS.md) maps each token to
+the screen that proves it and records where the current Flutter themes are
+not canonical. Open questions are marked `TODO` rather than filled with
+guessed values. The cross-surface design system — the decision, the token
+summary, what a restyle is and is not, and per-surface status — is in
+[`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md). Core components and states are in
+[`components.md`](components.md). Route specs are in [`routes.md`](routes.md).
+The accessibility checklist is in [`accessibility.md`](accessibility.md).
+[`Linica Process User Flow.pdf`](Linica%20Process%20User%20Flow.pdf)
+describes the overall process journey.
+
+## Decommissioned (archive — not a design source)
+
+- [`decommissioned/booking-app/`](decommissioned/booking-app/) — the old
+  customer booking screens (19 PNGs).
+- [`decommissioned/inventory-app/`](decommissioned/inventory-app/) — the
+  old inventory management screens (9 PNGs).
+- [`decommissioned/website/`](decommissioned/website/) — the approved
+  main-website design (`Linica_Website.html`, uploaded by Dee 2 December
+  2026) and its five photographs. This is the design the live site was
+  rebuilt to match (ng-linica-admin #89).
+- [`decommissioned/prototype/`](decommissioned/prototype/) — the old
+  clickable prototype. It includes the 19 booking screens and 9 inventory
+  screens, product switching, screen search, keyboard navigation, flow
+  progress and enlarged image viewing.
+
+### Opening the archived prototype
+
+[Download the repository ZIP](https://github.com/Linica-Co/design/archive/refs/heads/main.zip).
+Extract it, then open `decommissioned/prototype/index.html` in a browser.
+Keep the extracted `decommissioned/booking-app/` and
+`decommissioned/inventory-app/` folders alongside the
+`decommissioned/prototype/` folder so the screen images load. The prototype
+can also be opened from a local server:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/prototype/`.
+Then visit `http://localhost:8000/decommissioned/prototype/`.
 
-The repository is private, so downloading the ZIP requires repository access. GitHub Pages sharing is likewise subject to this repository's visibility and organization settings; the design screens should not be made publicly accessible without approval.
+The repository is private, so downloading the ZIP requires repository
+access. GitHub Pages sharing is likewise subject to this repository's
+visibility and organization settings; the design screens should not be made
+publicly accessible without approval.
 
-## Design tokens
-
-Foundation tokens for colour, spacing, radius, elevation and type live in [`tokens.json`](tokens.json). [`TOKENS.md`](TOKENS.md) maps each token to the screen that proves it and records where the current Flutter themes are not canonical. Open questions are marked `TODO` rather than filled with guessed values. The cross-surface design system — the decision, the token summary, what a restyle is and is not, and per-surface status — is in [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md). Core components and states are in [`components.md`](components.md). Route specs are in [`routes.md`](routes.md). The accessibility checklist is in [`accessibility.md`](accessibility.md).
-
-## Design assets
-
-- [`booking-app/`](booking-app/) contains the customer booking screens.
-- [`inventory-app/`](inventory-app/) contains the inventory management screens.
-- [`Linica Process User Flow.pdf`](Linica%20Process%20User%20Flow.pdf) describes the overall process journey.
-
-## Hosted Adobe XD prototypes
+The old hosted Adobe XD prototypes are reference only, not a design source:
 
 - [Linica Booking App](https://xd.adobe.com/view/4e6c66a5-7d83-449f-84a2-e2997acd2607-1b3f/)
 - [Linica Inventory App](https://xd.adobe.com/view/f8860247-986a-4ade-b765-bd8913df201d-add5/)
-
-## Website design and UI rethinks (backed up 2 December 2026)
-
-- [`website/`](website/) — the approved main-website design
-  (`Linica_Website.html`, uploaded by Dee 2 December 2026) and its five
-  photographs. This is the design the live site was rebuilt to match
-  (ng-linica-admin #89).
-- [`rethinks/`](rethinks/) — the three UI rethink specs from 2 December 2026
-  (`admin-ui-rethink.md`, `booking-ui-rethink.md`,
-  `inventory-ui-rethink.md`), plus static HTML exports of the three
-  clickable Muse Spaces built from them (`rethinks/spaces/`, slugs
-  `admin-ui-rethink`, `booking-ui-rethink`, `inventory-ui-rethink`). The
-  Spaces are the interactive presentations; the `.md` files are the specs.
-  The Spaces live in Muse and are not publicly shared.
-- The design system reference — [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md),
-  [`tokens.json`](tokens.json), [`TOKENS.md`](TOKENS.md) — is unchanged.

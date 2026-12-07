@@ -4,11 +4,11 @@ This document maps the roles in [`tokens.json`](tokens.json) to the screens that
 
 **Design-system update, Dec 2026 (Dee, 2 Dec 2026; parent linica #32):** the brand tokens now come from the approved website design (`linica-website` artifact), not from the PNG mockups. Where a mockup measurement disagrees with the website design on a brand token, the website design wins and the supersession is recorded on that entry. The mockups remain the source for the functional tokens (error, success, warning surface) and for anything the website design does not define. The cross-surface guide — the decision, the token summary, what a restyle is and is not, per-surface status — is in [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md).
 
-Export scale: every PNG in `booking-app/` and `inventory-app/` is 188px wide. The Adobe XD artboards are 375px wide (scale 375/188 ≈ 1.9947). Values below are either exact samples from those PNGs, the 4/8 spacing rule from the historical README, values from the approved website design, or an explicit `TODO`.
+Export scale: every PNG in `decommissioned/booking-app/` and `decommissioned/inventory-app/` is 188px wide. The Adobe XD artboards are 375px wide (scale 375/188 ≈ 1.9947). Values below are either exact samples from those PNGs, the 4/8 spacing rule from the historical README, values from the approved website design, or an explicit `TODO`.
 
 The historical README (commit `f1e3b92`, the text issues #1–#3 refer to) recommended a soft rose/coral primary, teal or graphite accents, off-white surfaces, charcoal text, and an 8px spacing base. The current README dropped that section when the clickable prototype was added on 18 November 2026. Where the mockups and that written direction disagree, the mockups win and the disagreement is called out. Rose/coral is **not** published as a token: it does not appear in the product PNGs. (The `rose` pastel `#f9ecec` in the design system is a section fill from the website design, not the historical rose/coral primary.)
 
-The HTML prototype viewer in `prototype/index.html` uses rose `#BD7779` and canvas `#F7F5F2`. Those colours style the viewer chrome only. Do not implement them as product tokens.
+The HTML prototype viewer in `decommissioned/prototype/index.html` uses rose `#BD7779` and canvas `#F7F5F2`. Those colours style the viewer chrome only. Do not implement them as product tokens.
 
 ## Colour
 
@@ -28,15 +28,15 @@ The HTML prototype viewer in `prototype/index.html` uses rose `#BD7779` and canv
 | `sand` | `#faf0e3` | Approved website design — pastel section fill | Website design |
 | `rose` | `#f9ecec` | Approved website design — pastel section fill | Website design |
 | `chip` | `#eef4f1` | Approved website design — chip / ghost-button fill | Website design |
-| `accent` | `TODO` — sky blue, antialiased only | Clinic/location labels (“KPA - HQ @ Parkdale”) | [`booking-app/select-nurse.png`](booking-app/select-nurse.png), [`booking-app/review-pay.png`](booking-app/review-pay.png), [`booking-app/treatments.png`](booking-app/treatments.png) |
-| `surface` | `#FFFFFF` | Page fill on interior booking and inventory screens | [`booking-app/treatments.png`](booking-app/treatments.png), [`booking-app/review-pay.png`](booking-app/review-pay.png), [`inventory-app/overview.png`](inventory-app/overview.png) |
-| `error` | `#E33C3C` | Temperature warning icon and out-of-range bar | [`inventory-app/reports.png`](inventory-app/reports.png), [`inventory-app/report-outside-temps.png`](inventory-app/report-outside-temps.png) |
-| `error` | `#E33C3C` (Cancel samples `#E33F3F`) | Cancel control on an upcoming appointment | [`booking-app/current-services-name-4.png`](booking-app/current-services-name-4.png) |
-| `success` | `#00CC99` | “5% increase in usage this week” and in-range temperature | [`inventory-app/reports.png`](inventory-app/reports.png) |
-| `warning` (ink) | `TODO` — mustard/gold, antialiased only | “LOW UN-ALLOCATED STOCK” chip label and icon | [`inventory-app/overview-low-un-allocated-stock.png`](inventory-app/overview-low-un-allocated-stock.png) |
-| `warningSurface` | `#EFECD9` | Fill of that low-stock chip | [`inventory-app/overview-low-un-allocated-stock.png`](inventory-app/overview-low-un-allocated-stock.png) |
+| `accent` | `TODO` — sky blue, antialiased only | Clinic/location labels (“KPA - HQ @ Parkdale”) | [`decommissioned/booking-app/select-nurse.png`](decommissioned/booking-app/select-nurse.png), [`decommissioned/booking-app/review-pay.png`](decommissioned/booking-app/review-pay.png), [`decommissioned/booking-app/treatments.png`](decommissioned/booking-app/treatments.png) |
+| `surface` | `#FFFFFF` | Page fill on interior booking and inventory screens | [`decommissioned/booking-app/treatments.png`](decommissioned/booking-app/treatments.png), [`decommissioned/booking-app/review-pay.png`](decommissioned/booking-app/review-pay.png), [`decommissioned/inventory-app/overview.png`](decommissioned/inventory-app/overview.png) |
+| `error` | `#E33C3C` | Temperature warning icon and out-of-range bar | [`decommissioned/inventory-app/reports.png`](decommissioned/inventory-app/reports.png), [`decommissioned/inventory-app/report-outside-temps.png`](decommissioned/inventory-app/report-outside-temps.png) |
+| `error` | `#E33C3C` (Cancel samples `#E33F3F`) | Cancel control on an upcoming appointment | [`decommissioned/booking-app/current-services-name-4.png`](decommissioned/booking-app/current-services-name-4.png) |
+| `success` | `#00CC99` | “5% increase in usage this week” and in-range temperature | [`decommissioned/inventory-app/reports.png`](decommissioned/inventory-app/reports.png) |
+| `warning` (ink) | `TODO` — mustard/gold, antialiased only | “LOW UN-ALLOCATED STOCK” chip label and icon | [`decommissioned/inventory-app/overview-low-un-allocated-stock.png`](decommissioned/inventory-app/overview-low-un-allocated-stock.png) |
+| `warningSurface` | `#EFECD9` | Fill of that low-stock chip | [`decommissioned/inventory-app/overview-low-un-allocated-stock.png`](decommissioned/inventory-app/overview-low-un-allocated-stock.png) |
 
-Supporting fills, not substitutes for the required roles: `errorSurface` `#FAD8D8` on [`inventory-app/report-outside-temps.png`](inventory-app/report-outside-temps.png); `successSurface` `#CCF5EB` on [`inventory-app/reports.png`](inventory-app/reports.png); `surfaceSubtle` `#FAFAFA` on treatment cards in [`booking-app/treatments.png`](booking-app/treatments.png).
+Supporting fills, not substitutes for the required roles: `errorSurface` `#FAD8D8` on [`decommissioned/inventory-app/report-outside-temps.png`](decommissioned/inventory-app/report-outside-temps.png); `successSurface` `#CCF5EB` on [`decommissioned/inventory-app/reports.png`](decommissioned/inventory-app/reports.png); `surfaceSubtle` `#FAFAFA` on treatment cards in [`decommissioned/booking-app/treatments.png`](decommissioned/booking-app/treatments.png).
 
 Open questions:
 
