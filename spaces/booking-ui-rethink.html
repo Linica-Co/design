@@ -384,7 +384,22 @@
       .rate-stars button svg{ width:36px; height:36px; }
       .rate-stars button.lit{ color:#d9a441; }
       @media (prefers-reduced-motion: reduce){ .sheet,.toast{ transition:none; } }
-    </style>
+          /* design #15 (D3): dark button / badge text fix. White text on the dark
+         teal fill is 2.93:1 and fails AA, so in dark mode every teal-fill
+         control uses dark ink #12211d text (5.69:1). Scoped to dark mode only
+         and placed after the component rules so it wins the cascade; light
+         mode is unchanged. Covers the four patterns named in the plan
+         (.btn, .chip.on, .tabbar .badge, .mini-btn.teal) plus the other
+         teal-fill controls with the identical failure (.steps .step.on and
+         its .n, .steps .step.done .n, .addbtn, .next-chip, .day.sel,
+         .slot.sel, .auth-logo). Teal-deep fills (.hero, .review-hero) are
+         untouched — white on teal-deep is 7.93:1 and passes. */
+      @media (prefers-color-scheme: dark){
+        .btn, .chip.on, .tabbar .badge, .mini-btn.teal,
+        .steps .step.on, .steps .step.on .n, .steps .step.done .n,
+        .addbtn, .next-chip, .day.sel, .slot.sel, .auth-logo{ color:#12211d; }
+      }
+</style>
   </head>
   <body>
     <div class="stage">
