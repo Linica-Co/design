@@ -14,6 +14,7 @@ The style is the approved Linica website design (`linica-website` artifact, buil
 | `tealBright` | `#0e8a74` | Hover / bright teal. |
 | `tealDeep` | `#07332b` | Dark panels, deep backgrounds. |
 | `tealDeep2` | `#0a453a` | Deep variant. |
+| `tealInk` | `#093f34` | Text on teal-deep. |
 | `bg` | `#ffffff` | Page background. |
 | `bgSoft` | `#f4f8f6` | Soft section background. |
 | `ink` | `#12211d` | Body text. Supersedes the mockup-measured `#000000`. |
@@ -69,6 +70,7 @@ Full dark values:
 | `tealBright` | `#0e8a74` | `#2ea98d` | Collapses with `primary` in dark (D5). |
 | `tealDeep` | `#07332b` | `#0d5c4b` | Hero / deep panels. |
 | `tealDeep2` | `#0a453a` | `#0d5c4b` | Collapses with `tealDeep` in dark (D5). |
+| `tealInk` | `#093f34` | `#d9f2e8` | Text on teal-deep (6.72:1). |
 | `error` | `#E33C3C` | `#f0938c` | Error text / icons. Do not use light `#E33C3C` as dark text (4.39:1, fails AA). |
 | `errorSurface` | `#FAD8D8` | `#3c2721` | Dark red tint behind danger text (6.15:1). |
 | `success` | `#00CC99` | `#00CC99` | Unchanged; passes as dark text / icon (8.91:1). |

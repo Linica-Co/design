@@ -390,14 +390,18 @@
          and placed after the component rules so it wins the cascade; light
          mode is unchanged. Covers the four patterns named in the plan
          (.btn, .chip.on, .tabbar .badge, .mini-btn.teal) plus the other
-         teal-fill controls with the identical failure (.steps .step.on and
-         its .n, .steps .step.done .n, .addbtn, .next-chip, .day.sel,
-         .slot.sel, .auth-logo). Teal-deep fills (.hero, .review-hero) are
+         teal-fill controls with the identical failure (.steps .step.on,
+         .steps .step.done .n, .addbtn, .next-chip, .day.sel, .slot.sel,
+         .auth-logo, .avatar). The step-number circle keeps a tinted disc:
+         dark ink on its translucent-white disc is 3.99:1 and still fails,
+         so it uses a teal-deep disc with teal-ink text (6.72:1).
+         Teal-deep fills (.hero, .review-hero) are
          untouched — white on teal-deep is 7.93:1 and passes. */
       @media (prefers-color-scheme: dark){
         .btn, .chip.on, .tabbar .badge, .mini-btn.teal,
-        .steps .step.on, .steps .step.on .n, .steps .step.done .n,
-        .addbtn, .next-chip, .day.sel, .slot.sel, .auth-logo{ color:#12211d; }
+        .steps .step.on, .steps .step.done .n,
+        .addbtn, .next-chip, .day.sel, .slot.sel, .auth-logo, .avatar{ color:#12211d; }
+        .steps .step.on .n{ background:var(--teal-deep); color:var(--teal-ink); }
       }
 </style>
   </head>
