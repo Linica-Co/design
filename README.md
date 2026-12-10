@@ -22,6 +22,43 @@ an agent working on a Linica UI, build from the rethink specs above; if a
 screen in `decommissioned/` disagrees with a rethink spec, the rethink spec
 wins.
 
+## App shape and delivery (decided 10 December 2026)
+
+How each app is delivered. This is a delivery decision only — it does not
+change the UI: the rethink specs above remain the only UI design source.
+
+- **linica.org** is the entry point for the offering. Nurse, clinic and
+  admin log in to the admin app from there.
+- **Admin app** (ng-linica-admin) is a plain website, not a mobile app.
+  Its PWA was removed (ng PR #197, for ng #78, merged 10 December 2026).
+- **Booking app** (fe-fltr-linica) is mobile only, delivered as a PWA.
+  No app store.
+- **Inventory app** (fe-fltr-inventory) is a cut-down mobile PWA — log
+  temperature, log quantity used, dashboard summary — plus the full parent
+  website for nurse/clinic full functionality.
+
+PWA was chosen as the mobile delivery route specifically to avoid paying
+iOS/Android store fees. No store builds or Apple/Play artefacts are needed
+for distribution.
+
+Booking and inventory PWAs have real service workers (offline shell +
+install support, merged fe PR #191 and fe-inv PR #74). Kill-switch workers
+are not acceptable for them.
+
+Install: the linica.org storefront offers booking + inventory PWA install
+entry points with plain Apple/Android icons and "Install" wording (not App
+Store / Google Play badges); Android triggers the browser install prompt,
+iPhone needs Share -> Add to Home Screen guidance. In-app install buttons
+(dismissible banner; Android/Chrome uses the captured `beforeinstallprompt`;
+iOS Safari opens Share -> Add to Home Screen guidance) complete the install
+flow (fe PR #199, fe-inv PR #80). Cross-origin limit: a button on
+linica.org cannot fire `beforeinstallprompt` for booking.linica.org or
+inventory.linica.org.
+
+Open decision: whether the inventory mobile temperature/quantity logging
+needs an offline queue that syncs later, for poor signal around fridges.
+Shell + install first; the queue is a follow-on.
+
 ## The rethink specs (2 December 2026)
 
 Each `.md` file is the design spec. The specs carry open decisions for Dee
