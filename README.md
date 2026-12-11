@@ -34,8 +34,9 @@ change the UI: the rethink specs above remain the only UI design source.
 - **Booking app** (fe-fltr-linica) is mobile only, delivered as a PWA.
   No app store.
 - **Inventory app** (fe-fltr-inventory) is a cut-down mobile PWA — log
-  temperature, log quantity used, dashboard summary — plus the full parent
-  website for nurse/clinic full functionality.
+  temperature, log quantity used, dashboard summary — plus the full
+  inventory functionality in the admin app, enabled for nurse and clinic,
+  with Admin read-only to resolve issues for them.
 
 PWA was chosen as the mobile delivery route specifically to avoid paying
 iOS/Android store fees. No store builds or Apple/Play artefacts are needed
