@@ -1,9 +1,9 @@
-# Cosmetic UI — Linica cosmetic workflow app (linica-cosmetic)
+# Cosmetic story screens — Linica cosmetic workflow app (linica-cosmetic)
 
 **Date:** 13 Dec 2026
-**Status:** Design proposal for review. No code. It covers every open story in Linica-Co/linica-cosmetic. Clickable prototype: [`spaces/cosmetic-ui-rethink.html`](spaces/cosmetic-ui-rethink.html). Open it in a browser and use **View as** in the top bar to switch between Nurse, Clinic admin, Prescriber and Linica admin.
+**Status:** Design proposal for review (story screens; the confirmed shell lives on its own branch, see §0). No code. It covers every open story in Linica-Co/linica-cosmetic. Clickable prototype: [`cosmetic-story-screens.html`](cosmetic-story-screens.html). Open it in a browser. Use **View as** in the top bar to switch between Nurse, Clinic admin, Prescriber and Linica admin, and **Theme** to switch between System (the default), Light and Dark.
 **Scope:** the whole cosmetic workflow app: the shell, navigation, every workflow step, the prescriber view, authorisations, plans, audit and settings. Desktop and tablet (landscape and portrait). Not a phone app.
-**Visual language:** the Linica design system, unchanged: [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) and [`tokens.json`](tokens.json). That means Figtree + IBM Plex Mono, primary teal `#0b6e5d`, 28px card radius, 12px buttons, soft shadow and mint / sky / sand / rose fills. The prototype reuses the admin rethink's stylesheet verbatim and adds only the workflow pieces listed in §6. The app should feel like a room inside the admin app, not a new product.
+**Visual language:** the Linica design system, unchanged: [`DESIGN_SYSTEM.md`](../../DESIGN_SYSTEM.md) and [`tokens.json`](../../tokens.json). That means Figtree + IBM Plex Mono, primary teal `#0b6e5d`, 28px card radius, 12px buttons, soft shadow and mint / sky / sand / rose fills. The prototype reuses the admin rethink's stylesheet verbatim and adds only the workflow pieces listed in §6. The app should feel like a room inside the admin app, not a new product.
 
 **Ground rules for this proposal**
 
@@ -11,6 +11,13 @@
 - **No S4 product names** appear anywhere in this public repo or on any consumer-facing surface (TGA s42DL / Advertising Code). The clinician UI shows the product name from the nurse's own inventory record. The prototype uses "Toxin product A (example)" as a stand-in.
 - **Gates are visible.** The photo, marking and prescribing screens carry a rose **"Build-gated — design only"** banner. They need lawyer + TGA adviser sign-off before any build (linica-cosmetic #1), and prescribing is also vendor-gated (#2, #4, #38). Concept-only stories (#6, #7, #14, #30) get no screens; §5 says why.
 - **Owner decisions this follows (Dee, 13 Dec 2026):** the frontend is **Flutter** 3.47.8, like fe-fltr-linica and fe-fltr-inventory. The backend is **inside ms-linica-api**, on the same database and the main Flyway sequence ("Ms-linica-api is the center point for all the API calls"). The login policy is unchanged: customers register; nurses and clinics join through admin approval. Cosmetic is future scope; the closed beta is booking + inventory only.
+
+
+## 0. Confirmed screens and how this file relates to them
+
+On 13 Dec 2026 Dee confirmed the current cosmetic app shell screens as the design: the **Episodes list**, the **Episode detail with its 7-step workflow**, **Clients**, and **signed-out**. He also asked for a **dark theme with a toggle that defaults to the device theme**. Those confirmed screens and the dark theme are recorded on a separate design branch (`linica/cosmetic-confirmed-design-dark`). That branch is their source of truth, and this file does not redefine them.
+
+This file covers the **story screens**: everything a story needs beyond the confirmed shell. That means the panels inside the seven workflow steps, the prescriber views, authorisations, plans, audit, funnel, settings and launch states. Where §2, §4.1 and §4.2 below describe the shell, list and detail, read them as context for how the story screens plug in. If they ever disagree with the confirmed design, the confirmed design wins.
 
 ---
 
@@ -178,11 +185,30 @@ All are built from existing tokens; nothing new goes into `tokens.json`.
 | Repeat dots | teal dots, Plex Mono count | Always paired with the number (not colour alone) |
 | Camera / video frame | dark ink panel `#1d2b27` | Ghost overlay in dashed mint |
 
-In Flutter these become widgets under `lib/widgets/` that read `LinicaTokens`, the ThemeExtension the other Flutter apps hand-port from `tokens.json` into their theme file. Dark mode follows design #15's dark tokens; the prototype is light only.
+In Flutter these become widgets under `lib/widgets/` that read `LinicaTokens`, the ThemeExtension the other Flutter apps hand-port from `tokens.json` into their theme file. Dark mode follows design #15's dark tokens (§6a).
+
+## 6a. Dark theme for every story screen
+
+The theme toggle offers **System** (the default; it follows `prefers-color-scheme` and updates live when the device changes), **Light** and **Dark**. It matches the confirmed shell's toggle. The choice is stored per user. Dark values come only from the design #15 dark tokens in `tokens.json` / `DESIGN_SYSTEM.md`; nothing new is invented. The prototype implements every screen in both themes.
+
+| Element | Light | Dark |
+|---|---|---|
+| Page / app / card | `bgSoft` / `surface` | `page #070c0a` / `bg #0d1512` / `surface #16211b`; table headers and subtle fills `surface-2 #1c2a22` |
+| Text | `ink` / `ink2` / `ink3` | `#edf4f0` / `#b7c8c0` / `#8ba398` |
+| Primary button, active tab/chip, done step disc | white on `#0b6e5d` | **dark ink `#12211d` on `#2ea98d`** (5.69:1; white on dark teal fails and must not ship) |
+| Stepper: done / current | mint / teal outline | `mint #173528` / `#2ea98d` outline |
+| Gate banner (rose) | rose fill + `rose-deep` text | `#3c2721` fill + `error #f0938c` text (6.15:1) |
+| Sand warnings, amended pins | sand + amber | `#3a3018` + `warning #e0aa4e` |
+| Declined pins / tags | `rose-deep` | `#f0938c` with dark-ink number |
+| Identity strip | mint / sky pill | `#173528` / `#17293c` pill; top-bar underline in the same colour |
+| Camera, video and face-chart canvas | ink panel `#1d2b27` | `page #070c0a`; chart outline `line #27382f` |
+| Shadows | card shadow | `darkShadow` / `darkShadowSm` |
+
+In Flutter, every widget reads `LinicaTokens` through `Theme.of(context).extension`. `ThemeMode.system` is the default, and the toggle sets `light`/`dark`. Each story's golden tests run in **both** themes at desktop (1366×1000) and tablet (1024×1366).
 
 ## 7. Accessibility
 
-The app follows [`accessibility.md`](accessibility.md):
+The app follows [`accessibility.md`](../../accessibility.md):
 - Status is never shown by colour alone: every tag has text, pins have numbers, and gate banners have an icon and words.
 - Touch targets are at least 44px on tablet.
 - Focus is visible.

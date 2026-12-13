@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Cosmetic UI — Linica Cosmetic Workflow Prototype</title>
+    <title>Cosmetic story screens — Linica Cosmetic Workflow Prototype</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -371,8 +371,25 @@
 .pick.blocked{opacity:.6}
 .plan-step{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line-soft)}
 textarea,select,input{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
-@media (max-width:1100px){.grid-3{grid-template-columns:1fr 1fr}.proto-pill,label[for=role-sel]{display:none}}
+@media (max-width:1100px){.grid-3{grid-template-columns:1fr 1fr}.proto-pill,label[for=role-sel],label[for=theme-sel]{display:none}}
 @media (max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}.id-strip{display:none}}
+
+/* ---------- Dark theme (design #15 tokens; toggle System / Light / Dark, default System) ---------- */
+:root[data-theme="dark"]{--teal:#2ea98d;--teal-dark:#d9f2e8;--teal-soft:#173528;--ink:#edf4f0;--ink-soft:#b7c8c0;--muted:#8ba398;--bg:#0d1512;--surface:#16211b;--line:#27382f;--line-soft:#1c2a22;--mint:#173528;--sky:#17293c;--sand:#3a3018;--rose:#3c2721;--rose-deep:#f0938c;--sand-ink:#e0aa4e;--grey-tag:#1c2a22;--shadow:0 24px 60px -24px rgba(0,0,0,.5);--shadow-sm:0 4px 14px rgba(0,0,0,.4);color-scheme:dark}
+:root[data-theme="dark"] body{background:#070c0a}
+:root[data-theme="dark"] :is(.collapse-btn,.burger,.btn,.btn-ghost,.btn-decline,.tab,.chip,.field input,.field select,.field textarea,.stat-card,.modal,.pick,.wf-step,.mini,textarea,select,input,.item-card,.person-row){background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .stat-card.mint{background:var(--mint)} :root[data-theme="dark"] .stat-card.sand{background:var(--sand)} :root[data-theme="dark"] .stat-card.sky{background:var(--sky)} :root[data-theme="dark"] .stat-card.rose{background:var(--rose)}
+:root[data-theme="dark"] :is(.btn-primary,.tab.active,.chip.active,.chip.on){background:var(--teal);color:#12211d;border-color:transparent}
+:root[data-theme="dark"] .wf-step.done{background:var(--mint)} :root[data-theme="dark"] .wf-step.done .wf-n{background:var(--teal);color:#12211d}
+:root[data-theme="dark"] .pin{color:#12211d} :root[data-theme="dark"] .pin.amended{background:#e0aa4e} :root[data-theme="dark"] .pin.declined{background:#f0938c}
+:root[data-theme="dark"] .photo-tile,:root[data-theme="dark"] .sigpad{border-color:var(--line)}
+:root[data-theme="dark"] .toast{background:var(--surface);color:var(--ink)}
+:root[data-theme="dark"] .camera,:root[data-theme="dark"] .video{background:#070c0a}
+:root[data-theme="dark"] .topbar.tint-sky{box-shadow:inset 0 -3px 0 #17293c} :root[data-theme="dark"] .topbar.tint-mint{box-shadow:inset 0 -3px 0 #173528}
+:root[data-theme="dark"] .topbar{background:rgba(13,21,18,.92)}
+:root[data-theme="dark"] .tbl th{background:var(--line-soft)}
+:root[data-theme="dark"] .face ellipse{fill:#0d1512;stroke:#27382f} :root[data-theme="dark"] .face path{stroke:#27382f}
+:root[data-theme="dark"] .alert-row td{background:var(--rose)}
 </style>
   </head>
   <body>
@@ -434,7 +451,7 @@ textarea,select,input{border:1px solid var(--line);border-radius:12px;padding:8p
    Steps marked GATED (photos, marking, Rx) are design-only until the
    lawyer + TGA adviser sign off; Rx is also vendor-gated.
    ============================================================ */
-var state = {view:'episodes', ep:'E-1042', step:'consents', role:'nurse', identity:0, railCollapsed:false, railOpen:false, filter:'all', auditTab:'events', ghost:true, modal:null, picked:null};
+var state = {theme:'system', view:'episodes', ep:'E-1042', step:'consents', role:'nurse', identity:0, railCollapsed:false, railOpen:false, filter:'all', auditTab:'events', ghost:true, modal:null, picked:null};
 
 var IDENTITIES = [
   {label:'Independent nurse', name:'Kate Lindqvist', sub:'AHPRA NMW0000000001 (example)', abn:'ABN 00 000 000 001 (example)', tint:'mint'},
@@ -539,6 +556,7 @@ function renderTopbar(){
    +'<div class="top-actions"><span class="proto-pill">Prototype · example data</span>'
    +'<label class="small muted" for="role-sel">View as</label><select id="role-sel" data-action="role">'
    +Object.keys(ROLES).map(function(k){return '<option value="'+k+'"'+(state.role===k?' selected':'')+'>'+ROLES[k]+'</option>';}).join('')+'</select>'
+   +'<label class="small muted" for="theme-sel">Theme</label><select id="theme-sel" aria-label="Theme">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(o){return '<option value="'+o[0]+'"'+(state.theme===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'
    +'<button class="btn btn-ghost btn-sm" data-action="toast" data-msg="Sign out ends the session everywhere (#32)">'+ic('logout',18)+'Sign out</button></div>';
   var tb=document.getElementById('topbar'); tb.innerHTML=h; tb.className='topbar tint-'+idn.tint;
 }
@@ -707,8 +725,11 @@ function renderModal(){
 }
 
 /* ---------- Render + events ---------- */
+var MQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme(){ var t=state.theme==='system'?(MQ&&MQ.matches?'dark':'light'):state.theme; document.documentElement.setAttribute('data-theme',t); }
+if(MQ&&MQ.addEventListener) MQ.addEventListener('change',function(){ if(state.theme==='system') applyTheme(); });
 function render(){
-  renderRail(); renderTopbar();
+  applyTheme(); renderRail(); renderTopbar();
   var V={episodes:viewEpisodes, episode:viewEpisode, authorisations:viewAuth, plans:viewPlans, audit:viewAudit, funnel:viewFunnel, settings:viewSettings, consults:viewConsults, consult:viewConsult, launch:viewLaunch};
   document.getElementById('view').innerHTML=(V[state.view]||viewEpisodes)();
   renderModal();
@@ -730,7 +751,7 @@ document.addEventListener('click',function(ev){
   else return;
   render();
 });
-document.addEventListener('change',function(ev){ if(ev.target.id==='role-sel'){ state.role=ev.target.value; state.view=state.role==='prescriber'?'consults':'episodes'; render(); } });
+document.addEventListener('change',function(ev){ if(ev.target.id==='theme-sel'){ state.theme=ev.target.value; render(); return; } if(ev.target.id==='role-sel'){ state.role=ev.target.value; state.view=state.role==='prescriber'?'consults':'episodes'; render(); } });
 render();
 
     </script>
