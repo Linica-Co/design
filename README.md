@@ -2,12 +2,13 @@
 
 ## Canonical UI — read this first
 
-The canonical UI is the three rethink specs at the repo root, plus the
+The canonical UI is the rethink specs at the repo root, plus the
 clickable exports in [`spaces/`](spaces/):
 
 - [`admin-ui-rethink.md`](admin-ui-rethink.md) — admin app (ng-linica-admin)
 - [`booking-ui-rethink.md`](booking-ui-rethink.md) — booking app (fe-fltr-linica)
 - [`inventory-ui-rethink.md`](inventory-ui-rethink.md) — inventory app (fe-fltr-inventory)
+- [`cosmetic-ui-rethink.md`](cosmetic-ui-rethink.md) — cosmetic workflow app (linica-cosmetic; Flutter, desktop/tablet; future scope — photo, marking and prescriber screens are design-only until adviser sign-off)
 
 These are the ONLY UI design source agents should build from. They are full
 rethinks of all three apps — layout, navigation and information architecture
