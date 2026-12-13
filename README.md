@@ -16,6 +16,8 @@ code on `main`, grounded in the design system
 ([`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), [`tokens.json`](tokens.json)) and
 competitor research.
 
+The cosmetic workflow app (linica-cosmetic) is future scope, not a closed-beta app. Its confirmed shell design, light and dark, is in [`cosmetic/`](cosmetic/README.md).
+
 [`decommissioned/`](decommissioned/) is the archive of the pre-rethink
 screens, prototype and website. Do NOT use it as a design source. If you are
 an agent working on a Linica UI, build from the rethink specs above; if a

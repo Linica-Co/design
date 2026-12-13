@@ -94,3 +94,8 @@ Shared theme, `lib/theme/inventory_theme.dart` `InventoryTheme` on `main`:
 The issue text cited background `0xFF0B232F` and accent `0xFF1E8B7E`. Those hex values are no longer in the shared theme. The current warning and danger hexes also do not match the PNG solids `#EFECD9` / `#E33C3C` and must not be copied forward as brand tokens.
 
 Neither app is restyled in this issue.
+
+## Cosmetic app dark mode (13 Dec 2026)
+
+The cosmetic workflow app (linica-cosmetic) uses the dark values above unchanged: no token was added or changed for it. Its confirmed shell, the dark palette as used there, the measured WCAG contrast and the System / Light / Dark theme-switch behaviour are in [`cosmetic/confirmed/cosmetic-confirmed-design.md`](cosmetic/confirmed/cosmetic-confirmed-design.md).
+
