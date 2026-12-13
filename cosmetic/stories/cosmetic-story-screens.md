@@ -132,7 +132,7 @@ Below the cards is the per-line decisions table (approved / amended / declined, 
 
 ### 4.9 Finalise + payment — #39
 - Left: a stock deduction preview per batch (approved / used / deduct) and the mismatch rule: a mismatch is flagged for admin review and the episode still finalises.
-- Right: the booking reference, the booking fee (10% at booking, non-refundable, paid to the nurse), and the balance, paid in the app or at the clinic as the client chooses.
+- Right: the booking reference, the 10% booking fee paid at booking (it is the deposit, under the 48h cancel rule from ms #67), and the balance. The balance is requested in the client's booking app once the nurse confirms the client is present, and is paid in the app (Dheeraj, 13 Dec 2026, linica #3 row 2).
 
 The **Finalise episode** confirm modal spells out everything that happens in the one transaction, and that corrections are new entries.
 
