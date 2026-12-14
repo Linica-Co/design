@@ -1,0 +1,6 @@
+
+# Claude / agent tooling
+/.codegraph/
+graphify-out/
+.claude/settings.local.json
+.mcp.local.json
