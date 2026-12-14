@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Cosmetic story screens — Linica Cosmetic Workflow Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --teal:#0b6e5d; --teal-dark:#084f43; --teal-soft:#e7f2ee;
+        --ink:#12211d; --ink-soft:#42534d; --muted:#6b7d76;
+        --bg:#f4f8f6; --surface:#ffffff; --line:#e0eae5; --line-soft:#edf3f0;
+        --mint:#e2f3ea; --sky:#e3eefb; --sand:#f8edd3; --rose:#fbe7e4; --rose-deep:#8c2f23;
+        --sand-ink:#7a5b12; --grey-tag:#eceff0;
+        --shadow:0 12px 32px rgba(18,33,29,.07);
+        --shadow-sm:0 4px 14px rgba(18,33,29,.06);
+        --r-card:28px; --r-tile:18px; --r-btn:12px;
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0}
+      body{font-family:'Figtree',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+      button{font-family:inherit;cursor:pointer}
+      input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      a{color:var(--teal);text-decoration:none}
+      .mono{font-family:'IBM Plex Mono',monospace;font-size:.92em;letter-spacing:-.01em}
+      h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.01em}
+      p{margin:0}
+
+      /* ---------- Shell ---------- */
+      .app{display:flex;min-height:100vh}
+      .rail{width:254px;flex:0 0 254px;background:var(--surface);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px 16px;z-index:40;transition:width .18s ease,flex-basis .18s ease}
+      .rail-head{display:flex;align-items:center;gap:10px;padding:2px 8px 18px}
+      .wordmark{font-size:23px;font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+      .wordmark .dot{color:var(--teal)}
+      .rail-sub{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+      .collapse-btn{margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink-soft);flex:0 0 auto}
+      .collapse-btn:hover{background:var(--bg)}
+      .nav{overflow-y:auto;flex:1;padding-bottom:8px}
+      .nav-group{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:16px 12px 6px;white-space:nowrap}
+      .nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:14px;background:transparent;color:var(--ink-soft);font-size:15px;font-weight:600;text-align:left;min-height:44px}
+      .nav-item svg{flex:0 0 auto}
+      .nav-item:hover{background:var(--bg);color:var(--ink)}
+      .nav-item.active{background:var(--mint);color:var(--teal-dark)}
+      .nav-item .lbl{white-space:nowrap;overflow:hidden}
+      .count-badge{margin-left:auto;background:var(--rose);color:var(--rose-deep);font-size:12px;font-weight:800;min-width:24px;height:24px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;flex:0 0 auto}
+      .count-badge.teal{background:var(--mint);color:var(--teal-dark)}
+      .rail-foot{border-top:1px solid var(--line-soft);padding-top:12px}
+      .rail-user{display:flex;gap:10px;align-items:center;padding:4px 8px}
+      .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--teal-dark);flex:0 0 auto}
+      .avatar.mint{background:var(--mint)} .avatar.sky{background:var(--sky)} .avatar.sand{background:var(--sand)} .avatar.rose{background:var(--rose)}
+      .rail-user .who{min-width:0}
+      .rail-user .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .rail-user .who span{font-size:12px;color:var(--muted);white-space:nowrap}
+      .rail.collapsed{width:78px;flex-basis:78px;padding:20px 10px 16px}
+      .rail.collapsed .lbl,.rail.collapsed .nav-group,.rail.collapsed .rail-sub,.rail.collapsed .rail-user .who,.rail.collapsed .count-badge{display:none}
+      .rail.collapsed .nav-item{justify-content:center;padding:10px 0}
+      .rail.collapsed .wordmark{font-size:20px}
+      .rail.collapsed .collapse-btn svg{transform:rotate(180deg)}
+      .scrim{display:none}
+
+      .main{flex:1;min-width:0;display:flex;flex-direction:column}
+      .topbar{position:sticky;top:0;z-index:35;background:rgba(244,248,246,.92);backdrop-filter:blur(10px);display:flex;align-items:center;gap:14px;padding:12px 26px;border-bottom:1px solid var(--line)}
+      .burger{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;place-items:center;color:var(--ink)}
+      .topbar .section-name{font-size:19px;font-weight:800;white-space:nowrap}
+      .search-wrap{flex:1;max-width:520px;margin:0 auto;position:relative}
+      .search-box{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 14px;height:44px;color:var(--muted)}
+      .search-box input{border:0;outline:0;flex:1;background:transparent;min-height:0;height:100%}
+      .search-results{position:absolute;top:52px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:8px;z-index:60}
+      .search-results .sr-group{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
+      .sr-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:12px;font-size:14.5px;font-weight:600;color:var(--ink)}
+      .sr-item:hover{background:var(--bg)}
+      .sr-item small{color:var(--muted);font-weight:500;margin-left:auto;text-align:right}
+      .sr-empty{padding:14px 10px;color:var(--muted);font-size:14px}
+      .top-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+      /* Confirmation status (Dee, 13 Dec 2026) */
+      .topbar{flex-wrap:wrap}
+      .confirm-strip{flex-basis:100%;margin:0 -26px -12px;padding:7px 26px;font-size:12.5px;font-weight:700;background:var(--mint);color:var(--teal-dark);border-top:1px solid var(--line)}
+      @media (max-width:760px){.confirm-strip{margin:0 -14px -10px;padding:7px 14px}}
+      .proto-pill{display:inline-flex;align-items:center;gap:7px;background:var(--sand);color:var(--sand-ink);font-size:12.5px;font-weight:800;border-radius:999px;padding:7px 13px;white-space:nowrap}
+      .bell-wrap{position:relative}
+      .bell-btn{position:relative;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}
+      .bell-btn:hover{background:var(--bg)}
+      .bell-count{position:absolute;top:-6px;right:-6px;background:#d64541;color:#fff;font-size:11.5px;font-weight:800;min-width:21px;height:21px;border-radius:999px;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
+      .bell-panel{position:absolute;top:54px;right:0;width:min(360px,92vw);background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:10px;z-index:60}
+      .bell-panel h3{font-size:15px;padding:8px 10px 6px}
+      .bell-item{display:flex;gap:11px;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:14px;align-items:flex-start}
+      .bell-item:hover{background:var(--bg)}
+      .bell-item .bi-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+      .bell-item b{font-size:14.5px;display:block}
+      .bell-item span{font-size:13px;color:var(--muted)}
+      .user-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px 14px 5px 6px;min-height:44px}
+      .user-chip .avatar{width:34px;height:34px}
+      .user-chip b{font-size:14px;display:block;line-height:1.15}
+      .user-chip span{font-size:12px;color:var(--muted)}
+
+      .banner{margin:18px 26px 0;background:var(--sand);border-radius:16px;padding:11px 16px;display:flex;gap:10px;align-items:center;font-size:14px;color:#5f4a0d}
+      .banner b{font-weight:800}
+      .banner button{margin-left:auto;border:0;background:transparent;color:#5f4a0d;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;flex:0 0 auto}
+
+      .content{padding:22px 26px 60px;width:100%;max-width:1280px;margin:0 auto}
+      .page-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+      .page-head h1{font-size:27px}
+      .page-head .sub{color:var(--muted);margin-top:3px;max-width:640px}
+      .page-head .spacer{flex:1}
+
+      /* ---------- Components ---------- */
+      .card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r-card);box-shadow:var(--shadow);padding:24px}
+      .card.flat{box-shadow:var(--shadow-sm)}
+      .card h2{font-size:18px}
+      .card h3{font-size:15.5px}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);border:1px solid transparent;padding:10px 18px;font-size:14.5px;font-weight:700;min-height:42px;background:#fff;color:var(--ink);white-space:nowrap}
+      .btn-primary{background:var(--teal);color:#fff}
+      .btn-primary:hover{background:var(--teal-dark)}
+      .btn-ghost{border-color:var(--line);background:#fff}
+      .btn-ghost:hover{background:var(--bg)}
+      .btn-soft{background:var(--teal-soft);color:var(--teal-dark)}
+      .btn-decline{border-color:#f0cfc9;background:#fff;color:#b3372a}
+      .btn-decline:hover{background:var(--rose)}
+      .btn-sm{padding:7px 13px;min-height:36px;font-size:13.5px;border-radius:10px}
+      .btn[disabled]{opacity:.45;cursor:not-allowed}
+      .tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
+      .tag-confirmed{background:var(--mint);color:var(--teal-dark)}
+      .tag-waiting{background:var(--sand);color:var(--sand-ink)}
+      .tag-declined{background:var(--rose);color:var(--rose-deep)}
+      .tag-completed{background:var(--grey-tag);color:#5c6a66}
+      .tag-sky{background:var(--sky);color:#2c4a73}
+      .tag-plain{background:var(--bg);color:var(--ink-soft);border:1px solid var(--line)}
+      .tag-alert{background:#f6d9d4;color:var(--rose-deep)}
+      .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+      .tab{padding:9px 17px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:14.5px;color:var(--ink-soft);min-height:40px}
+      .tab:hover{border-color:var(--teal);color:var(--teal-dark)}
+      .tab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+      .tab .tab-n{background:rgba(0,0,0,.08);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px}
+      .tab.active .tab-n{background:rgba(255,255,255,.22)}
+      .chips{display:flex;gap:8px;flex-wrap:wrap}
+      .chip{padding:8px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:13.5px;color:var(--ink-soft);min-height:38px}
+      .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+      .field{display:flex;flex-direction:column;gap:6px}
+      .field label{font-size:13px;font-weight:700;color:var(--ink-soft)}
+      .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:#fff;outline:none;width:100%}
+      .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+      .table-wrap{overflow-x:auto;border-radius:var(--r-tile)}
+      table.tbl{width:100%;border-collapse:collapse;min-width:640px}
+      table.tbl th{text-align:left;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfdfc}
+      table.tbl td{padding:13px 14px;border-bottom:1px solid var(--line-soft);vertical-align:middle;font-size:14.5px}
+      table.tbl tbody tr{transition:background .1s}
+      table.tbl tbody tr.clickable{cursor:pointer}
+      table.tbl tbody tr.clickable:hover{background:var(--bg)}
+      table.tbl tbody tr:last-child td{border-bottom:0}
+      .empty-state{padding:38px 24px;text-align:center;color:var(--muted)}
+      .empty-state b{color:var(--ink);display:block;font-size:16px;margin-bottom:4px}
+      .divider{height:1px;background:var(--line-soft);margin:18px 0}
+      .kv{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;font-size:14.5px}
+      .kv dt{color:var(--muted);font-weight:600}
+      .kv dd{margin:0;font-weight:600}
+      .note-box{background:var(--bg);border-radius:var(--r-tile);padding:16px 18px;font-size:14px;color:var(--ink-soft)}
+      .note-box.sky{background:var(--sky);color:#2c4a73}
+      .note-box.rose{background:var(--rose);color:#6d2318}
+      .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+      .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+      .stack{display:flex;flex-direction:column;gap:20px}
+      .row-flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+      .muted{color:var(--muted)} .small{font-size:13px}
+      .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:13px 20px;border-radius:14px;font-weight:700;font-size:14.5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
+      .toast.show{opacity:1;transform:translate(-50%,0)}
+
+      /* ---------- Today ---------- */
+      .hero{display:grid;grid-template-columns:1.5fr 1fr;gap:0;padding:0;overflow:hidden}
+      .hero-main{padding:26px}
+      .hero-side{background:var(--mint);padding:26px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+      .hero .when{font-size:14px;font-weight:800;color:var(--teal);letter-spacing:.02em}
+      .hero h2{font-size:25px;margin:6px 0 4px}
+      .hero .meta{color:var(--ink-soft);display:flex;flex-direction:column;gap:5px;font-size:14.5px}
+      .attention{border-radius:var(--r-card);background:var(--rose);padding:8px 10px;box-shadow:var(--shadow-sm)}
+      .attention .att-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:18px;color:#5d1f14}
+      .attention .att-row:hover{background:rgba(255,255,255,.55)}
+      .attention .att-ic{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;color:#b3372a;flex:0 0 auto}
+      .attention .att-row b{font-size:15px}
+      .attention .att-row span{display:block;font-size:13px;color:#8a4638}
+      .attention .att-row .go{margin-left:auto;color:#b3372a;flex:0 0 auto}
+      .all-clear{display:flex;gap:11px;align-items:center;background:var(--mint);color:var(--teal-dark);border-radius:var(--r-card);padding:16px 20px;font-weight:700;box-shadow:var(--shadow-sm)}
+      .tl{display:flex;flex-direction:column}
+      .tl-row{display:grid;grid-template-columns:104px 22px 1fr;gap:0 10px;cursor:pointer;border-radius:16px;padding:2px 4px}
+      .tl-row:hover{background:var(--bg)}
+      .tl-time{font-family:'IBM Plex Mono',monospace;font-size:13.5px;color:var(--ink-soft);text-align:right;padding-top:15px;line-height:1.35}
+      .tl-time b{color:var(--ink);display:block;font-size:14px}
+      .tl-spine{position:relative;display:flex;justify-content:center}
+      .tl-spine::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+      .tl-row:first-child .tl-spine::before{top:20px}
+      .tl-row:last-child .tl-spine::before{bottom:auto;height:20px}
+      .tl-dot{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--teal);margin-top:17px;z-index:1;flex:0 0 auto}
+      .tl-dot.waiting{border-color:#d9a92c}.tl-dot.declined{border-color:#d64541}.tl-dot.done{border-color:#b9c6c0}
+      .tl-card{padding:11px 6px 15px;border-bottom:1px dashed var(--line)}
+      .tl-row:last-child .tl-card{border-bottom:0}
+      .tl-card .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .tl-card .top b{font-size:16px}
+      .tl-card .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+      .tl-gap{display:grid;grid-template-columns:104px 22px 1fr;gap:0 10px}
+      .tl-gap .gap-txt{color:var(--muted);font-size:13px;font-style:italic;padding:7px 6px}
+      .tl-row.past{opacity:.55}
+      .week-chips{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+      .day-chip{border:1px solid var(--line);background:#fff;border-radius:var(--r-tile);padding:12px 8px;text-align:center;min-height:76px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
+      .day-chip:hover{border-color:var(--teal)}
+      .day-chip .dow{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+      .day-chip .dnum{font-size:19px;font-weight:800}
+      .day-chip .cnt{font-size:12px;color:var(--muted);font-weight:600}
+      .day-chip.today{background:var(--teal);border-color:var(--teal);color:#fff}
+      .day-chip.today .dow,.day-chip.today .cnt{color:#cdeee4}
+      .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+      .quick{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--line-soft);border-radius:var(--r-tile);padding:18px;box-shadow:var(--shadow-sm);font-weight:800;font-size:15px;color:var(--ink);min-height:104px}
+      .quick:hover{border-color:var(--teal)}
+      .quick .q-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+      .quick span{font-size:13px;color:var(--muted);font-weight:600}
+
+      /* ---------- Diary ---------- */
+      .cal-head,.cal-body{display:grid;grid-template-columns:52px repeat(7,1fr)}
+      .cal-head .ch{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line)}
+      .cal-head .ch b{display:block;font-size:14px}
+      .cal-head .ch span{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+      .cal-head .ch.today b{color:var(--teal)}
+      .cal-head .ch.today .today-pill{background:var(--teal);color:#fff;border-radius:999px;padding:1px 9px;font-size:11px}
+      .cal-gutter{position:relative;border-right:1px solid var(--line)}
+      .cal-gutter span{position:absolute;right:8px;transform:translateY(-50%);font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted)}
+      .cal-col{position:relative;border-right:1px solid var(--line-soft);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 55px,var(--line-soft) 55px,var(--line-soft) 56px);cursor:pointer}
+      .cal-col:last-child{border-right:0}
+      .cal-col.today-col{background-color:rgba(11,110,93,.035)}
+      .cal-block{position:absolute;left:4px;right:4px;border-radius:10px;padding:5px 8px;font-size:12px;line-height:1.3;overflow:hidden;text-align:left;border:1px solid transparent;width:calc(100% - 8px)}
+      .cal-block b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .cal-block span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;opacity:.85}
+      .cal-block.st-confirmed{background:var(--mint);color:var(--teal-dark);border-color:#bfe3d2}
+      .cal-block.st-waiting{background:var(--sand);color:#6d5205;border-color:#ecd9a0}
+      .cal-block.st-declined{background:var(--rose);color:var(--rose-deep);border-color:#f0cfc9}
+      .cal-block.st-completed{background:#fff;color:#5c6a66;border-color:#cfd8d3;border-style:dashed}
+      .cal-block:hover{filter:brightness(.97);box-shadow:var(--shadow-sm);z-index:3}
+
+      /* ---------- Cards grid (treatments / people) ---------- */
+      .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:18px}
+      .item-card{background:#fff;border:1px solid var(--line-soft);border-radius:var(--r-card);box-shadow:var(--shadow-sm);overflow:hidden;text-align:left;padding:0;width:100%;display:flex;flex-direction:column}
+      .item-card:hover{box-shadow:var(--shadow)}
+      .item-card .thumb{height:104px;display:flex;align-items:flex-end;padding:14px;position:relative}
+      .item-card .thumb .t-ic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.75);display:grid;place-items:center;color:var(--teal-dark)}
+      .item-card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
+      .item-card .body h3{font-size:16.5px}
+      .item-card .facts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600;margin-top:auto;padding-top:6px}
+      .person-row{display:flex;align-items:center;gap:15px;width:100%;text-align:left;background:#fff;border:1px solid var(--line-soft);border-radius:var(--r-tile);padding:15px 18px;box-shadow:var(--shadow-sm)}
+      .person-row:hover{border-color:var(--teal)}
+      .person-row .p-main{min-width:0;flex:1}
+      .person-row .p-main b{font-size:16px;display:block}
+      .person-row .p-main span{font-size:13.5px;color:var(--muted)}
+      .person-row .p-fact{text-align:right;font-size:13px;color:var(--muted);font-weight:600}
+      .person-row .p-fact b{display:block;color:var(--ink);font-size:14px}
+
+      /* ---------- Detail / workspace ---------- */
+      .back-btn{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--teal);font-weight:800;font-size:14.5px;padding:8px 4px;min-height:38px}
+      .check-list{display:flex;flex-direction:column;gap:4px}
+      .check-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;padding:10px 10px;border-radius:12px;font-size:15px;font-weight:600;color:var(--ink)}
+      .check-item:hover{background:var(--bg)}
+      .check-item .box{width:24px;height:24px;border-radius:8px;border:2px solid #c3d2cb;display:grid;place-items:center;color:#fff;flex:0 0 auto;margin-top:1px}
+      .check-item.done{color:var(--muted)}
+      .check-item.done .box{background:var(--teal);border-color:var(--teal)}
+      .check-item small{display:block;font-weight:500;color:var(--muted);font-size:13px;text-decoration:none}
+      .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .photo-tile{border:2px dashed #c9d8d1;border-radius:var(--r-tile);min-height:128px;display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center;color:var(--muted);font-size:13px;font-weight:700;background:#fbfdfc;padding:14px;text-align:center}
+      .link-row{display:flex;align-items:center;gap:11px;padding:10px 4px;border-bottom:1px solid var(--line-soft)}
+      .link-row:last-child{border-bottom:0}
+      .link-row .lr-main{flex:1;min-width:0}
+      .link-row .lr-main b{font-size:14.5px;display:block}
+      .link-row .lr-main span{font-size:13px;color:var(--muted)}
+      .diff{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .diff .d-box{border-radius:var(--r-tile);padding:14px 16px;font-size:14px}
+      .diff .d-box.live{background:var(--bg);border:1px solid var(--line)}
+      .diff .d-box.proposed{background:var(--mint);border:1px solid #bfe3d2}
+      .diff .d-box .d-lbl{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+      .stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+      .stat-card{background:#fff;border:1px solid var(--line-soft);border-radius:var(--r-card);box-shadow:var(--shadow-sm);padding:20px}
+      .stat-card .s-num{font-size:31px;font-weight:900;letter-spacing:-.02em}
+      .stat-card .s-lbl{color:var(--muted);font-weight:700;font-size:13.5px;margin-top:2px}
+      .fridge-readings{display:flex;flex-direction:column;gap:0}
+      .fridge-readings .fr-row{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+      .fridge-readings .fr-row:last-child{border-bottom:0}
+      .temp-big{font-size:34px;font-weight:900;letter-spacing:-.02em}
+      .modal-overlay{position:fixed;inset:0;background:rgba(18,33,29,.45);z-index:120;display:grid;place-items:center;padding:18px}
+      .modal{background:#fff;border-radius:var(--r-card);width:min(620px,100%);max-height:92vh;overflow-y:auto;padding:26px;box-shadow:var(--shadow)}
+      .steps{display:flex;gap:6px;margin:16px 0 20px}
+      .steps .step{flex:1;height:6px;border-radius:99px;background:var(--line)}
+      .steps .step.on{background:var(--teal)}
+      .pick-list{display:flex;flex-direction:column;gap:9px}
+      .pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 15px;font-weight:700;font-size:15px;color:var(--ink)}
+      .pick:hover{border-color:var(--teal)}
+      .pick.sel{border-color:var(--teal);background:var(--teal-soft)}
+      .pick small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+      .pick .pick-r{margin-left:auto;color:var(--teal)}
+
+      @media (max-width:1080px){
+        .stat-cards{grid-template-columns:repeat(2,1fr)}
+        .quick-grid{grid-template-columns:repeat(2,1fr)}
+        .hero{grid-template-columns:1fr}
+        .grid-2,.grid-3{grid-template-columns:1fr}
+        .proto-pill{display:none}
+      }
+      @media (max-width:860px){
+        .rail{display:none}
+        .rail.open{display:flex;position:fixed;left:0;top:0;width:264px;flex-basis:264px;box-shadow:var(--shadow)}
+        .section-name{display:none}
+        .search-wrap{margin:0;min-width:0}
+        .rail.collapsed{width:264px;flex-basis:264px}
+        .rail.collapsed .lbl,.rail.collapsed .nav-group,.rail.collapsed .rail-sub,.rail.collapsed .rail-user .who,.rail.collapsed .count-badge{display:block}
+        .rail.collapsed .count-badge{display:grid}
+        .rail.collapsed .nav-item{justify-content:flex-start;padding:10px 12px}
+        .scrim{display:block;position:fixed;inset:0;background:rgba(18,33,29,.4);z-index:39}
+        .burger{display:grid}
+        .topbar{padding:10px 14px}
+        .content{padding:18px 14px 50px}
+        .banner{margin:14px 14px 0}
+        .search-wrap{max-width:none}
+        .user-chip .uc-txt{display:none}
+        .user-chip{padding:5px 6px}
+        .week-chips{gap:6px}
+        .day-chip{min-height:66px;padding:9px 4px}
+        .day-chip .cnt{display:none}
+        .cal-head,.cal-body{grid-template-columns:44px 1fr}
+        .cal-col,.cal-head .ch{display:none}
+        .cal-col.sel,.cal-head .ch.sel{display:block}
+        .tl-row,.tl-gap{grid-template-columns:74px 18px 1fr}
+        .kv{grid-template-columns:1fr;gap:2px}
+        .kv dd{margin-bottom:8px}
+        .diff{grid-template-columns:1fr}
+        .photo-grid{grid-template-columns:1fr}
+      }
+    
+/* ---------- Cosmetic additions (same tokens as admin) ---------- */
+.gate{display:flex;gap:10px;align-items:flex-start;border-radius:var(--r-tile);padding:12px 16px;font-size:14px;margin-bottom:18px}
+.gate.rose{background:var(--rose);color:var(--rose-deep)} .gate.sand{background:var(--sand);color:var(--sand-ink)}
+.wf{display:flex;gap:8px;overflow-x:auto;margin:18px 0 20px;padding-bottom:4px}
+.wf-step{flex:1 0 128px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#fff;border:1px solid var(--line);border-radius:var(--r-tile);padding:12px 14px;text-align:left;color:var(--ink-soft)}
+.wf-step.done{background:var(--mint);border-color:transparent} .wf-step.current{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-soft)}
+.wf-step.sel{outline:2px solid var(--teal);outline-offset:1px}
+.wf-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-dark);font-weight:800;font-size:13px}
+.wf-step.done .wf-n{background:var(--teal);color:#fff} .wf-l{font-weight:800;color:var(--ink)} .wf-i{font-size:11.5px;color:var(--muted)}
+.lock{color:var(--rose-deep);font-size:11px}
+.ep-head{display:flex;align-items:center;gap:16px} .ep-head h1{font-size:26px;margin:2px 0}
+.id-strip{margin-left:14px;padding:6px 12px;border-radius:999px;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.id-strip.mint{background:var(--mint)} .id-strip.sky{background:var(--sky)}
+.topbar.tint-sky{box-shadow:inset 0 -3px 0 #b9d3f2} .topbar.tint-mint{box-shadow:inset 0 -3px 0 #b5dfc8}
+.identity{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:16px;padding:10px;text-align:left}
+.identity.mint{background:var(--mint)} .identity.sky{background:var(--sky)} .identity .who{display:flex;flex-direction:column;font-size:13px;flex:1;min-width:0}
+.identity .who span{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-card.mint{background:var(--mint)} .stat-card.sand{background:var(--sand)} .stat-card.sky{background:var(--sky)} .stat-card.rose{background:var(--rose)}
+.mint-card{background:var(--mint)} .sky-card{background:var(--sky)} .sand-card{background:var(--sand)} .rose-card{background:var(--rose)}
+.consent h3,.card h3{font-size:17px}
+.camera{position:relative;margin-top:12px;height:300px;border-radius:var(--r-tile);background:#1d2b27;overflow:hidden;display:grid;place-items:center;color:#cfe0d9}
+.camera .ghost{position:absolute;inset:18px;border:2px dashed rgba(226,243,234,.55);border-radius:50% 50% 46% 46%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-size:12px;color:#e2f3ea}
+.camera .guide{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed rgba(255,255,255,.25)}
+.cam-lbl{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}
+.photo-tile.got{border-style:solid;border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft)}
+.face{position:relative;margin-top:12px;height:340px;border-radius:var(--r-tile);background:var(--bg)}
+.face svg{position:absolute;inset:0}
+.pin{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:var(--shadow-sm)}
+.pin.amended{background:#b07d12} .pin.declined{background:var(--rose-deep)}
+.pin.static{position:static;margin:0;display:inline-grid;width:24px;height:24px;font-size:12px}
+.q{border-top:1px solid var(--line-soft);padding:12px 0}
+.sigpad{margin:14px 0;height:120px;border:2px dashed #c9d8d1;border-radius:var(--r-tile);display:grid;place-items:center;color:var(--muted)}
+.video{height:240px;border-radius:var(--r-tile);background:#1d2b27;color:#e2f3ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px}
+.dec{border-top:1px solid var(--line-soft);padding:12px 0}
+.dots{color:var(--teal);letter-spacing:2px}
+.funnel{display:flex;flex-direction:column;gap:10px} .f-row{display:grid;grid-template-columns:120px 1fr 40px;gap:12px;align-items:center}
+.f-bar{height:14px;background:var(--line-soft);border-radius:99px;overflow:hidden} .f-bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.mini{width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:10px}
+.alert-row td{background:var(--rose)}
+.pick.blocked{opacity:.6}
+.plan-step{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line-soft)}
+textarea,select,input{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+@media (max-width:1100px){.grid-3{grid-template-columns:1fr 1fr}.proto-pill,label[for=role-sel],label[for=theme-sel]{display:none}}
+@media (max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}.id-strip{display:none}}
+
+/* ---------- Dark theme (design #15 tokens; toggle System / Light / Dark, default System) ---------- */
+:root[data-theme="dark"]{--teal:#2ea98d;--teal-dark:#d9f2e8;--teal-soft:#173528;--ink:#edf4f0;--ink-soft:#b7c8c0;--muted:#8ba398;--bg:#0d1512;--surface:#16211b;--line:#27382f;--line-soft:#1c2a22;--mint:#173528;--sky:#17293c;--sand:#3a3018;--rose:#3c2721;--rose-deep:#f0938c;--sand-ink:#e0aa4e;--grey-tag:#1c2a22;--shadow:0 24px 60px -24px rgba(0,0,0,.5);--shadow-sm:0 4px 14px rgba(0,0,0,.4);color-scheme:dark}
+:root[data-theme="dark"] body{background:#070c0a}
+:root[data-theme="dark"] :is(.collapse-btn,.burger,.btn,.btn-ghost,.btn-decline,.tab,.chip,.field input,.field select,.field textarea,.stat-card,.modal,.pick,.wf-step,.mini,textarea,select,input,.item-card,.person-row){background:var(--surface);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .stat-card.mint{background:var(--mint)} :root[data-theme="dark"] .stat-card.sand{background:var(--sand)} :root[data-theme="dark"] .stat-card.sky{background:var(--sky)} :root[data-theme="dark"] .stat-card.rose{background:var(--rose)}
+:root[data-theme="dark"] :is(.btn-primary,.tab.active,.chip.active,.chip.on){background:var(--teal);color:#12211d;border-color:transparent}
+:root[data-theme="dark"] .wf-step.done{background:var(--mint)} :root[data-theme="dark"] .wf-step.done .wf-n{background:var(--teal);color:#12211d}
+:root[data-theme="dark"] .pin{color:#12211d} :root[data-theme="dark"] .pin.amended{background:#e0aa4e} :root[data-theme="dark"] .pin.declined{background:#f0938c}
+:root[data-theme="dark"] .photo-tile,:root[data-theme="dark"] .sigpad{border-color:var(--line)}
+:root[data-theme="dark"] .toast{background:var(--surface);color:var(--ink)}
+:root[data-theme="dark"] .camera,:root[data-theme="dark"] .video{background:#070c0a}
+:root[data-theme="dark"] .topbar.tint-sky{box-shadow:inset 0 -3px 0 #17293c} :root[data-theme="dark"] .topbar.tint-mint{box-shadow:inset 0 -3px 0 #173528}
+:root[data-theme="dark"] .topbar{background:rgba(13,21,18,.92)}
+:root[data-theme="dark"] .confirm-strip{background:#173528;color:#8fdcc4}
+:root[data-theme="dark"] .tbl th{background:var(--line-soft)}
+:root[data-theme="dark"] .face ellipse{fill:#0d1512;stroke:#27382f} :root[data-theme="dark"] .face path{stroke:#27382f}
+:root[data-theme="dark"] .alert-row td{background:var(--rose)}
+</style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail" id="rail" aria-label="Main navigation"></aside>
+      <div class="main">
+        <header class="topbar" id="topbar"></header>
+        <main class="content" id="view"></main>
+      </div>
+    </div>
+    <div id="overlay-slot"></div>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+      function ic(name, size){
+        size = size || 21;
+        var P = {
+          sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+          calendar:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+          user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/>',
+          users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a6.5 6.5 0 0 1 13 0v1"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M17.5 13.7a6.5 6.5 0 0 1 4 5.3v1"/>',
+          sparkles:'<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/>',
+          box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+          chart:'<path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-9"/>',
+          clipboard:'<rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+          gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+          bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+          search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+          plus:'<path d="M12 5v14M5 12h14"/>',
+          check:'<path d="M20 6 9 17l-5-5"/>',
+          x:'<path d="M18 6 6 18M6 6l12 12"/>',
+          clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+          alert:'<path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+          thermo:'<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/>',
+          chevL:'<path d="m15 18-6-6 6-6"/>',
+          chevR:'<path d="m9 18 6-6-6-6"/>',
+          chevD:'<path d="m6 9 6 6 6-6"/>',
+          arrowL:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+          phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/>',
+          mail:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/>',
+          pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+          file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>',
+          camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+          layers:'<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+          menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+          logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+          fridge:'<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M5 10h14"/><path d="M9 5.5v2M9 13.5v3"/>',
+          snow:'<path d="M12 2v20M4 6l16 12M20 6 4 18M12 2l-2 3m2-3 2 3M12 22l-2-3m2 3 2-3M4 6l3.6.6M4 6l.6 3.6M20 18l-3.6-.6m3.6.6-.6-3.6M20 6l-3.6.6M20 6l-.6 3.6M4 18l3.6-.6M4 18l.6-3.6"/>'
+        };
+        return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[name]||'')+'</svg>';
+      }
+
+      
+/* ============================================================
+   Linica cosmetic workflow (linica-cosmetic) — clickable prototype.
+   DESIGN ONLY. ALL data below is invented EXAMPLE data: fictional
+   people, identifiers, products and records. No real patient data,
+   no real product names (S4 product names never appear in public
+   design files), no prices beyond Linica's published booking-fee rule.
+   Steps marked GATED (photos, marking, Rx) are design-only until the
+   lawyer + TGA adviser sign off; Rx is also vendor-gated.
+   ============================================================ */
+var state = {theme:'system', view:'episodes', ep:'E-1042', step:'consents', role:'nurse', identity:0, railCollapsed:false, railOpen:false, filter:'all', auditTab:'events', ghost:true, modal:null, picked:null};
+
+var IDENTITIES = [
+  {label:'Independent nurse', name:'Kate Lindqvist', sub:'AHPRA NMW0000000001 (example)', abn:'ABN 00 000 000 001 (example)', tint:'mint'},
+  {label:'Clinic: Glowhaus Northcote (example)', name:'Kate Lindqvist', sub:'AHPRA NMW0000000001 (example)', abn:'ABN 00 000 000 002 (example)', tint:'sky'}
+];
+var ROLES = {nurse:'Nurse', clinic:'Clinic admin', prescriber:'Prescriber', admin:'Linica admin'};
+
+var STEPS = [
+  {id:'consents', label:'Consents', issue:'#34 #13'},
+  {id:'photos', label:'Photos', issue:'#35 #10', gate:'images'},
+  {id:'marking', label:'Marking', issue:'#36 #15', gate:'images'},
+  {id:'suitability', label:'Suitability', issue:'#37'},
+  {id:'rx', label:'Prescriber', issue:'#38 #8 #9', gate:'rx'},
+  {id:'treat', label:'Treat', issue:'#39 #15'},
+  {id:'finalise', label:'Finalise', issue:'#39'}
+];
+var STATUS = {draft:['Draft','tag-plain'], awaiting_consult:['Awaiting consult','tag-waiting'], approved:['Approved','tag-confirmed'], declined:['Declined','tag-declined'], treated:['Treated','tag-sky'], closed:['Closed','tag-completed']};
+var EPISODES = [
+  {id:'E-1042', client:'Mia Hart', when:'Today 10:30', status:'draft', at:'consents', area:'Upper face'},
+  {id:'E-1039', client:'Priya Nair', when:'Today 13:00', status:'awaiting_consult', at:'rx', area:'Upper face'},
+  {id:'E-1036', client:'Sam Ortiz', when:'Today 15:15', status:'approved', at:'treat', area:'Lips'},
+  {id:'E-1031', client:'Lena Brooks', when:'Yesterday', status:'treated', at:'finalise', area:'Upper face'},
+  {id:'E-1027', client:'Ava Chen', when:'Fri 11 Dec', status:'declined', at:'rx', area:'Mid face'},
+  {id:'E-1019', client:'Noah Reid', when:'Tue 8 Dec', status:'closed', at:'finalise', area:'Upper face'}
+];
+var CONSENTS = [
+  {id:'treatment', name:'Treatment consent', req:'Required before Treat', v:'v1.0 (draft — adviser supplies wording)', signed:true, lock:'Off-label clause included and locked (#13)'},
+  {id:'photo', name:'Clinical photography', req:'Required before Photos', v:'v1.0 (draft)', signed:true},
+  {id:'telehealth', name:'Prescriber telehealth', req:'Required before Prescriber consult', v:'v1.0 (draft)', signed:false},
+  {id:'ai', name:'AI training (opt-in)', req:'Optional · off by default · never a condition of treatment', v:'v1.0 (draft)', signed:false, optin:true, concept:'Training itself is concept-only (#6)'},
+  {id:'marketing', name:'Marketing images (opt-in)', req:'Optional · recommended off at launch', v:'v1.0 (draft)', signed:false, optin:true}
+];
+var LINES = [
+  {n:1, zone:'Glabella', product:'Toxin product A (example)', batch:'LOT-A-2291', amount:'20 U', technique:'5-point', status:'approved'},
+  {n:2, zone:'Forehead', product:'Toxin product A (example)', batch:'LOT-A-2291', amount:'10 U', technique:'Grid', status:'amended', amended:'8 U'},
+  {n:3, zone:'Crow\'s feet (L)', product:'Toxin product A (example)', batch:'LOT-A-2291', amount:'6 U', technique:'3-point', status:'approved'},
+  {n:4, zone:'Crow\'s feet (R)', product:'Toxin product A (example)', batch:'LOT-A-2291', amount:'6 U', technique:'3-point', status:'declined'}
+];
+var BATCHES = [
+  {lot:'LOT-A-2291', product:'Toxin product A (example)', exp:'2027-04', left:'64 U', ok:true},
+  {lot:'LOT-A-2188', product:'Toxin product A (example)', exp:'2026-12-09', left:'30 U', ok:false, why:'Expired'},
+  {lot:'LOT-B-0412', product:'Filler product B (example)', exp:'2027-09', left:'2 syringes', ok:true},
+  {lot:'LOT-B-0377', product:'Filler product B (example)', exp:'2027-02', left:'1 syringe', ok:false, why:'Recalled'},
+  {lot:'LOT-A-2302', product:'Toxin product A (example)', exp:'2027-06', left:'0 U', ok:false, why:'Out of stock'}
+];
+var AUDIT = [
+  ['11:02:14','Kate Lindqvist','consent.signed','Consent treatment v1.0','E-1042','iPad · Safari'],
+  ['11:03:40','Kate Lindqvist','consent.signed','Consent photo v1.0','E-1042','iPad · Safari'],
+  ['10:41:05','Dr Ellis Ward','line_item.amended','Line 2 → 8 U','E-1039','Desktop · Chrome'],
+  ['10:40:12','Dr Ellis Ward','consult.ended','Video, 11 min','E-1039','Desktop · Chrome'],
+  ['10:29:31','Dr Ellis Ward','consult.started','Video','E-1039','Desktop · Chrome'],
+  ['09:58:02','Kate Lindqvist','rx.submitted','4 line items','E-1039','iPad · Safari']
+];
+var IMG_ACCESS = [
+  ['10:31:10','Dr Ellis Ward','Prescriber','E-1039 · front','Consult'],
+  ['09:57:44','Kate Lindqvist','Nurse','E-1039 · front','Marking'],
+  ['Yesterday 16:02','Jo Admin','Linica admin','E-1031 · left','Break-glass: "client access request APP 12" (example)']
+];
+
+/* ---------- Helpers ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function tag(st){ var s=STATUS[st]; return '<span class="tag '+s[1]+'">'+s[0]+'</span>'; }
+function ep(){ for(var i=0;i<EPISODES.length;i++) if(EPISODES[i].id===state.ep) return EPISODES[i]; return EPISODES[0]; }
+function gateBanner(kind){
+  if(kind==='images') return '<div class="gate rose">'+ic('alert',18)+'<div><b>Build-gated — design only.</b> Clinical images need lawyer + TGA adviser sign-off before any build (linica-cosmetic #1). Shown so the flow can be reviewed, not built.</div></div>';
+  if(kind==='rx') return '<div class="gate rose">'+ic('alert',18)+'<div><b>Build-gated — design only.</b> Prescribing needs lawyer + TGA adviser sign-off, and a prescriber partner (vendor-gated: #2, #4, #38). Manual handoff: Linica never issues a script, it stores only the prescription reference.</div></div>';
+  return '';
+}
+function pageHead(title, desc, action){ return '<div class="page-head"><div><h1>'+title+'</h1><p class="sub">'+desc+'</p></div><div class="spacer"></div>'+(action||'')+'</div>'; }
+function toast(t){ var el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(function(){el.classList.remove('show');},2200); }
+
+/* ---------- Shell ---------- */
+function navFor(role){
+  var N=[];
+  if(role==='prescriber'){ N.push({group:'Prescribing'},{id:'consults',label:'Consult queue',icon:'clock',badge:1},{id:'authorisations',label:'Authorisations',icon:'file'}); }
+  else {
+    N.push({group:'Work'},{id:'episodes',label:'Episodes',icon:'clipboard',badge:2},{id:'authorisations',label:'Authorisations',icon:'file',badge:1},{id:'plans',label:'Treatment plans',icon:'layers'});
+    if(role==='clinic'||role==='admin') N.push({group:'Oversight'},{id:'audit',label:'Audit',icon:'search'},{id:'funnel',label:'Funnel',icon:'chart'});
+  }
+  N.push({group:'Setup'},{id:'settings',label:'Settings',icon:'gear'});
+  N.push({group:'Prototype'},{id:'launch',label:'Launch states (#32)',icon:'sparkles'});
+  return N;
+}
+var TITLES={episodes:'Episodes', episode:'Episode', authorisations:'Authorisations', plans:'Treatment plans', audit:'Audit', funnel:'Funnel', settings:'Settings', consults:'Consult queue', consult:'Consult room', launch:'Launch states'};
+function renderRail(){
+  var idn=IDENTITIES[state.identity];
+  var h='<div class="rail-head"><div><div class="wordmark">Linica<span class="dot">.</span></div><div class="rail-sub">Cosmetic · clinical workflow</div></div>'
+    +'<button class="collapse-btn" data-action="collapse" aria-label="Collapse navigation">'+ic('chevL',18)+'</button></div><nav class="nav">';
+  navFor(state.role).forEach(function(n){
+    if(n.group){ h+='<div class="nav-group">'+n.group+'</div>'; return; }
+    var active=state.view===n.id||(n.id==='episodes'&&state.view==='episode')||(n.id==='consults'&&state.view==='consult');
+    h+='<button class="nav-item'+(active?' active':'')+'" data-action="nav" data-view="'+n.id+'">'+ic(n.icon,21)+'<span class="lbl">'+n.label+'</span>'+(n.badge?'<span class="count-badge">'+n.badge+'</span>':'')+'</button>';
+  });
+  h+='</nav><div class="rail-foot"><button class="identity '+idn.tint+'" data-action="identity" aria-label="Switch identity"><span class="avatar '+idn.tint+'">KL</span><span class="who"><b>'+(state.role==='prescriber'?'Dr Ellis Ward':idn.name)+'</b><span>'+(state.role==='prescriber'?'Prescriber · AHPRA MED0000000009 (example)':idn.label)+'</span></span>'+ic('chevD',16)+'</button></div>';
+  var rail=document.getElementById('rail'); rail.innerHTML=h; rail.classList.toggle('collapsed',state.railCollapsed); rail.classList.toggle('open',state.railOpen);
+}
+function renderTopbar(){
+  var idn=IDENTITIES[state.identity];
+  var h='<button class="burger" data-action="burger" aria-label="Open navigation">'+ic('menu',20)+'</button>'
+   +'<div class="section-name">'+(TITLES[state.view]||'')+'</div>'
+   +'<div class="id-strip '+idn.tint+'">Charting as <b>'+(state.role==='prescriber'?'Prescriber':idn.label)+'</b> · <span class="mono">'+(state.role==='prescriber'?'AHPRA MED0000000009 (example)':idn.abn)+'</span></div>'
+   +'<div class="top-actions"><span class="proto-pill">Prototype · example data</span>'
+   +'<label class="small muted" for="role-sel">View as</label><select id="role-sel" data-action="role">'
+   +Object.keys(ROLES).map(function(k){return '<option value="'+k+'"'+(state.role===k?' selected':'')+'>'+ROLES[k]+'</option>';}).join('')+'</select>'
+   +'<label class="small muted" for="theme-sel">Theme</label><select id="theme-sel" aria-label="Theme">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(o){return '<option value="'+o[0]+'"'+(state.theme===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'
+   +'<button class="btn btn-ghost btn-sm" data-action="toast" data-msg="Sign out ends the session everywhere (#32)">'+ic('logout',18)+'Sign out</button></div>';
+  h+='<div class="confirm-strip" id="confirm-status" role="note">Status: Confirmed by Dheeraj, 13 Dec 2026 (designs only; product decisions 1–12 still open)</div>';
+  var tb=document.getElementById('topbar'); tb.innerHTML=h; tb.className='topbar tint-'+idn.tint;
+}
+
+/* ---------- Views ---------- */
+function viewEpisodes(){
+  var chips=[['all','All'],['draft','Draft'],['awaiting_consult','Awaiting consult'],['approved','Approved'],['treated','Treated'],['closed','Closed']];
+  var rows=EPISODES.filter(function(e){return state.filter==='all'||e.status===state.filter;});
+  var h=pageHead('Episodes','Every cosmetic treatment is one episode: consents → photos → marking → suitability → prescriber → treat → finalise.','<button class="btn btn-primary" data-action="modal" data-modal="newep">'+ic('plus',18)+'New episode</button>');
+  h+='<div class="stat-cards"><div class="stat-card mint"><div class="s-lbl">In progress</div><div class="s-num">3</div></div><div class="stat-card sand"><div class="s-lbl">Awaiting consult</div><div class="s-num">1</div></div><div class="stat-card sky"><div class="s-lbl">To finalise</div><div class="s-num">1</div></div><div class="stat-card rose"><div class="s-lbl">Authorisations expiring ≤ 14 days</div><div class="s-num">1</div></div></div>';
+  h+='<div class="chips" style="margin:18px 0">'+chips.map(function(c){return '<button class="chip'+(state.filter===c[0]?' on':'')+'" data-action="filter" data-f="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>';
+  h+='<section class="card" style="padding:8px 10px"><div class="table-wrap"><table class="tbl"><thead><tr><th>Episode</th><th>Client</th><th>When</th><th>Area</th><th>Current step</th><th>Status</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(e){ var st=STEPS.filter(function(s){return s.id===e.at;})[0];
+    h+='<tr class="clickable" data-action="open" data-ep="'+e.id+'"><td class="mono">'+e.id+'</td><td><b>'+e.client+'</b></td><td>'+e.when+'</td><td>'+e.area+'</td><td>'+st.label+'</td><td>'+tag(e.status)+'</td><td>'+ic('chevR',18)+'</td></tr>'; });
+  if(!rows.length) h+='<tr><td colspan="7"><div class="empty-state">No episodes with this status.</div></td></tr>';
+  return h+'</tbody></table></div></section><p class="small muted" style="margin-top:12px">Client names are shown only inside the clinician app. Consumer-facing surfaces never name S4 products (TGA s42DL).</p>';
+}
+function stepper(e){
+  var idx=STEPS.map(function(s){return s.id;}).indexOf(e.at);
+  return '<div class="wf">'+STEPS.map(function(s,i){
+    var cls=i<idx?'done':(i===idx?'current':'');
+    return '<button class="wf-step '+cls+(state.step===s.id?' sel':'')+'" data-action="step" data-step="'+s.id+'"><span class="wf-n">'+(i<idx?ic('check',14):(i+1))+'</span><span class="wf-l">'+s.label+(s.gate?' <span class="lock" title="Build-gated">◆</span>':'')+'</span><span class="wf-i mono">'+s.issue+'</span></button>';
+  }).join('')+'</div>';
+}
+function viewEpisode(){
+  var e=ep();
+  var h='<button class="back-btn" data-action="nav" data-view="episodes">'+ic('arrowL',18)+'Episodes</button>';
+  h+='<section class="card ep-head"><div><div class="small muted mono">'+e.id+' · '+e.when+'</div><h1>'+e.client+'</h1><div class="meta">'+e.area+' · Adult (DOB check passed) · Allergies: none recorded (example)</div></div><div class="spacer"></div>'+tag(e.status)+'</section>';
+  h+=stepper(e);
+  var f={consents:stConsents,photos:stPhotos,marking:stMarking,suitability:stSuit,rx:stRx,treat:stTreat,finalise:stFinal}[state.step];
+  return h+f();
+}
+function stConsents(){
+  var h='<div class="grid-2">';
+  CONSENTS.forEach(function(c){
+    h+='<section class="card consent"><div class="row-flex"><h3>'+c.name+'</h3><div class="spacer"></div>'+(c.signed?'<span class="tag tag-confirmed">'+ic('check',14)+'Signed</span>':(c.optin?'<span class="tag tag-plain">Not opted in</span>':'<span class="tag tag-waiting">Needed</span>'))+'</div>'
+      +'<p class="small muted">'+c.req+'</p><div class="kv small" style="margin-top:10px"><span>Text version</span><span class="mono">'+c.v+'</span><span>Signer</span><span>'+(c.signed?'Client (adult) · witnessed by nurse':'—')+'</span><span>Method</span><span>'+(c.signed?'On-screen signature + verbal discussion recorded':'—')+'</span></div>'
+      +(c.lock?'<div class="note-box small" style="margin-top:10px">'+ic('file',16)+' '+c.lock+'</div>':'')+(c.concept?'<div class="note-box small" style="margin-top:10px">'+c.concept+'</div>':'')
+      +'<div class="row-flex" style="margin-top:14px">'+(c.signed?'<button class="btn btn-soft btn-sm" data-action="toast" data-msg="Revocation is timestamped; it never deletes the signed record">Revoke…</button><button class="btn btn-ghost btn-sm" data-action="toast" data-msg="A copy goes to the client (Ahpra guideline)">Send copy</button>':'<button class="btn btn-primary btn-sm" data-action="modal" data-modal="sign" data-c="'+c.id+'">Capture consent</button>')+'</div></section>';
+  });
+  h+='<section class="card sand-card"><h3>Under-18s</h3><p class="small" style="margin-top:6px">Recommended: <b>not served at launch</b> — the episode cannot be created for a client under 18. If Dee later allows it, the app records guardian views, enforces the 7-day cooling-off (Treat locked until day 8) and blocks payment beyond the consult until then (Ahpra non-surgical cosmetic guidelines, 2 Sep 2025).</p></section></div>';
+  return h;
+}
+function stPhotos(){
+  var views=['Front','Left 45°','Right 45°','Oblique / other'];
+  var h=gateBanner('images')+'<div class="grid-2"><section class="card"><div class="row-flex"><h3>Capture</h3><div class="spacer"></div><label class="small"><input type="checkbox" data-action="ghost" '+(state.ghost?'checked':'')+'/> Ghost last visit (#10)</label></div>'
+    +'<div class="camera">'+(state.ghost?'<div class="ghost">Last visit · Front · 12 Oct (overlay 40%)</div>':'')+'<div class="guide"></div><div class="cam-lbl">'+ic('camera',28)+'<span>Live camera — in-app only</span></div></div>'
+    +'<div class="row-flex" style="margin-top:14px"><button class="btn btn-primary" data-action="toast" data-msg="Captured to app sandbox → EXIF/GPS stripped → uploaded → local copy purged">'+ic('camera',18)+'Capture front</button></div></section>'
+    +'<section class="card"><h3>This episode</h3><div class="photo-grid" style="margin-top:12px">'+views.map(function(v,i){return '<div class="photo-tile'+(i===0?' got':'')+'">'+ic('camera',22)+'<span>'+v+(i===0?' · captured':'')+'</span></div>';}).join('')+'</div>'
+    +'<div class="note-box small" style="margin-top:14px">Never saved to the device gallery · EXIF/GPS stripped on device, verified by ms-linica-api · private storage, short-lived signed URLs, every view logged (#40) · original is immutable.</div></section></div>';
+  return h;
+}
+function stMarking(){
+  var h=gateBanner('images')+'<div class="grid-2 mark-grid"><section class="card"><div class="row-flex"><h3>Mark the photo</h3><div class="spacer"></div><span class="small muted">Annotation v2 · original untouched</span></div>'
+    +'<div class="face"><svg viewBox="0 0 200 240" width="100%" height="100%" aria-label="Face outline placeholder (no real image)"><ellipse cx="100" cy="120" rx="72" ry="96" fill="#f4f8f6" stroke="#c9d8d1" stroke-width="2"/><path d="M62 98q14-8 28 0M110 98q14-8 28 0" stroke="#c9d8d1" stroke-width="2" fill="none"/><path d="M80 176q20 12 40 0" stroke="#c9d8d1" stroke-width="2" fill="none"/></svg>'
+    +'<span class="pin" style="left:48%;top:30%">1</span><span class="pin amended" style="left:48%;top:17%">2</span><span class="pin" style="left:22%;top:41%">3</span><span class="pin declined" style="left:74%;top:41%">4</span></div>'
+    +'<div class="row-flex" style="margin-top:12px"><button class="btn btn-soft btn-sm" data-action="modal" data-modal="pick">'+ic('plus',16)+'Add mark → line item</button><button class="btn btn-ghost btn-sm" data-action="toast" data-msg="Undo restores the previous annotation version">Undo</button></div></section>';
+  h+='<section class="card"><h3>Line items</h3><table class="tbl" style="min-width:0;margin-top:10px"><thead><tr><th>#</th><th>Zone</th><th>Product · batch</th><th>Amount</th><th>Technique</th></tr></thead><tbody>'
+    +LINES.map(function(l){return '<tr><td><span class="pin static">'+l.n+'</span></td><td>'+l.zone+'</td><td>'+l.product+'<div class="mono small muted">'+l.batch+'</div></td><td class="mono">'+l.amount+'</td><td>'+l.technique+'</td></tr>';}).join('')
+    +'</tbody></table><div class="note-box small" style="margin-top:12px">Template: <b>Anti-wrinkle</b> (#15) — prompts dilution protocol, units by area/muscle, pattern, dose change vs last visit. Products come only from your stock via ms-linica-api; expired, recalled and out-of-stock batches cannot be picked.</div></section></div>';
+  return h;
+}
+function stSuit(){
+  var groups=[['Motivation','Why now? Internal vs external reasons (e.g. pressure from others) discussed and noted.'],['Expectations','Client can describe a realistic outcome; limits and alternatives discussed.'],['History','Medical history, medicines, allergies, previous treatments and complications.'],['Psychological screen (incl. BDD)','Validated screening instrument chosen by the clinical adviser — wording not set in this design.']];
+  var h='<div class="grid-2"><section class="card"><h3>Suitability assessment</h3><p class="small muted">Nurse\'s holistic assessment, sent to the prescriber with the plan (Ahpra guidelines, 2 Sep 2025).</p>'
+   +groups.map(function(g,i){return '<div class="q"><div class="row-flex"><b>'+g[0]+'</b><div class="spacer"></div><span class="tag '+(i<3?'tag-confirmed':'tag-waiting')+'">'+(i<3?'Done':'To do')+'</span></div><p class="small muted">'+g[1]+'</p></div>';}).join('')+'</section>';
+  h+='<section class="card"><h3>Outcome</h3><div class="pick-list" style="margin-top:12px"><label class="pick"><input type="radio" name="o" checked/> Suitable — proceed to prescriber</label><label class="pick"><input type="radio" name="o"/> Concern raised — refer (to GP / psychologist) and pause episode</label><label class="pick"><input type="radio" name="o"/> Not suitable — close episode</label></div>'
+   +'<div class="note-box small" style="margin-top:12px">A screen concern records a BDD flag + referral; the Prescriber step stays locked until the outcome is recorded. Not a diagnosis.</div></section></div>';
+  return h;
+}
+function stRx(){
+  var h=gateBanner('rx')+'<div class="grid-3">';
+  h+='<section class="card"><h3>1 · Submit plan</h3><div class="kv small" style="margin-top:10px"><span>Line items</span><span>4</span><span>Suitability</span><span>Suitable</span><span>Photos</span><span>1 (front)</span><span>Consent 3</span><span>Signed v1.0</span></div><button class="btn btn-soft btn-sm" style="margin-top:12px" data-action="toast" data-msg="Submitted — prescriber sees the plan, no approval without a consult">Submitted 09:58</button></section>';
+  h+='<section class="card"><h3>2 · Real-time consult</h3><p class="small muted">Manual handoff to the prescriber\'s platform (partner TBD — #2/#4).</p><div class="kv small" style="margin-top:10px"><span>Mode</span><span>Video</span><span>Started</span><span class="mono">10:29</span><span>Ended</span><span class="mono">10:40</span><span>Prescriber</span><span>Dr Ellis Ward · AHPRA verified</span></div></section>';
+  h+='<section class="card"><h3>3 · Prescription reference</h3><div class="kv small" style="margin-top:10px"><span>System</span><span>Prescriber\'s e-prescribing (example)</span><span>Reference</span><span class="mono">RX-EXAMPLE-0001</span><span>Valid until</span><span class="mono">2027-06-13</span><span>Repeats</span><span>5 (#9)</span></div><div class="note-box small" style="margin-top:10px">Linica stores the reference only — never a script.</div></section></div>';
+  h+='<section class="card" style="margin-top:20px"><div class="row-flex"><h3>Prescriber decisions (per line)</h3><div class="spacer"></div><span class="small muted">No “approve all”</span></div><table class="tbl" style="margin-top:10px"><thead><tr><th>#</th><th>Zone</th><th>Proposed</th><th>Decision</th><th>Final</th></tr></thead><tbody>'
+    +LINES.map(function(l){var t={approved:'tag-confirmed',amended:'tag-waiting',declined:'tag-declined'}[l.status]; return '<tr><td>'+l.n+'</td><td>'+l.zone+'</td><td class="mono">'+l.amount+'</td><td><span class="tag '+t+'">'+l.status+'</span></td><td class="mono">'+(l.status==='declined'?'—':(l.amended||l.amount))+'</td></tr>';}).join('')+'</tbody></table></section>';
+  h+='<section class="card" style="margin-top:20px"><h3>NSW written direction (#8)</h3><p class="small muted">Shown when the administration address is in NSW: per substance name/form, quantity, area; patient, prescriber, administration address, responsible provider, review date, validity (6 months), dosing frequency. Copy of each administration record goes to the prescriber and responsible provider.</p></section>';
+  return h;
+}
+function stTreat(){
+  var h='<div class="note-box" style="margin-bottom:16px">'+ic('file',16)+' Authorisation <span class="mono">RX-EXAMPLE-0001</span> · valid to 13 Jun 2027 · repeats left <b>5</b> → <b>4</b> after this treatment (#9). Treat is blocked when no valid authorisation covers a line.</div>';
+  h+='<section class="card" style="padding:10px 14px"><table class="tbl"><thead><tr><th>#</th><th>Zone</th><th>Approved</th><th>Actual given</th><th>Batch</th><th>Adverse event</th></tr></thead><tbody>'
+    +LINES.map(function(l){ if(l.status==='declined') return '<tr class="past"><td>'+l.n+'</td><td>'+l.zone+'</td><td colspan="4"><span class="tag tag-declined">Declined — cannot be treated</span></td></tr>';
+      var appr=l.amended||l.amount; return '<tr><td>'+l.n+'</td><td>'+l.zone+'</td><td class="mono">'+appr+'</td><td><input class="mini" value="'+appr+'" aria-label="Actual amount line '+l.n+'"/></td><td class="mono">'+l.batch+' <span class="small muted">exp 2027-04</span></td><td><button class="btn btn-ghost btn-sm" data-action="toast" data-msg="Adverse-event note opens the complication record">None</button></td></tr>';}).join('')
+    +'</tbody></table></section><div class="grid-2" style="margin-top:20px"><section class="card"><h3>Follow-up</h3><p class="small muted">Nurse-set review date — the app only reminds; it never recommends when to repeat.</p><input type="date" value="2027-01-04" style="margin-top:10px"/></section><section class="card"><h3>Note template</h3><p class="small muted">Anti-wrinkle template (#15) prefilled from the marks: dilution, units by area, pattern, dose change vs last visit.</p><button class="btn btn-soft btn-sm" style="margin-top:10px" data-action="step" data-step="finalise">Continue to finalise</button></section></div>';
+  return h;
+}
+function stFinal(){
+  var h='<div class="grid-2"><section class="card"><h3>Stock deduction (one transaction)</h3><table class="tbl" style="min-width:0;margin-top:10px"><thead><tr><th>Batch</th><th>Approved</th><th>Used</th><th>Deduct</th></tr></thead><tbody><tr><td class="mono">LOT-A-2291</td><td class="mono">34 U</td><td class="mono">34 U</td><td class="mono">34 U</td></tr></tbody></table>'
+    +'<div class="gate sand" style="margin-top:12px">'+ic('alert',16)+'<div>Mismatch rule: if used ≠ approved ≠ deducted, the episode is flagged for admin review — it still finalises.</div></div></section>';
+  h+='<section class="card"><h3>Payment</h3><div class="kv small" style="margin-top:10px"><span>Booking</span><span class="mono">BK-EXAMPLE-77</span><span>Booking fee</span><span>10% paid at booking — the deposit (48h cancel rule, ms #67)</span><span>Balance</span><span>Requested in the client\'s app once you confirm they are present; paid in app (linica #3)</span></div><div class="note-box small" style="margin-top:12px">Balance request: sent 10:31 · <b>Paid</b> (example)</div>'
+    +'<button class="btn btn-primary" style="margin-top:14px" data-action="modal" data-modal="finalise">Finalise episode</button></section></div>';
+  return h;
+}
+function viewAuth(){
+  var h=pageHead('Authorisations','Each prescription reference with its repeats and expiry (#9). Expiry means a new consult — never a silent extension.','');
+  h+='<section class="card" style="padding:8px 10px"><table class="tbl"><thead><tr><th>Client</th><th>Reference</th><th>Prescriber</th><th>Substances</th><th>Repeats</th><th>Expires</th><th></th></tr></thead><tbody>'
+   +'<tr><td><b>Priya Nair</b></td><td class="mono">RX-EXAMPLE-0001</td><td>Dr Ellis Ward</td><td>Toxin product A (example)</td><td><span class="dots">●●●●●</span> 5/5</td><td class="mono">2027-06-13</td><td><span class="tag tag-confirmed">Valid</span></td></tr>'
+   +'<tr><td><b>Noah Reid</b></td><td class="mono">RX-EXAMPLE-0002</td><td>Dr Ellis Ward</td><td>Toxin product A (example)</td><td><span class="dots">●●○○○</span> 2/5</td><td class="mono">2026-12-24</td><td><span class="tag tag-waiting">Expires in 11 days</span></td></tr>'
+   +'<tr class="past"><td><b>Lena Brooks</b></td><td class="mono">RX-EXAMPLE-0003</td><td>Dr Ellis Ward</td><td>Filler product B (example)</td><td><span class="dots">○○○○○</span> 0/5</td><td class="mono">2026-11-30</td><td><span class="tag tag-declined">Expired — new consult</span></td></tr>'
+   +'</tbody></table></section>';
+  return h;
+}
+function viewPlans(){
+  var h=pageHead('Treatment plans','Versioned plans shared with the client (#11). Earlier versions stay visible as superseded. No S4 product names on the client copy.','<button class="btn btn-primary">'+ic('plus',18)+'New plan</button>');
+  h+='<div class="grid-2"><section class="card"><div class="row-flex"><h3>Noah Reid · Upper face</h3><div class="spacer"></div><span class="tag tag-sky">v3 · current</span></div><div class="tl" style="margin-top:12px">'
+   +[['Done','Treatment 1','8 Dec'],['Booked','Review','4 Jan'],['Recommended','Treatment 2','~Mar (nurse-set)']].map(function(s){return '<div class="plan-step"><span class="tag '+(s[0]==='Done'?'tag-completed':(s[0]==='Booked'?'tag-confirmed':'tag-plain'))+'">'+s[0]+'</span><b>'+s[1]+'</b><span class="muted small">'+s[2]+'</span></div>';}).join('')
+   +'</div><div class="row-flex" style="margin-top:14px"><button class="btn btn-soft btn-sm">Share with client</button><button class="btn btn-ghost btn-sm">See v1, v2</button></div></section>'
+   +'<section class="card sky-card"><h3>Client view (booking app)</h3><p class="small" style="margin-top:6px">“Your plan with Kate: review 4 Jan, next appointment around March.” Treatments are described by area and appointment type only — no product names (TGA s42DL).</p></section></div>';
+  return h;
+}
+function viewAudit(){
+  var tabs=[['events','Audit log'],['images','Image access'],['retention','Retention'],['breakglass','Break-glass']];
+  var h=pageHead('Audit','Who did what, when, from which device (#40). Append-only; aligned with ms-linica-api #120 tamper-evident records.','<button class="btn btn-ghost">Export CSV</button>');
+  h+='<div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(state.auditTab===t[0]?' active':'')+'" data-action="atab" data-t="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+  if(state.auditTab==='events') h+='<section class="card" style="padding:8px 10px"><table class="tbl"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Detail</th><th>Episode</th><th>Device</th></tr></thead><tbody>'+AUDIT.map(function(a){return '<tr><td class="mono">'+a[0]+'</td><td>'+a[1]+'</td><td class="mono">'+a[2]+'</td><td>'+a[3]+'</td><td class="mono">'+a[4]+'</td><td class="small">'+a[5]+'</td></tr>';}).join('')+'</tbody></table></section>';
+  if(state.auditTab==='images') h+='<section class="card" style="padding:8px 10px"><table class="tbl"><thead><tr><th>Time</th><th>Viewer</th><th>Role</th><th>Image</th><th>Reason / context</th></tr></thead><tbody>'+IMG_ACCESS.map(function(a){return '<tr'+(a[4].indexOf('Break')===0?' class="alert-row"':'')+'><td class="mono">'+a[0]+'</td><td>'+a[1]+'</td><td>'+a[2]+'</td><td class="mono">'+a[3]+'</td><td>'+esc(a[4])+'</td></tr>';}).join('')+'</tbody></table></section>';
+  if(state.auditTab==='retention') h+='<section class="card"><h3>Due for destruction</h3><p class="small muted">7 years after last service, or until age 25 for minors (ACT HRPA; linica #9 §14). Runs as a scheduled job; a clinic admin confirms each batch before destruction and a destruction certificate is kept.</p><table class="tbl" style="margin-top:12px"><thead><tr><th>Episode</th><th>Last service</th><th>Retain until</th><th>Items</th><th></th></tr></thead><tbody><tr><td class="mono">E-0003</td><td class="mono">2019-11-02</td><td class="mono">2026-11-02</td><td>Record + 3 images</td><td><button class="btn btn-soft btn-sm" data-action="toast" data-msg="Confirmed — destroyed by the nightly job, certificate logged">Confirm</button></td></tr></tbody></table></section>';
+  if(state.auditTab==='breakglass') h+='<section class="card"><h3>Break-glass access</h3><p class="small muted">Linica admins see no clinical content by default. Break-glass needs a written reason, lasts 30 minutes, and notifies the record holder.</p><button class="btn btn-decline" style="margin-top:12px" data-action="modal" data-modal="glass">Request break-glass…</button></section>';
+  return h;
+}
+function viewFunnel(){
+  var steps=[['Started',40],['Consents',36],['Photos',33],['Marking',31],['Suitability',30],['Consult',24],['Treated',22],['Finalised',21]];
+  var h=pageHead('Funnel','Where episodes stall (#5). Counts only — no images, no treatment details, no patient data. Example numbers.','');
+  h+='<section class="card"><div class="funnel">'+steps.map(function(s){return '<div class="f-row"><span class="f-l">'+s[0]+'</span><span class="f-bar"><i style="width:'+(s[1]/40*100)+'%"></i></span><span class="mono">'+s[1]+'</span></div>';}).join('')+'</div></section>';
+  return h;
+}
+function viewSettings(){
+  var h=pageHead('Settings','Consent texts, note templates and identities.','');
+  h+='<div class="grid-3"><section class="card"><h3>Consent texts (#34)</h3><p class="small muted">Five texts, each versioned. Publishing a new version never changes signed records. Wording comes from the lawyer.</p>'+CONSENTS.map(function(c){return '<div class="link-row"><span>'+c.name+'</span><span class="mono small">v1.0</span></div>';}).join('')+'</section>'
+   +'<section class="card"><h3>Note templates (#15)</h3><p class="small muted">Anti-wrinkle and filler templates; clinical wording needs clinical review.</p><div class="link-row"><span>Anti-wrinkle</span><span class="tag tag-plain">Draft</span></div><div class="link-row"><span>Filler</span><span class="tag tag-plain">Draft</span></div></section>'
+   +'<section class="card"><h3>Identities (#13)</h3><p class="small muted">Charting identity is always visible in the top strip; switching re-tints the shell.</p>'+IDENTITIES.map(function(i){return '<div class="link-row"><span>'+i.label+'</span><span class="mono small">'+i.abn+'</span></div>';}).join('')+'</section></div>';
+  return h;
+}
+function viewConsults(){
+  var h=pageHead('Consult queue','Plans submitted by nurses. Each needs a real-time consult — no approval from the queue.','');
+  h+=gateBanner('rx')+'<section class="card" style="padding:8px 10px"><table class="tbl"><thead><tr><th>Episode</th><th>Nurse</th><th>Client</th><th>Lines</th><th>Suitability</th><th></th></tr></thead><tbody><tr class="clickable" data-action="nav" data-view="consult"><td class="mono">E-1039</td><td>Kate Lindqvist</td><td>Priya Nair</td><td>4</td><td><span class="tag tag-confirmed">Suitable</span></td><td><button class="btn btn-primary btn-sm">Start consult</button></td></tr></tbody></table></section>';
+  return h;
+}
+function viewConsult(){
+  var h='<button class="back-btn" data-action="nav" data-view="consults">'+ic('arrowL',18)+'Consult queue</button>'+gateBanner('rx');
+  h+='<div class="grid-2"><section class="card"><div class="video"><span>'+ic('users',28)+'</span><b>Video consult</b><span class="small">Partner platform window (handoff). Timer <span class="mono">04:12</span> · client + nurse present</span></div><div class="field" style="margin-top:14px"><label class="small"><b>My assessment</b> (required)</label><textarea rows="4" placeholder="Prescriber\'s own assessment…"></textarea></div></section>';
+  h+='<section class="card"><h3>Decide each line</h3>'+LINES.map(function(l){return '<div class="dec"><div class="row-flex"><span class="pin static">'+l.n+'</span><b>'+l.zone+'</b><span class="mono small muted">'+l.amount+' · '+l.batch+'</span></div><div class="row-flex" style="margin-top:8px"><button class="btn btn-soft btn-sm">Approve</button><button class="btn btn-ghost btn-sm">Amend…</button><button class="btn btn-decline btn-sm">Decline</button></div></div>';}).join('')
+    +'<div class="note-box small" style="margin-top:12px">Ending the consult records start/end and mode. Issue the script in your own e-prescribing system, then paste the reference.</div></section></div>';
+  return h;
+}
+function viewLaunch(){
+  var h=pageHead('Launch states (#32)','Opened from the admin dashboard with a 60-second, single-use, audience-restricted launch token, exchanged server-side.','');
+  h+='<div class="grid-3"><section class="card mint-card"><h3>Opening…</h3><p class="small" style="margin-top:6px">“Opening your cosmetic workspace…” spinner while the token is exchanged. Token arrives in the URL fragment, which is cleared immediately.</p></section>'
+   +'<section class="card sand-card"><h3>Link expired</h3><p class="small" style="margin-top:6px">“This link has expired. Open the cosmetic workflow again from your dashboard.” + button back to admin.</p></section>'
+   +'<section class="card rose-card"><h3>Link already used</h3><p class="small" style="margin-top:6px">“For your security this link only works once.” Attempt logged; no detail about why is shown.</p></section></div>';
+  return h;
+}
+
+/* ---------- Modals ---------- */
+function renderModal(){
+  var slot=document.getElementById('overlay-slot'); if(!state.modal){ slot.innerHTML=''; return; }
+  var m=state.modal, body='';
+  if(m==='sign') body='<h2>Capture consent</h2><p class="small muted" style="margin:6px 0 14px">Verbal discussion first, then written consent. Text version is pinned to the record.</p><div class="note-box small">[Consent wording supplied by the lawyer — placeholder]</div><div class="sigpad">Client signs here</div><div class="row-flex"><label class="small"><input type="checkbox" checked/> Witnessed by Kate Lindqvist</label></div>';
+  if(m==='pick') body='<h2>Pick product from your stock</h2><p class="small muted" style="margin:6px 0 14px">Live from ms-linica-api inventory. Blocked batches can\'t be chosen.</p><div class="pick-list">'+BATCHES.map(function(b){return '<label class="pick'+(b.ok?'':' blocked')+'"><input type="radio" name="b" '+(b.ok?'':'disabled')+'/> <span><b>'+b.product+'</b><br/><span class="mono small">'+b.lot+' · exp '+b.exp+' · '+b.left+'</span></span>'+(b.ok?'':'<span class="tag tag-declined" style="margin-left:auto">'+b.why+'</span>')+'</label>';}).join('')+'</div>';
+  if(m==='finalise') body='<h2>Finalise episode?</h2><p class="small" style="margin:6px 0 14px">This writes the treatment record, deducts 34 U from LOT-A-2291, consumes one repeat, completes payment and closes the episode. It can\'t be undone — corrections are new entries.</p>';
+  if(m==='glass') body='<h2>Break-glass access</h2><div class="field"><label class="small"><b>Reason</b> (required, logged)</label><textarea rows="3"></textarea></div>';
+  if(m==='newep') body='<h2>New episode</h2><div class="field"><label class="small"><b>Client</b></label><input placeholder="Search your clients"/></div><div class="field" style="margin-top:10px"><label class="small"><b>Booking</b></label><input placeholder="Link to a booking"/></div><p class="small muted" style="margin-top:10px">Clients under 18 can\'t start an episode (launch rule, pending Dee).</p>';
+  slot.innerHTML='<div class="modal-overlay show" data-action="close"><div class="modal" onclick="event.stopPropagation()">'+body+'<div class="row-flex" style="margin-top:18px;justify-content:flex-end"><button class="btn btn-ghost" data-action="close">Cancel</button><button class="btn btn-primary" data-action="close" data-msg="Saved (prototype)">Confirm</button></div></div></div>';
+}
+
+/* ---------- Render + events ---------- */
+var MQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme(){ var t=state.theme==='system'?(MQ&&MQ.matches?'dark':'light'):state.theme; document.documentElement.setAttribute('data-theme',t); }
+if(MQ&&MQ.addEventListener) MQ.addEventListener('change',function(){ if(state.theme==='system') applyTheme(); });
+function render(){
+  applyTheme(); renderRail(); renderTopbar();
+  var V={episodes:viewEpisodes, episode:viewEpisode, authorisations:viewAuth, plans:viewPlans, audit:viewAudit, funnel:viewFunnel, settings:viewSettings, consults:viewConsults, consult:viewConsult, launch:viewLaunch};
+  document.getElementById('view').innerHTML=(V[state.view]||viewEpisodes)();
+  renderModal();
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-action]'); if(!t) return; var a=t.getAttribute('data-action');
+  if(a==='nav'){ state.view=t.getAttribute('data-view'); state.railOpen=false; }
+  else if(a==='open'){ state.ep=t.getAttribute('data-ep'); state.view='episode'; state.step=ep().at; }
+  else if(a==='step'){ state.step=t.getAttribute('data-step'); }
+  else if(a==='filter'){ state.filter=t.getAttribute('data-f'); }
+  else if(a==='atab'){ state.auditTab=t.getAttribute('data-t'); }
+  else if(a==='collapse'){ state.railCollapsed=!state.railCollapsed; }
+  else if(a==='burger'){ state.railOpen=!state.railOpen; }
+  else if(a==='identity'){ state.identity=(state.identity+1)%IDENTITIES.length; toast('Now charting as '+IDENTITIES[state.identity].label); }
+  else if(a==='modal'){ state.modal=t.getAttribute('data-modal'); }
+  else if(a==='close'){ if(ev.target!==t && t.classList.contains('modal-overlay')) return; state.modal=null; if(t.getAttribute('data-msg')) toast(t.getAttribute('data-msg')); }
+  else if(a==='toast'){ toast(t.getAttribute('data-msg')); return; }
+  else if(a==='ghost'){ state.ghost=t.checked; }
+  else return;
+  render();
+});
+document.addEventListener('change',function(ev){ if(ev.target.id==='theme-sel'){ state.theme=ev.target.value; render(); return; } if(ev.target.id==='role-sel'){ state.role=ev.target.value; state.view=state.role==='prescriber'?'consults':'episodes'; render(); } });
+render();
+
+    </script>
+  </body>
+</html>
